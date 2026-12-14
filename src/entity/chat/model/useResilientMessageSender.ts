@@ -42,7 +42,8 @@ interface ResilientSenderProps {
     roomId: RoomId,
     content: string,
     type: SendableMessageType,
-    imageIds: number[]
+    imageIds: number[],
+    clientMessageId?: string
   ) => void;
 }
 
@@ -91,7 +92,7 @@ export const useResilientMessageSender = ({
 
         // IMAGE는 content 없이도 서버가 받는다. 공백(' ')을 채우면 그대로 저장돼 사진 밑에 빈 말풍선이
         // 생기므로 빈 문자열로 보낸다
-        await socketSendMessage(roomId, content ?? '', messageType, imageIds);
+        await socketSendMessage(roomId, content ?? '', messageType, imageIds, tempId);
 
         setTimeout(() => {
           const currentMsg = useChatQueueStore
@@ -147,7 +148,10 @@ export const useResilientMessageSender = ({
   useEffect(() => {
     const previouslyConnected = wasConnectedRef.current;
     if (!previouslyConnected && isSocketConnected && isAutoRetryOwnerRef.current) {
-      const retryableMessages = getRetryable(roomId);
+      // FAILED(타임아웃)는 서버가 이미 받았을 수 있어 자동 재전송하지 않고 사용자의 재시도 탭에 맡긴다
+      const retryableMessages = getRetryable(roomId).filter(
+        (msg) => msg.status === MESSAGE_STATUS.PENDING
+      );
       if (retryableMessages.length > 0) {
         Toast.show({
           type: 'info',

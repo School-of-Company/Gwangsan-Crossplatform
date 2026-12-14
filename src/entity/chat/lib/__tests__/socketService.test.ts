@@ -284,6 +284,24 @@ describe('createChatSocketService', () => {
     });
   });
 
+  it('sendMessage는 clientMessageId가 있으면 페이로드에 포함한다', () => {
+    const socketManager = createMockSocketManager({ isConnected: true });
+    const service = createChatSocketService(socketManager);
+
+    service.sendMessage({
+      roomId: 1,
+      content: 'hi',
+      messageType: 'TEXT',
+      imageIds: [],
+      clientMessageId: 'temp-1',
+    });
+
+    expect(socketManager.emit).toHaveBeenCalledWith(
+      'sendMessage',
+      expect.objectContaining({ clientMessageId: 'temp-1' })
+    );
+  });
+
   it('sendMessage는 imageIds가 없으면 빈 배열로 대체한다', () => {
     const socketManager = createMockSocketManager({ isConnected: true });
     const service = createChatSocketService(socketManager);
