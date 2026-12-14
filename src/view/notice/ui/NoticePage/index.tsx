@@ -1,4 +1,4 @@
-import { FlatList, ScrollView, Text, RefreshControl } from 'react-native';
+import { FlatList, ScrollView, Text, View, RefreshControl } from 'react-native';
 import { NoticeItem } from '~/widget/notice';
 import { Header } from '~/shared/ui';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -41,6 +41,7 @@ const NoticePage = () => {
             images={notice.images}
           />
         )}
+        ItemSeparatorComponent={() => <View className="h-px bg-gray-200" />}
         ListEmptyComponent={
           <Text testID="notice-empty" className="pt-20 text-center text-gray-500">
             등록된 공지사항이 없습니다.

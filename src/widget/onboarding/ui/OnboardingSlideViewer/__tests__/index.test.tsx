@@ -47,7 +47,7 @@ describe('OnboardingSlideViewer', () => {
     expect(getByTestId('indicator-current').props.children).toBe(0);
   });
 
-  it('스크롤 종료 시 현재 인덱스가 업데이트된다', () => {
+  it('스크롤 중 현재 인덱스가 업데이트된다', () => {
     const { UNSAFE_getAllByType, getByTestId } = render(<OnboardingSlideViewer />);
 
     const scrollViews = UNSAFE_getAllByType(require('react-native').ScrollView);
@@ -55,7 +55,7 @@ describe('OnboardingSlideViewer', () => {
       (sv: { props: { horizontal?: boolean } }) => sv.props.horizontal
     );
 
-    fireEvent(horizontalScrollView!, 'momentumScrollEnd', {
+    fireEvent(horizontalScrollView!, 'scroll', {
       nativeEvent: { contentOffset: { x: SCREEN_WIDTH * 2 } },
     });
 
@@ -85,10 +85,24 @@ describe('OnboardingSlideViewer', () => {
       (sv: { props: { horizontal?: boolean } }) => sv.props.horizontal
     );
 
-    fireEvent(horizontalScrollView!, 'momentumScrollEnd', {
+    fireEvent(horizontalScrollView!, 'scroll', {
       nativeEvent: { contentOffset: { x: SCREEN_WIDTH * 1.4 } },
     });
 
     expect(getByTestId('indicator-current').props.children).toBe(1);
+  });
+
+  it('같은 인덱스 범위 안의 스크롤에서는 현재 인덱스가 유지된다', () => {
+    const { UNSAFE_getAllByType, getByTestId } = render(<OnboardingSlideViewer />);
+
+    const horizontalScrollView = UNSAFE_getAllByType(require('react-native').ScrollView).find(
+      (sv: { props: { horizontal?: boolean } }) => sv.props.horizontal
+    );
+
+    fireEvent(horizontalScrollView!, 'scroll', {
+      nativeEvent: { contentOffset: { x: SCREEN_WIDTH * 0.3 } },
+    });
+
+    expect(getByTestId('indicator-current').props.children).toBe(0);
   });
 });
