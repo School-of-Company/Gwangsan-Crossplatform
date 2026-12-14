@@ -70,7 +70,7 @@ export default function Information({ name, id, isMe, isBlocked = false }: Infor
         onClose={handleCloseMenu}
         title=""
         hasHeader={false}
-        height={230}>
+        height={340}>
         <View className="gap-8">
           <TouchableOpacity
             onPress={handleBlockPress}
