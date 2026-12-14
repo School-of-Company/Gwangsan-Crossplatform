@@ -42,7 +42,7 @@ describe('useResilientMessageSender', () => {
       result.current.sendMessage('hello', 'TEXT');
     });
 
-    expect(socketSendMessage).toHaveBeenCalledWith(1, 'hello', 'TEXT', []);
+    expect(socketSendMessage).toHaveBeenCalledWith(1, 'hello', 'TEXT', [], expect.any(String));
     const messages = useChatQueueStore.getState().pendingMessages;
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatchObject({ roomId: 1, content: 'hello', messageType: 'TEXT' });
@@ -75,7 +75,7 @@ describe('useResilientMessageSender', () => {
       result.current.sendMessage(null, 'IMAGE', [10]);
     });
 
-    expect(socketSendMessage).toHaveBeenCalledWith(1, '', 'IMAGE', [10]);
+    expect(socketSendMessage).toHaveBeenCalledWith(1, '', 'IMAGE', [10], expect.any(String));
   });
 
   it('content가 없고 TEXT 타입이면 빈 문자열을 전송한다', () => {
@@ -88,7 +88,7 @@ describe('useResilientMessageSender', () => {
       result.current.sendMessage(null, 'TEXT');
     });
 
-    expect(socketSendMessage).toHaveBeenCalledWith(1, '', 'TEXT', []);
+    expect(socketSendMessage).toHaveBeenCalledWith(1, '', 'TEXT', [], expect.any(String));
   });
 
   it('전송 후 타임아웃 내에 상태가 바뀌지 않으면 FAILED로 전환하고 실패 토스트를 띄운다', async () => {
@@ -262,7 +262,40 @@ describe('useResilientMessageSender', () => {
     expect(getAutoRetryDelay(10)).toBe(30_000);
   });
 
-  it('재연결되면(false→true) 재시도 가능한 메시지를 모두 retry하고 안내 토스트를 띄운다', () => {
+  it('재연결되면(false→true) 재시도 대기(PENDING) 메시지를 retry하고 안내 토스트를 띄운다', () => {
+    useChatQueueStore.setState({
+      pendingMessages: [
+        {
+          tempId: 'a',
+          roomId: 1,
+          content: 'hi',
+          messageType: 'TEXT',
+          imageIds: [],
+          status: MESSAGE_STATUS.PENDING,
+          createdAt: new Date().toISOString(),
+          retryCount: 0,
+        },
+      ],
+    });
+
+    const socketSendMessage = jest.fn();
+    const { rerender } = renderHook(
+      ({ isSocketConnected }: { isSocketConnected: boolean }) =>
+        useResilientMessageSender({ roomId: 1, isSocketConnected, socketSendMessage }),
+      { initialProps: { isSocketConnected: false } }
+    );
+
+    rerender({ isSocketConnected: true });
+
+    expect(Toast.show).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'info', text1: '연결 복구' })
+    );
+    const message = useChatQueueStore.getState().pendingMessages[0];
+    expect(message.retryCount).toBe(1);
+    expect(message.status).toBe(MESSAGE_STATUS.PENDING);
+  });
+
+  it('재연결돼도 타임아웃으로 FAILED가 된 메시지는 자동 재전송하지 않는다', () => {
     useChatQueueStore.setState({
       pendingMessages: [
         {
@@ -287,12 +320,10 @@ describe('useResilientMessageSender', () => {
 
     rerender({ isSocketConnected: true });
 
-    expect(Toast.show).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'info', text1: '연결 복구' })
-    );
+    expect(Toast.show).not.toHaveBeenCalled();
     const message = useChatQueueStore.getState().pendingMessages[0];
-    expect(message.retryCount).toBe(1);
-    expect(message.status).toBe(MESSAGE_STATUS.PENDING);
+    expect(message.retryCount).toBe(0);
+    expect(message.status).toBe(MESSAGE_STATUS.FAILED);
   });
 
   it('연결이 계속 유지되는 경우에는 재연결 토스트를 띄우지 않는다', () => {
@@ -360,7 +391,13 @@ describe('useResilientMessageSender', () => {
       });
     });
 
-    expect(socketSendMessage).toHaveBeenCalledWith(1, 'retry content', 'TEXT', []);
+    expect(socketSendMessage).toHaveBeenCalledWith(
+      1,
+      'retry content',
+      'TEXT',
+      [],
+      expect.any(String)
+    );
   });
 
   it('같은 roomId로 여러 인스턴스가 동시에 마운트되어도 재시도 트리거는 한 인스턴스만 실행한다', () => {

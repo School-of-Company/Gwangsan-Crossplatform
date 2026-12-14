@@ -29,6 +29,16 @@ describe('matchPendingEcho', () => {
     expect(matchPendingEcho([pending('a'), pending('b')], echo())?.tempId).toBe('a');
   });
 
+  it('echo에 clientMessageId가 있으면 내용이 같은 다른 대기 메시지가 아니라 그 ID의 메시지를 고른다', () => {
+    expect(
+      matchPendingEcho([pending('a'), pending('b')], echo({ clientMessageId: 'b' }))?.tempId
+    ).toBe('b');
+  });
+
+  it('echo의 clientMessageId와 일치하는 대기 메시지가 없으면 내용이 같아도 매칭하지 않는다', () => {
+    expect(matchPendingEcho([pending('a')], echo({ clientMessageId: 'zzz' }))).toBeUndefined();
+  });
+
   it('내가 보낸 echo가 아니면 매칭하지 않는다', () => {
     expect(matchPendingEcho([pending('a')], echo({ isMine: false }))).toBeUndefined();
   });
