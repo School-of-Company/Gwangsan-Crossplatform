@@ -23,11 +23,11 @@ jest.mock('~/entity/auth/model/useAuthSelectors', () => ({
   useResetPasswordStepNavigation: jest.fn(),
 }));
 
-jest.mock('~/shared/ui/Input', () => {
+jest.mock('~/shared/ui/PasswordInput', () => {
   const React = require('react');
   const { TextInput } = require('react-native');
   return {
-    Input: React.forwardRef(
+    PasswordInput: React.forwardRef(
       ({ testID, value, onChangeText, onSubmitEditing, label }: any, ref: any) =>
         React.createElement(TextInput, {
           testID: testID || label,
