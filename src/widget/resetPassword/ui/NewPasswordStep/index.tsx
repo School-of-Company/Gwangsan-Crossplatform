@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { AlertModal } from '~/shared/ui/AlertModal';
-import { Input } from '~/shared/ui/Input';
+import { PasswordInput } from '~/shared/ui/PasswordInput';
 import { ErrorMessage } from '~/shared/ui/ErrorMessage';
 import {
   ResetPasswordForm,
@@ -132,13 +132,12 @@ export default function NewPasswordStep() {
       nextButtonText={isLoading ? '설정 중...' : '비밀번호 재설정'}
       isNextDisabled={isNextDisabled}>
       <View>
-        <Input
+        <PasswordInput
           label="새 비밀번호"
           placeholder="새 비밀번호를 입력해주세요"
           value={localPassword}
           onChangeText={handlePasswordChange}
           onSubmitEditing={handlePasswordSubmit}
-          secureTextEntry={true}
           returnKeyType="next"
           editable={!isLoading}
         />
@@ -146,14 +145,13 @@ export default function NewPasswordStep() {
       </View>
 
       <View className="mt-4">
-        <Input
+        <PasswordInput
           ref={passwordConfirmRef}
           label="비밀번호 재입력"
           placeholder="비밀번호를 다시 입력해주세요"
           value={localPasswordConfirm}
           onChangeText={handleConfirmChange}
           onSubmitEditing={handleConfirmSubmit}
-          secureTextEntry={true}
           returnKeyType="done"
           editable={!isLoading}
         />
