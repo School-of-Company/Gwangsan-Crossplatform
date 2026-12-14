@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { Button, Header } from '~/shared/ui';
 import { Dropdown } from '~/shared/ui/Dropdown';
 import { TextField } from '~/shared/ui/TextField';
@@ -32,10 +33,10 @@ export default function FeedbackWritePage() {
   const canSubmit =
     !!feedbackType && !!trimmedContent && !isUploading && !hasUploadFailed && !isLoading;
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useSingleFlight(() => {
     if (!feedbackType || !trimmedContent) return;
     createFeedback({ type: feedbackType, content: trimmedContent, imageIds });
-  }, [feedbackType, trimmedContent, imageIds, createFeedback]);
+  });
 
   const submitButtonText = (() => {
     if (isLoading) return '전송 중...';

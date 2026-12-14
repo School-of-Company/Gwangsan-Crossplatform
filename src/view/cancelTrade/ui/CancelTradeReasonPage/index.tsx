@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { Button, Header } from '~/shared/ui';
 import { TextField } from '~/shared/ui/TextField';
 import ImageUploader, { type ImageUploadState } from '~/shared/ui/ImageUploader';
@@ -43,11 +44,11 @@ export default function CancelTradeReasonPage() {
     onSuccess: handleSuccess,
   });
 
-  const handleFormSubmit = useCallback(() => {
+  const handleFormSubmit = useSingleFlight(() => {
     if (reason.trim()) {
       handleSubmit(reason.trim());
     }
-  }, [reason, handleSubmit]);
+  });
 
   const handleImageIdsChange = useCallback(
     (imageIds: number[]) => {

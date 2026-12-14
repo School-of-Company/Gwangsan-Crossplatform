@@ -181,6 +181,30 @@ describe('useChatEntry', () => {
     expect(result.current.isLoading).toBe(false);
   });
 
+  it('채팅방 생성이 끝나기 전에 연타해도 createChatRoom은 한 번만 호출된다', async () => {
+    let resolveCreate!: (v: { roomId: number }) => void;
+    mockCreateChatRoom.mockReturnValue(new Promise((r) => (resolveCreate = r)));
+
+    const { result } = renderHookWithProviders(() => useChatEntry());
+
+    let first: Promise<void> | undefined;
+    let second: Promise<void> | undefined;
+    act(() => {
+      first = result.current.rejoinChat(1);
+      second = result.current.rejoinChat(1);
+    });
+
+    expect(second).toBeUndefined();
+
+    await act(async () => {
+      resolveCreate({ roomId: 9 });
+      await first;
+    });
+
+    expect(mockCreateChatRoom).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
   describe('rejoinChat (명시적 재참여)', () => {
     it('findChatRoom을 거치지 않고 바로 createChatRoom을 호출해 이동한다', async () => {
       mockCreateChatRoom.mockResolvedValue({ roomId: 'room-99' });
