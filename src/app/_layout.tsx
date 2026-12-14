@@ -26,6 +26,9 @@ import {
   resolveNotificationAction,
 } from '~/shared/lib/notificationRouting';
 import { useThemeColors } from '~/shared/lib/theme';
+import { applyFontScalingLimit } from '~/shared/lib/fontScaling';
+
+applyFontScalingLimit();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 

@@ -62,7 +62,7 @@ export default function ProfilePageView() {
   // 받아둔 프로필이 없으면 로딩 표시나 다시 시도 화면을 보여준다
   if (!activeProfile && (activeIsLoading || activeIsError)) {
     return (
-      <SafeAreaView className="flex-1 bg-white" edges={['top', 'left', 'right']}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
         <Header headerTitle="프로필" showBackButton={!isMe} />
         {activeIsError ? (
           <ErrorFallback onRetry={() => refetchActiveProfile()} />
