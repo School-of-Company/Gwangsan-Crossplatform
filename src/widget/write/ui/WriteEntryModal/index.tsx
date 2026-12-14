@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { BottomSheetModalWrapper, SelectionCard } from '~/shared/ui';
 import { MODE_OPTIONS, TYPE_OPTIONS } from '~/widget/write/model/options';
 import { ProductType, TYPE } from '~/shared/types/type';
@@ -51,11 +52,11 @@ export function WriteEntryModal({ isVisible, onClose }: WriteEntryModalProps) {
     setStage('mode');
   };
 
-  const handleSelectMode = (mode: ModeType) => {
+  const handleSelectMode = useSingleFlight((mode: ModeType) => {
     if (!selectedType) return;
     onClose();
     router.push({ pathname: '/write', params: { type: selectedType, mode } });
-  };
+  });
 
   return (
     <BottomSheetModalWrapper

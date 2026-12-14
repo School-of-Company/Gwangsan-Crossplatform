@@ -58,6 +58,32 @@ describe('useTradeRequest', () => {
     mockRemoveItem.mockResolvedValue(undefined);
   });
 
+  describe('연타 방지', () => {
+    it('요청이 진행 중일 때 연타해도 requestTrade는 한 번만 호출된다', async () => {
+      let resolveRequest!: (v: { roomId: number }) => void;
+      mockRequestTrade.mockReturnValue(new Promise((r) => (resolveRequest = r)));
+      mockNavigateToRoom.mockResolvedValue(undefined);
+
+      const { result } = renderHookWithProviders(() =>
+        useTradeRequest({ productId: 1, sellerId: 2 })
+      );
+
+      let first!: Promise<void>;
+      let second!: Promise<void>;
+      act(() => {
+        first = result.current.handleTradeRequest();
+        second = result.current.handleTradeRequest();
+      });
+
+      await act(async () => {
+        resolveRequest({ roomId: 5 });
+        await Promise.all([first, second]);
+      });
+
+      expect(mockRequestTrade).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('초기 상태', () => {
     it('isLoading이 false이다', () => {
       const { result } = renderHookWithProviders(() =>

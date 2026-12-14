@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Toast from 'react-native-toast-message';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { Button, Header, ProgressBar } from '~/shared/ui';
 import { TextField } from '~/shared/ui/TextField';
 import { ChatRoomProductInfo } from '~/widget/chat';
@@ -44,7 +45,7 @@ export default function ReviewWritePage() {
         ? '후기 내용을 입력해 주세요.'
         : null;
 
-  const handleSubmit = useCallback(async () => {
+  const handleSubmit = useSingleFlight(async () => {
     if (!productId || !otherUserInfo.id || isDisabled) return;
 
     try {
@@ -67,7 +68,7 @@ export default function ReviewWritePage() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [productId, otherUserInfo.id, contents, light, isDisabled, createReview, router]);
+  });
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>

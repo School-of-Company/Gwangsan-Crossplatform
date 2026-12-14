@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { Button, Header } from '~/shared/ui';
 import { Dropdown } from '~/shared/ui/Dropdown';
 import { TextField } from '~/shared/ui/TextField';
@@ -42,11 +43,11 @@ export default function ReportPage() {
     onSuccess: handleSuccess,
   });
 
-  const handleFormSubmit = useCallback(() => {
+  const handleFormSubmit = useSingleFlight(() => {
     if (reportType && contents.trim()) {
       handleSubmit(reportType, contents.trim());
     }
-  }, [reportType, contents, handleSubmit]);
+  });
 
   const handleDropdownSelect = useCallback(
     (value: ReportType) => {

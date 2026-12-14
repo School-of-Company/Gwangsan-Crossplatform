@@ -5,6 +5,7 @@ import { useRequestTrade, useWithdrawTrade, useReservation } from '~/entity/post
 import { getChatRoomData, chatRoomDataKeys, usePatchChatRoomProduct } from '~/entity/chat';
 import type { RoomId } from '~/shared/types/chatType';
 import { logger } from '~/shared/lib/logger';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 interface UseTradeHandlersParams {
   readonly roomId: RoomId;
@@ -147,7 +148,8 @@ export const useTradeHandlers = ({
   // 대기중인 내 요청을 다시 누르면 "취소" 개념을 노출하지 않고, 하루가 지났을 때만
   // 내부적으로 기존 요청을 철회한 뒤 새 요청을 보낼 수 있도록 통과시킨다(호출부가 true를
   // 받으면 거래 요청 모달을 연다). 하루가 안 지났으면 안내 토스트만 띄우고 막는다.
-  const handleTradeRequestButtonPress = useCallback(async (): Promise<boolean> => {
+  // 철회 요청이 끝나기 전의 재탭은 무시한다. 무시된 호출은 false(모달 열지 않음)로 처리된다.
+  const guardedTradeRequestButtonPress = useSingleFlight(async (): Promise<boolean> => {
     if (!canWithdrawTradeRequest) return true;
 
     const createdAt = roomData?.product?.createdAt;
@@ -192,7 +194,12 @@ export const useTradeHandlers = ({
 
       return false;
     }
-  }, [canWithdrawTradeRequest, roomData, otherUserInfo.id, patchProduct, withdrawTrade]);
+  });
+
+  const handleTradeRequestButtonPress = useCallback(
+    async () => (await guardedTradeRequestButtonPress()) ?? false,
+    [guardedTradeRequestButtonPress]
+  );
 
   const handleReservation = useCallback(
     async ({ scheduledAt, placeName, address, latitude, longitude }: ReservationInput) => {

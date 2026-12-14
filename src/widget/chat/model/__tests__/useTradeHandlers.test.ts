@@ -531,6 +531,34 @@ describe('useTradeHandlers', () => {
       expect(Toast.show).not.toHaveBeenCalled();
     });
 
+    it('철회 요청이 진행 중일 때 연타하면 withdrawTrade는 한 번만 호출되고 두 번째는 false를 반환한다', async () => {
+      let resolveWithdraw!: () => void;
+      mockWithdrawTrade.mockReturnValue(new Promise<void>((r) => (resolveWithdraw = r)));
+
+      const { result } = renderHookWithProviders(() =>
+        useTradeHandlers({
+          roomId: 1,
+          roomData: makeRoomData({ isCompletable: false, createdAt: staleCreatedAt }),
+          otherUserInfo,
+        })
+      );
+
+      let first!: Promise<boolean>;
+      let second!: Promise<boolean>;
+      act(() => {
+        first = result.current.handleTradeRequestButtonPress();
+        second = result.current.handleTradeRequestButtonPress();
+      });
+
+      await act(async () => {
+        await expect(second).resolves.toBe(false);
+        resolveWithdraw();
+        await expect(first).resolves.toBe(true);
+      });
+
+      expect(mockWithdrawTrade).toHaveBeenCalledTimes(1);
+    });
+
     it('하루가 지나 재요청할 때 성공 시 chatRoomData 캐시를 createdAt=null, isCompletable=true로 즉시 업데이트한다', async () => {
       mockWithdrawTrade.mockResolvedValue(undefined);
 
