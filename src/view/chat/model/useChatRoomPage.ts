@@ -19,6 +19,7 @@ import { useGetMyInformation, useGetBlockList, useBlockUser } from '~/entity/pro
 import { useGetReviews } from '~/entity/reviews';
 import type { ChatApiError } from '~/entity/chat';
 import { isValidId } from '~/shared/lib/validateId';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 // 채팅방 화면의 상태·핸들러(메시지·소켓, 거래·예약, 차단, 후기, 바텀시트 열기)를 한곳에 모은다.
 // ChatRoomPage는 이 값으로 그리기만 한다
@@ -223,7 +224,7 @@ export const useChatRoomPage = () => {
     }
   }, [handleTradeRequestButtonPress, handleMenuPress]);
 
-  const handleTradeRequest = useCallback(async () => {
+  const handleTradeRequest = useSingleFlight(async () => {
     try {
       await executeTradeRequest();
       setIsTradeRequestModalVisible(false);
@@ -235,7 +236,7 @@ export const useChatRoomPage = () => {
     } catch (error) {
       logger.error('handleTradeRequest failed', error);
     }
-  }, [executeTradeRequest, queryClient, roomId]);
+  });
 
   const handleReviewButtonPress = useCallback(() => {
     if (myTradeReview) {
