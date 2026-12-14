@@ -12,7 +12,7 @@ const SlideIndicator = ({ total, current, onPress }: SlideIndicatorProps) => (
       const dot = (
         <View
           key={idx}
-          className={`rounded-full ${idx === current ? 'h-3 w-3 bg-lime-500' : 'h-2 w-2 bg-gray-300'}`}
+          className={`rounded-full ${idx === current ? 'h-3 w-3 bg-main-500' : 'h-2 w-2 bg-gray-300'}`}
         />
       );
       return onPress ? (
