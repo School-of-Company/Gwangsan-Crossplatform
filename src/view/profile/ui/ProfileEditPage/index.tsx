@@ -107,7 +107,7 @@ export default function ProfileEditPageView() {
       <KeyboardAwareScrollView
         style={{ flex: 1, paddingHorizontal: 24, paddingVertical: 16 }}
         contentContainerStyle={{ paddingBottom: 200 }}
-        bottomOffset={24}
+        bottomOffset={120}
         showsVerticalScrollIndicator={false}>
         <View className="gap-6">
           <Input
