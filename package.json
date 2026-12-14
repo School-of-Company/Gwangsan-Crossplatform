@@ -1,6 +1,6 @@
 {
   "name": "gwangsan-crossplatform",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "scripts": {
     "android": "expo run:android",
     "ios": "expo run:ios",
