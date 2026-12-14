@@ -78,10 +78,10 @@ describe('ProfileMenu', () => {
     expect(getAllByTestId('chevron-icon')).toHaveLength(5);
   });
 
-  it('상대방 프로필에서는 판매관리/거래내역/후기 행에만 chevron 아이콘을 표시한다', () => {
+  it('상대방 프로필에서는 거래내역/후기 행에만 chevron 아이콘을 표시한다', () => {
     const { getAllByTestId } = render(<ProfileMenu isMe={false} memberId={5} />);
 
-    expect(getAllByTestId('chevron-icon')).toHaveLength(3);
+    expect(getAllByTestId('chevron-icon')).toHaveLength(2);
   });
 
   it('본인 프로필에서 "판매관리"를 누르면 id 없이 selling 페이지로 이동한다', () => {
@@ -92,12 +92,10 @@ describe('ProfileMenu', () => {
     expect(push).toHaveBeenCalledWith('/profile/selling');
   });
 
-  it('상대방 프로필에서 "판매관리"를 누르면 id와 함께 selling 페이지로 이동한다', () => {
-    const { getByText } = render(<ProfileMenu isMe={false} memberId={5} />);
+  it('상대방 프로필에서는 "판매관리" 행이 보이지 않는다', () => {
+    const { queryByText } = render(<ProfileMenu isMe={false} memberId={5} />);
 
-    fireEvent.press(getByText('판매관리'));
-
-    expect(push).toHaveBeenCalledWith('/profile/selling?id=5');
+    expect(queryByText('판매관리')).toBeNull();
   });
 
   it('본인 프로필에서 "거래내역"을 누르면 id 없이 purchased 페이지로 이동한다', () => {
@@ -230,7 +228,14 @@ describe('ProfileMenu', () => {
     expect(queryByText('정말로\n로그아웃 하시겠어요?')).toBeNull();
   });
 
-  it('앱 버전을 표시한다', () => {
+  it('상대방 프로필에서는 앱 버전을 표시하지 않는다', () => {
+    const { queryByText } = render(<ProfileMenu isMe={false} memberId={5} />);
+
+    expect(queryByText('버전')).toBeNull();
+    expect(queryByText('1.0.28')).toBeNull();
+  });
+
+  it('본인 프로필에서는 앱 버전을 표시한다', () => {
     const { getByText } = render(<ProfileMenu isMe memberId={1} />);
 
     expect(getByText('버전')).toBeTruthy();
