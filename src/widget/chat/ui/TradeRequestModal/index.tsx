@@ -17,10 +17,11 @@ const TradeRequestModalComponent: React.FC<TradeRequestModalProps> = ({
   onAnimationComplete,
   isLoading = false,
 }) => {
+  // 요청이 끝날 때까지 모달을 열어 둬야 '요청 중...' 상태가 보이고 재탭이 막힌다.
+  // 닫는 시점은 onTradeRequest를 처리하는 쪽이 성공 후에 정한다.
   const handleTradeRequest = useCallback(() => {
     onTradeRequest();
-    onClose();
-  }, [onTradeRequest, onClose]);
+  }, [onTradeRequest]);
 
   return (
     <BottomSheetModalWrapper
