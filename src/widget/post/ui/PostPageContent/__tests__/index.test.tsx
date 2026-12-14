@@ -104,6 +104,17 @@ describe('PostPageContent', () => {
     });
   });
 
+  describe('사진 없음', () => {
+    it('사진이 없으면 대체 로고 이미지를 렌더링하지 않는다', () => {
+      const { UNSAFE_queryAllByType, getByText } = render(
+        <PostPageContent {...makeProps({ data: makeData({ images: [] }) })} />
+      );
+
+      expect(UNSAFE_queryAllByType(Image)).toHaveLength(0);
+      expect(getByText('테스트 제목')).toBeTruthy();
+    });
+  });
+
   describe('사진 여러 장', () => {
     const multiImageData = makeData({
       images: [
