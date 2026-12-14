@@ -1,4 +1,5 @@
 import React from 'react';
+import { Dimensions, FlatList, Modal } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ImageViewerModal } from '../index';
 
@@ -20,8 +21,10 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 jest.mock('../ZoomableImage', () => {
-  const { View } = require('react-native');
-  return { ZoomableImage: () => <View testID="zoomable-image" /> };
+  const { Pressable } = require('react-native');
+  return {
+    ZoomableImage: ({ onTap }: any) => <Pressable testID="zoomable-image" onPress={onTap} />,
+  };
 });
 
 const images = ['https://example.com/1.png', 'https://example.com/2.png'];
@@ -56,5 +59,40 @@ describe('ImageViewerModal', () => {
     fireEvent.press(getByLabelText('닫기'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('이미지를 한 번 탭하면 위치 표시가 숨겨지고, 다시 탭하면 나타난다', () => {
+    const { getAllByTestId, queryByText } = render(
+      <ImageViewerModal visible images={images} onClose={jest.fn()} />
+    );
+
+    fireEvent.press(getAllByTestId('zoomable-image')[0]);
+    expect(queryByText('1 / 2')).toBeNull();
+
+    fireEvent.press(getAllByTestId('zoomable-image')[0]);
+    expect(queryByText('1 / 2')).toBeTruthy();
+  });
+
+  it('옆으로 넘기면 현재 위치가 바뀐다', () => {
+    const { UNSAFE_getByType, getByText } = render(
+      <ImageViewerModal visible images={images} onClose={jest.fn()} />
+    );
+    const { width } = Dimensions.get('window');
+
+    fireEvent(UNSAFE_getByType(FlatList), 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: width } },
+    });
+
+    expect(getByText('2 / 2')).toBeTruthy();
+  });
+
+  it('모달이 열리면 시작 위치로 초기화한다', () => {
+    const { UNSAFE_getByType, getByText } = render(
+      <ImageViewerModal visible images={images} initialIndex={1} onClose={jest.fn()} />
+    );
+
+    fireEvent(UNSAFE_getByType(Modal), 'show');
+
+    expect(getByText('2 / 2')).toBeTruthy();
   });
 });
