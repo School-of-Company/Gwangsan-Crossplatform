@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, fireEvent } from '@testing-library/react-native';
 import {
   formatMessageTime,
   getMessageDateKey,
@@ -202,6 +202,20 @@ describe('renderMessageImages', () => {
     expect(imageLoader.handleImageLoadStart).toHaveBeenCalledWith(1);
     expect(imageLoader.handleImageLoadEnd).toHaveBeenCalledWith(1);
     expect(imageLoader.handleImageError).toHaveBeenCalledWith(1);
+  });
+
+  it('사진을 누르면 전체 이미지 URL 목록과 누른 위치를 onImagePress로 전달한다', () => {
+    const onImagePress = jest.fn();
+    const { getAllByRole } = renderNode(
+      renderMessageImages(imageMessage, createImageLoader(), config, onImagePress)
+    );
+
+    fireEvent.press(getAllByRole('imagebutton')[1]);
+
+    expect(onImagePress).toHaveBeenCalledWith(
+      ['https://example.com/1.png', 'https://example.com/2.png'],
+      1
+    );
   });
 });
 

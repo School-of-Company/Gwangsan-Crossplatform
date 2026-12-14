@@ -6,6 +6,8 @@ import { renderMessageContent } from '~/entity/chat';
 import { useChatQueueStore, MESSAGE_STATUS } from '~/shared/store/useChatQueueStore';
 import type { EnhancedChatMessage } from '~/entity/chat/model/useChatMessages';
 
+jest.mock('~/shared/ui/ImageViewerModal', () => ({ ImageViewerModal: () => null }));
+
 jest.mock('@expo/vector-icons/Ionicons', () => {
   const React = require('react');
   const { View } = require('react-native');

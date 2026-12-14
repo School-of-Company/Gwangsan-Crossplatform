@@ -5,6 +5,8 @@ import { OtherMessage } from '../index';
 import { renderMessageContent } from '~/entity/chat';
 import type { ChatMessageResponse } from '~/entity/chat';
 
+jest.mock('~/shared/ui/ImageViewerModal', () => ({ ImageViewerModal: () => null }));
+
 jest.mock('@expo/vector-icons/Ionicons', () => {
   const React = require('react');
   const { View } = require('react-native');
