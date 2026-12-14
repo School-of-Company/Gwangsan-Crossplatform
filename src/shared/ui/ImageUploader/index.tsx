@@ -197,19 +197,7 @@ const ImageUploader = ({
           const isFailed = status?.status === 'failed';
 
           return (
-            <TouchableOpacity
-              key={`${uri}-${idx}`}
-              onPress={() => removeImage(idx)}
-              disabled={readonly || isUploading}
-              accessibilityRole="button"
-              accessibilityLabel={
-                isUploading
-                  ? `사진 ${idx + 1} 업로드 중`
-                  : isFailed
-                    ? `사진 ${idx + 1} 업로드 실패, 눌러서 삭제`
-                    : `사진 ${idx + 1} 삭제`
-              }
-              className="relative h-12 w-12">
+            <View key={`${uri}-${idx}`} className="relative h-12 w-12">
               <Image
                 source={{ uri }}
                 className={`h-12 w-12 rounded-full ${isFailed ? 'opacity-50' : ''}`}
@@ -221,10 +209,22 @@ const ImageUploader = ({
               )}
               {isFailed && (
                 <View className="absolute inset-0 items-center justify-center rounded-full bg-red-500/70">
-                  <Icon name="close" size={16} color="#fff" />
+                  <Icon name="alert" size={16} color="#fff" />
                 </View>
               )}
-            </TouchableOpacity>
+              {!readonly && !isUploading && (
+                <TouchableOpacity
+                  onPress={() => removeImage(idx)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isFailed ? `사진 ${idx + 1} 업로드 실패, 삭제` : `사진 ${idx + 1} 삭제`
+                  }
+                  className="absolute -right-1 -top-1 h-5 w-5 items-center justify-center rounded-full bg-gray-700">
+                  <Icon name="close" size={12} color="#fff" />
+                </TouchableOpacity>
+              )}
+            </View>
           );
         })}
         {canAddMoreImages && (
