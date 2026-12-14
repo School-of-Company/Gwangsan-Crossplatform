@@ -149,7 +149,7 @@ describe('PostPageContent', () => {
         )
         .filter((_: unknown, i: number) => i % 2 === 0);
     const activeIndex = (root: any) =>
-      dots(root).findIndex((node: any) => node.props.className.includes('bg-lime-500'));
+      dots(root).findIndex((node: any) => node.props.className.includes('bg-main-500'));
 
     it('인디케이터 점을 누르면 해당 사진이 현재 위치로 표시된다', () => {
       const { UNSAFE_root } = render(<PostPageContent {...makeProps({ data: multiImageData })} />);
@@ -178,7 +178,7 @@ describe('PostPageContent', () => {
       const dots = UNSAFE_root.findAll(
         (node) =>
           typeof node.props.className === 'string' &&
-          (node.props.className.includes('bg-lime-500') ||
+          (node.props.className.includes('bg-main-500') ||
             node.props.className.includes('bg-gray-300'))
       );
       expect(dots.length).toBe(0);
