@@ -2,6 +2,10 @@ import type { PendingMessage } from '~/shared/store/useChatQueueStore';
 import type { ChatMessageResponse } from '../model/chatTypes';
 
 const isPendingEchoOf = (pending: PendingMessage, message: ChatMessageResponse): boolean => {
+  // clientMessageId가 있으면 그 ID로만 매칭한다. 내용 기반 추측은 서버가 ID를 echo하지 않을 때의 fallback이다
+  if (message.clientMessageId) {
+    return message.isMine && pending.tempId === message.clientMessageId;
+  }
   // 상대방이 보낸 메시지가 우연히 같은 content/이미지 개수를 가져도 내가 보낸 pending
   // 항목을 지워버리지 않도록, 반드시 내가 보낸 echo에 대해서만 매칭한다.
   if (

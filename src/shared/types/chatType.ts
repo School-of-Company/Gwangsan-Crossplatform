@@ -110,4 +110,6 @@ export interface ChatMessageResponse {
   readonly isMine: boolean;
   // 메시지를 수정한 시각(School-of-Company/Gwangsan-Server#422). 수정한 적이 없으면 비어 있다
   readonly editedAt?: ChatTimestamp | null;
+  // 보낼 때 넣은 clientMessageId를 서버가 echo에 돌려주면 채워진다 (Gwangsan-Chatting-Server#47)
+  readonly clientMessageId?: string | null;
 }

@@ -14,7 +14,7 @@ const ImagePreviewComponent = ({ images, onRemoveImage }: ImagePreviewProps) => 
   return (
     <View className="border-t border-gray-200 bg-gray-50 px-4 py-2">
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View className="flex-row space-x-2">
+        <View className="flex-row space-x-2 pr-2 pt-2">
           {images.map((image, index) => (
             <View key={image.imageId} className="relative">
               <Image
