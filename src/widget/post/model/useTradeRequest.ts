@@ -4,6 +4,7 @@ import Toast from 'react-native-toast-message';
 import { useRequestTrade, useWithdrawTrade } from '~/entity/post';
 import { useChatEntry } from '~/entity/chat';
 import { logger } from '~/shared/lib/logger';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 interface UseTradeRequestOptions {
   readonly productId?: number;
@@ -71,7 +72,8 @@ export const useTradeRequest = ({
     };
   }, [productId]);
 
-  const handleTradeRequest = useCallback(async () => {
+  // isLoading state는 렌더 전까지 반영되지 않아 같은 프레임의 연타를 못 막으므로 ref로 잠근다.
+  const guardedTradeRequest = useSingleFlight(async () => {
     if (isLoading || hasPendingRequest) return;
 
     if (!productId || !sellerId) {
@@ -128,15 +130,11 @@ export const useTradeRequest = ({
     } finally {
       setIsLoading(false);
     }
-  }, [
-    productId,
-    sellerId,
-    isLoading,
-    hasPendingRequest,
-    navigateToChat,
-    navigateToRoom,
-    requestTrade,
-  ]);
+  });
+
+  const handleTradeRequest = useCallback(async () => {
+    await guardedTradeRequest();
+  }, [guardedTradeRequest]);
 
   const handleWithdrawTradeRequest = useCallback(async () => {
     if (isWithdrawing) return;

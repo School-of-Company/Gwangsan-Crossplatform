@@ -61,7 +61,7 @@ describe('TradeRequestModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('거래 요청 버튼을 누르면 onTradeRequest와 onClose가 모두 호출된다', () => {
+  it('거래 요청 버튼을 누르면 onTradeRequest만 호출되고 모달은 닫히지 않는다', () => {
     const onTradeRequest = jest.fn();
     const onClose = jest.fn();
     const { getByText } = render(
@@ -71,7 +71,7 @@ describe('TradeRequestModal', () => {
     fireEvent.press(getByText('거래 요청'));
 
     expect(onTradeRequest).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('isLoading=true이면 "요청 중..." 텍스트를 표시하고 버튼들이 비활성화된다', () => {
