@@ -126,13 +126,15 @@ export const useChatSocket = ({
       roomId: RoomId,
       content: string,
       messageType: 'TEXT' | 'IMAGE' = 'TEXT',
-      imageIds: number[] = []
+      imageIds: number[] = [],
+      clientMessageId?: string
     ) => {
       chatSocketService.sendMessage({
         roomId,
         content,
         messageType,
         imageIds,
+        clientMessageId,
       });
     },
     [chatSocketService]
