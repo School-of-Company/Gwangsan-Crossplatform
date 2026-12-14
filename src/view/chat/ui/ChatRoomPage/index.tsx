@@ -149,7 +149,7 @@ export default function ChatRoomPage() {
 
   if (!isValidRoomId) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-white">
+      <SafeAreaView className="flex-1 items-center justify-center bg-background">
         <Text className="text-error-500">잘못된 채팅방입니다.</Text>
       </SafeAreaView>
     );

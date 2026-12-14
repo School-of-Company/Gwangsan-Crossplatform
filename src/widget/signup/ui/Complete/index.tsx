@@ -13,7 +13,7 @@ export default function Complete() {
   };
 
   return (
-    <View className="flex-1 gap-8 bg-white px-6">
+    <View className="flex-1 gap-8 bg-background px-6">
       <View className="mt-44 flex-col items-center justify-center">
         <Image source={gwangsanLogo} style={{ width: 256, height: 256 }} />
         <Text className="text-center text-2xl font-bold text-[#0075C2]">
