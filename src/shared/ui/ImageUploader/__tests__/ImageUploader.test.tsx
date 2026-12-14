@@ -114,8 +114,8 @@ describe('ImageUploader', () => {
 
     it('readonly=true이면 첨부 버튼이 렌더링되지 않는다', () => {
       const container = renderWithProviders(<ImageUploader images={['file://a.jpg']} readonly />);
-      // 이미지 버튼 1개만 (disabled), 첨부 버튼 없음
-      expect(getButtons(container)).toHaveLength(1);
+      // 첨부 버튼도 삭제 배지도 없다
+      expect(container.UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
     });
 
     it('maxImages 도달 시 첨부 버튼이 렌더링되지 않는다', () => {
@@ -135,6 +135,26 @@ describe('ImageUploader', () => {
     it('이미지가 없으면 "0/max"로 표시한다', () => {
       const { getByText } = renderWithProviders(<ImageUploader maxImages={5} />);
       expect(getByText('0/5')).toBeTruthy();
+    });
+  });
+
+  describe('썸네일 삭제', () => {
+    it('썸네일 본체는 눌러도 삭제되지 않고 x 배지로만 삭제된다', () => {
+      const onImagesChange = jest.fn();
+      const { getByLabelText } = renderWithProviders(
+        <ImageUploader images={['file://a.jpg']} onImagesChange={onImagesChange} />
+      );
+
+      expect(getByLabelText('사진 1 삭제')).toBeTruthy();
+      fireEvent.press(getByLabelText('사진 1 삭제'));
+      expect(onImagesChange).toHaveBeenCalledWith([]);
+    });
+
+    it('readonly이면 삭제 배지가 없다', () => {
+      const { queryByLabelText } = renderWithProviders(
+        <ImageUploader images={['file://a.jpg']} readonly />
+      );
+      expect(queryByLabelText('사진 1 삭제')).toBeNull();
     });
   });
 
@@ -688,13 +708,13 @@ describe('ImageUploader', () => {
       expect(onImagesChange).toHaveBeenCalledWith([]);
     });
 
-    it('readonly=true이면 이미지 탭해도 onImagesChange가 호출되지 않는다', () => {
+    it('readonly=true이면 삭제 배지가 없어 onImagesChange가 호출되지 않는다', () => {
       const onImagesChange = jest.fn();
       const container = renderWithProviders(
         <ImageUploader images={['file://a.jpg']} readonly onImagesChange={onImagesChange} />
       );
 
-      fireEvent.press(getButtons(container)[0]);
+      expect(container.UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
 
       expect(onImagesChange).not.toHaveBeenCalled();
     });

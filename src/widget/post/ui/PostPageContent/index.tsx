@@ -98,12 +98,7 @@ export const PostPageContent: React.FC<PostPageContentProps> = ({
               </View>
             )}
           </View>
-        ) : (
-          <CachedImage
-            source={require('~/shared/assets/png/logo.png')}
-            className="h-[280px] w-full"
-          />
-        )}
+        ) : null}
 
         <MiniProfile
           nickname={data.member.nickname}
@@ -112,7 +107,7 @@ export const PostPageContent: React.FC<PostPageContentProps> = ({
           memberId={data.member.memberId}
         />
 
-        <View className="gap-6 p-6">
+        <View className="gap-4 p-4">
           <View className="flex-row items-center gap-2">
             <Text className="shrink text-titleSmall text-foreground">{data.title}</Text>
             {data.isReserved && (
@@ -125,11 +120,11 @@ export const PostPageContent: React.FC<PostPageContentProps> = ({
           <Text className="text-foreground">{data.content}</Text>
         </View>
 
-        <View className="px-6">
+        <View className="px-4">
           <TouchableOpacity
             onPress={isMyPost ? onDeletePress : onReportPress}
             disabled={isDeleting}>
-            <Text className="mb-24 mt-[25px] text-error-500 underline">
+            <Text className="mb-16 mt-4 text-error-500 underline">
               {isMyPost
                 ? isDeleting
                   ? '삭제 처리 중...'
