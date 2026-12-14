@@ -62,54 +62,50 @@ export const useChatEntry = () => {
   );
 
   // isLoading state는 렌더 전까지 반영되지 않아 연타 시 방 생성 요청이 중복되므로 ref로 잠근다.
-  const navigateToChat = useSingleFlight(
-    async (productId: ProductId) => {
-      setIsLoading(true);
+  const navigateToChat = useSingleFlight(async (productId: ProductId) => {
+    setIsLoading(true);
 
-      try {
-        const room = await findChatRoom(productId);
-        await navigateToRoom(room.roomId);
-      } catch (error) {
-        // 채팅방이 아직 없으면(404) 새로 만든다. 서버 문구가 아니라 상태 코드로 판단한다
-        if (isNotFoundError(error)) {
-          try {
-            const newRoom = await createChatRoom(productId);
-            await navigateToRoom(newRoom.roomId);
-          } catch (createError) {
-            Toast.show({ type: 'error', text1: getErrorMessage(createError) });
-          }
-        } else {
-          Toast.show({ type: 'error', text1: getErrorMessage(error) });
+    try {
+      const room = await findChatRoom(productId);
+      await navigateToRoom(room.roomId);
+    } catch (error) {
+      // 채팅방이 아직 없으면(404) 새로 만든다. 서버 문구가 아니라 상태 코드로 판단한다
+      if (isNotFoundError(error)) {
+        try {
+          const newRoom = await createChatRoom(productId);
+          await navigateToRoom(newRoom.roomId);
+        } catch (createError) {
+          Toast.show({ type: 'error', text1: getErrorMessage(createError) });
         }
-      } finally {
-        setIsLoading(false);
+      } else {
+        Toast.show({ type: 'error', text1: getErrorMessage(error) });
       }
+    } finally {
+      setIsLoading(false);
     }
-  );
+  });
 
   // 상품의 '채팅하기'로만 호출되는 명시적 재참여 경로. 나간 방이어도 GET으로 찾아 들어가면
   // 숨김이 풀리지 않으므로, 항상 POST로 기존 방을 재사용해 요청자의 숨김을 해제한다.
   // 과거 알림 클릭·거래신청 roomId 직행 같은 경로는 이 함수 대신 navigateToChat/navigateToRoom을
   // 그대로 써서 자동 재참여로 취급되지 않게 한다.
-  const rejoinChat = useSingleFlight(
-    async (productId: ProductId) => {
-      setIsLoading(true);
+  const rejoinChat = useSingleFlight(async (productId: ProductId) => {
+    setIsLoading(true);
 
-      try {
-        const room = await createChatRoom(productId);
-        await navigateToRoom(room.roomId);
-      } catch (error) {
-        // API는 토스트를 띄우지 않으므로 여기서 안내한다
-        Toast.show({
-          type: 'error',
-          text1: '채팅방에 들어가지 못했어요',
-          text2: getErrorMessage(error),
-        });
-      } finally {
-        setIsLoading(false);
-      }
+    try {
+      const room = await createChatRoom(productId);
+      await navigateToRoom(room.roomId);
+    } catch (error) {
+      // API는 토스트를 띄우지 않으므로 여기서 안내한다
+      Toast.show({
+        type: 'error',
+        text1: '채팅방에 들어가지 못했어요',
+        text2: getErrorMessage(error),
+      });
+    } finally {
+      setIsLoading(false);
     }
-  );
+  });
 
   return {
     navigateToChat,
