@@ -30,10 +30,10 @@ const OnboardingSlideViewer = () => {
     setCurrent(idx);
   };
 
-  const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(contentOffsetX / screenWidth);
-    setCurrent(newIndex);
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const newIndex = Math.round(event.nativeEvent.contentOffset.x / screenWidth);
+    // 스크롤 이벤트는 프레임마다 오므로 인덱스가 바뀔 때만 상태를 갱신한다
+    setCurrent((prev) => (prev === newIndex ? prev : newIndex));
   };
 
   return (
@@ -43,7 +43,7 @@ const OnboardingSlideViewer = () => {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={handleScrollEnd}
+        onScroll={handleScroll}
         scrollEventThrottle={16}>
         {images.map((img, idx) => (
           <Image

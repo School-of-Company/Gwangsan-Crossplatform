@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScrollView, Text, View } from 'react-native';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { Text, View } from 'react-native';
+import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Toast from 'react-native-toast-message';
 import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { Button, Header, ProgressBar } from '~/shared/ui';
@@ -73,9 +73,11 @@ export default function ReviewWritePage() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
       <Header headerTitle="후기 작성" />
-      <ScrollView
+      <KeyboardAwareScrollView
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 200 }}
+        // 하단 고정 버튼(사유 문구 포함) 높이만큼 띄워 인풋이 가려지지 않게 한다
+        bottomOffset={120}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <View className="gap-8 px-4 py-6">
@@ -97,7 +99,7 @@ export default function ReviewWritePage() {
             multiline
           />
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <KeyboardStickyView offset={{ closed: -insets.bottom, opened: 0 }}>
         <View className="bg-background px-5 pb-3 pt-5">
