@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity } from 'react-native';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import {
   useImageLoader,
   formatMessageTime,
@@ -8,6 +8,7 @@ import {
   type ChatMessageResponse,
 } from '~/entity/chat';
 import Icon from '@expo/vector-icons/Ionicons';
+import { ImageViewerModal } from '~/shared/ui/ImageViewerModal';
 import { useThemeColors } from '~/shared/lib/theme';
 
 interface OtherMessageProps {
@@ -26,6 +27,7 @@ const OtherMessageComponent: React.FC<OtherMessageProps> = ({
   showTime = true,
 }) => {
   const imageLoader = useImageLoader();
+  const [viewer, setViewer] = useState<{ images: string[]; index: number } | null>(null);
   const colors = useThemeColors();
 
   const messageConfig: MessageRenderConfig = {
@@ -38,7 +40,9 @@ const OtherMessageComponent: React.FC<OtherMessageProps> = ({
     loadingBgColor: 'bg-gray-500',
   };
 
-  const content = renderMessageContent(message, imageLoader, messageConfig);
+  const content = renderMessageContent(message, imageLoader, messageConfig, (images, index) =>
+    setViewer({ images, index })
+  );
   const isImageMessage = message.messageType === 'IMAGE' && (message.images?.length ?? 0) > 0;
 
   if (!content) return null;
@@ -89,6 +93,12 @@ const OtherMessageComponent: React.FC<OtherMessageProps> = ({
           </View>
         </View>
       </View>
+      <ImageViewerModal
+        visible={viewer !== null}
+        images={viewer?.images ?? []}
+        initialIndex={viewer?.index ?? 0}
+        onClose={() => setViewer(null)}
+      />
     </View>
   );
 };

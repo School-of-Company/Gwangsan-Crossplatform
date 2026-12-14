@@ -74,6 +74,7 @@ const Animated = {
   FlatList: 'Animated.FlatList',
   Image: 'Animated.Image',
   Text: 'Animated.Text',
+  createAnimatedComponent: (Component) => Component,
 };
 
 module.exports = {

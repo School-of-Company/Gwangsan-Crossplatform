@@ -1,4 +1,4 @@
-import { View, Text, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator, Pressable } from 'react-native';
 import Icon from '@expo/vector-icons/Ionicons';
 import type { ChatMessageResponse } from '../model/chatTypes';
 import type { UseImageLoaderReturn } from '../model/useImageLoader';
@@ -47,7 +47,8 @@ export const formatDateDividerLabel = (createdAt: string): string => {
 export const renderMessageImages = (
   message: ChatMessageResponse,
   imageLoader: UseImageLoaderReturn,
-  config: MessageRenderConfig
+  config: MessageRenderConfig,
+  onImagePress?: (images: string[], index: number) => void
 ) => {
   if (message.messageType !== 'IMAGE' || !message.images || message.images.length === 0) {
     return null;
@@ -55,7 +56,7 @@ export const renderMessageImages = (
 
   return (
     <View className="max-w-[250px]">
-      {message.images.map((image) => (
+      {message.images.map((image, index) => (
         <View key={image.imageId} className="relative mb-1">
           {imageLoader.hasImageError(image.imageId) ? (
             <View
@@ -64,13 +65,24 @@ export const renderMessageImages = (
               <Text className={`mt-1 text-xs ${config.errorTextColor}`}>이미지 로드 실패</Text>
             </View>
           ) : (
-            <CachedImage
-              source={{ uri: image.imageUrl }}
-              className="h-48 w-48 rounded-2xl"
-              onLoadStart={() => imageLoader.handleImageLoadStart(image.imageId)}
-              onLoadEnd={() => imageLoader.handleImageLoadEnd(image.imageId)}
-              onError={() => imageLoader.handleImageError(image.imageId)}
-            />
+            <Pressable
+              disabled={!onImagePress}
+              onPress={() =>
+                onImagePress?.(
+                  (message.images ?? []).map((img) => img.imageUrl),
+                  index
+                )
+              }
+              accessibilityRole="imagebutton"
+              accessibilityLabel={`사진 ${index + 1} 크게 보기`}>
+              <CachedImage
+                source={{ uri: image.imageUrl }}
+                className="h-48 w-48 rounded-2xl"
+                onLoadStart={() => imageLoader.handleImageLoadStart(image.imageId)}
+                onLoadEnd={() => imageLoader.handleImageLoadEnd(image.imageId)}
+                onError={() => imageLoader.handleImageError(image.imageId)}
+              />
+            </Pressable>
           )}
           {imageLoader.isImageLoading(image.imageId) && (
             <View
@@ -102,10 +114,11 @@ export const renderMessageText = (message: ChatMessageResponse, config: MessageR
 export const renderMessageContent = (
   message: ChatMessageResponse,
   imageLoader: UseImageLoaderReturn,
-  config: MessageRenderConfig
+  config: MessageRenderConfig,
+  onImagePress?: (images: string[], index: number) => void
 ) => {
   if (message.messageType === 'IMAGE' && message.images && message.images.length > 0) {
-    return renderMessageImages(message, imageLoader, config);
+    return renderMessageImages(message, imageLoader, config, onImagePress);
   }
 
   if (message.messageType === 'TEXT' && message.content) {

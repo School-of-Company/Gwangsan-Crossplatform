@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
-import { memo, useMemo, useRef } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import Icon from '@expo/vector-icons/Ionicons';
+import { ImageViewerModal } from '~/shared/ui/ImageViewerModal';
 import {
   useImageLoader,
   formatMessageTime,
@@ -29,6 +30,7 @@ const MyMessageComponent: React.FC<MyMessageProps> = ({
   onLongPress,
 }) => {
   const imageLoader = useImageLoader();
+  const [viewer, setViewer] = useState<{ images: string[]; index: number } | null>(null);
   const bubbleRef = useRef<View>(null);
   const retryMessage = useChatQueueStore((state) => state.retry);
 
@@ -42,7 +44,9 @@ const MyMessageComponent: React.FC<MyMessageProps> = ({
     loadingBgColor: 'bg-orange-400',
   };
 
-  const content = renderMessageContent(message, imageLoader, messageConfig);
+  const content = renderMessageContent(message, imageLoader, messageConfig, (images, index) =>
+    setViewer({ images, index })
+  );
   const isImageMessage = message.messageType === 'IMAGE' && (message.images?.length ?? 0) > 0;
 
   const statusIndicator = useMemo(() => {
@@ -98,6 +102,12 @@ const MyMessageComponent: React.FC<MyMessageProps> = ({
           <Text className="ml-1 text-xs text-foreground">재전송</Text>
         </TouchableOpacity>
       )}
+      <ImageViewerModal
+        visible={viewer !== null}
+        images={viewer?.images ?? []}
+        initialIndex={viewer?.index ?? 0}
+        onClose={() => setViewer(null)}
+      />
     </View>
   );
 };
