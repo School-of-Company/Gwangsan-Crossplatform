@@ -102,7 +102,7 @@ export function AlertModal({
       <Pressable className="flex-1" disabled={isLoading} onPress={handleBackdropPress}>
         <Animated.View
           style={{ opacity }}
-          className="flex-1 items-center justify-center bg-black/40 px-8">
+          className="flex-1 items-center justify-center bg-black/40 px-8 dark:bg-black/70">
           <Pressable className="w-full max-w-[320px]" onPress={(e) => e.stopPropagation()}>
             <Animated.View
               style={{ transform: [{ scale }] }}

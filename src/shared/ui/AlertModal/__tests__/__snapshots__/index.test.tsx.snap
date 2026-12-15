@@ -41,7 +41,7 @@ exports[`AlertModal 스냅샷 - 기본 상태 1`] = `
     onStartShouldSetResponder={[Function]}
   >
     <View
-      className="flex-1 items-center justify-center bg-black/40 px-8"
+      className="flex-1 items-center justify-center bg-black/40 px-8 dark:bg-black/70"
       collapsable={false}
       style={
         {
