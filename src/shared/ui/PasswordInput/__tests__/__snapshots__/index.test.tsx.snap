@@ -13,7 +13,7 @@ exports[`PasswordInput 스냅샷 - 기본 (숨김 상태) 1`] = `
     className="relative"
   >
     <TextInput
-      className="h-[52px] w-full rounded-xl border border-gray-400 px-4 text-body5 text-gray-900 focus:border-foreground"
+      className="min-h-[52px] w-full rounded-xl border border-gray-400 px-4 text-body5 text-gray-900 focus:border-foreground"
       enablesReturnKeyAutomatically={true}
       returnKeyType="next"
       secureTextEntry={true}
@@ -76,7 +76,7 @@ exports[`PasswordInput 스냅샷 - 토글 후 (보임 상태) 1`] = `
     className="relative"
   >
     <TextInput
-      className="h-[52px] w-full rounded-xl border border-gray-400 px-4 text-body5 text-gray-900 focus:border-foreground"
+      className="min-h-[52px] w-full rounded-xl border border-gray-400 px-4 text-body5 text-gray-900 focus:border-foreground"
       enablesReturnKeyAutomatically={true}
       returnKeyType="next"
       secureTextEntry={false}

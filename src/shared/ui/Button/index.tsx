@@ -48,7 +48,7 @@ export const Button = ({
 
   return (
     <TouchableOpacity
-      className={`h-[52px] ${width} justify-center`}
+      className={`min-h-[52px] ${width} justify-center`}
       disabled={disabled}
       activeOpacity={1}
       onPressIn={handlePressIn}
