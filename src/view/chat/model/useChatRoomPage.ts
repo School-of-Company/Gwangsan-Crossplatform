@@ -80,6 +80,16 @@ export const useChatRoomPage = () => {
   const canManageReservation = Boolean(roomData?.product?.isAuthor ?? roomData?.product?.isSeller);
   const isReserved = Boolean(roomData?.product?.isReserved);
   const productId = roomData?.product?.id;
+  const reservationLocation = useMemo(() => {
+    const product = roomData?.product;
+    if (!product?.isReserved) return null;
+    if (product.reservationLatitude == null || product.reservationLongitude == null) return null;
+    return {
+      latitude: product.reservationLatitude,
+      longitude: product.reservationLongitude,
+      placeName: product.reservationPlaceName,
+    };
+  }, [roomData?.product]);
 
   // 이 거래(물품)로 받은 후기 상세로 보내기 위해, 받은 후기 목록에서 productId가 일치하는 항목을 찾는다
   const { data: myReceivedReviews } = useGetReviews('receive', String(myInfo?.memberId), {
@@ -275,6 +285,7 @@ export const useChatRoomPage = () => {
     isTradeCompleted,
     canManageReservation,
     isReserved,
+    reservationLocation,
     productId,
     myTradeReview,
     handleProductPress,
