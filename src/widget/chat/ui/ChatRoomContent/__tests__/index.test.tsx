@@ -822,6 +822,14 @@ describe('ChatRoomContent 페이지 로딩과 자동 스크롤', () => {
     jest.clearAllMocks();
   });
 
+  it('손가락이 키보드 영역까지 내려오면 키보드가 따라 내려가도록 interactive 모드를 쓴다', () => {
+    const { UNSAFE_getByType } = render(
+      <ChatRoomContent {...defaultProps} messages={[at(1, 1)]} hasMessages />
+    );
+
+    expect(UNSAFE_getByType(FlatList).props.keyboardDismissMode).toBe('interactive');
+  });
+
   it('최신 메시지가 data의 0번(inverted 목록의 맨 아래)에 온다', () => {
     const { UNSAFE_getByType } = render(
       <ChatRoomContent {...defaultProps} messages={[at(1, 1), at(2, 2)]} hasMessages />
