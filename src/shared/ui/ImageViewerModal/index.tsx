@@ -3,6 +3,9 @@ import { FlatList, Modal, Pressable, Text, View, useWindowDimensions } from 'rea
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from '@expo/vector-icons/Ionicons';
+import Toast from 'react-native-toast-message';
+import { saveImageToLibrary } from '~/shared/lib/saveImageToLibrary';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { ZoomableImage } from './ZoomableImage';
 
 interface ImageViewerModalProps {
@@ -25,6 +28,28 @@ export function ImageViewerModal({
   const [showChrome, setShowChrome] = useState(true);
 
   const toggleChrome = useCallback(() => setShowChrome((prev) => !prev), []);
+
+  const handleSave = useSingleFlight(async () => {
+    const uri = images[currentIndex];
+    if (!uri) return;
+
+    const result = await saveImageToLibrary(uri);
+    if (result === 'saved') {
+      Toast.show({ type: 'success', text1: '사진을 저장했어요' });
+    } else if (result === 'denied') {
+      Toast.show({
+        type: 'error',
+        text1: '권한 필요',
+        text2: '설정에서 사진 접근 권한을 허용해 주세요.',
+      });
+    } else {
+      Toast.show({
+        type: 'error',
+        text1: '사진을 저장하지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
+      });
+    }
+  });
 
   const handleShow = () => {
     setCurrentIndex(initialIndex);
@@ -69,13 +94,22 @@ export function ImageViewerModal({
             <Text className="bodyMedium text-white">
               {images.length > 1 ? `${currentIndex + 1} / ${images.length}` : ''}
             </Text>
-            <Pressable
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="닫기"
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-              <Icon name="close" size={28} color="white" />
-            </Pressable>
+            <View className="flex-row items-center gap-5">
+              <Pressable
+                onPress={() => handleSave()}
+                accessibilityRole="button"
+                accessibilityLabel="사진 저장"
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+                <Icon name="download-outline" size={26} color="white" />
+              </Pressable>
+              <Pressable
+                onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="닫기"
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+                <Icon name="close" size={28} color="white" />
+              </Pressable>
+            </View>
           </View>
         )}
       </GestureHandlerRootView>
