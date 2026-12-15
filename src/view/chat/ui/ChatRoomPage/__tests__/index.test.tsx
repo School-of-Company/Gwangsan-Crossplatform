@@ -78,6 +78,12 @@ jest.mock('~/shared/ui/AlertModal', () => ({
   },
 }));
 
+// react-native-webview 네이티브 모듈은 Jest 환경에 없어 미니맵이 쓰는 지도 컴포넌트를 대체한다
+jest.mock('~/view/chat/ui/ReservationLocationPage/KakaoMapMarkerWebView', () => {
+  const { View } = require('react-native');
+  return { KakaoMapMarkerWebView: () => <View testID="kakao-marker-map" /> };
+});
+
 jest.mock('~/entity/chat/model/useChatRoomData', () => ({
   useChatRoomData: jest.fn(),
 }));
@@ -1193,6 +1199,47 @@ describe('ChatRoomPage', () => {
       const { queryByTestId } = render(<ChatRoomPage />);
 
       expect(queryByTestId('message-action-overlay')).toBeNull();
+    });
+  });
+
+  describe('예약 장소 미니맵', () => {
+    const reservedProduct = {
+      id: 1,
+      isCompleted: false,
+      isSeller: true,
+      isReserved: true,
+      reservationLatitude: 35.14,
+      reservationLongitude: 126.79,
+      reservationPlaceName: '광산구청',
+    };
+
+    it('예약된 거래에 좌표가 있으면 접힌 미니맵을 보여준다', () => {
+      mockUseChatRoomData.mockReturnValue({ data: { product: reservedProduct } });
+
+      const { getByText, queryByTestId } = render(<ChatRoomPage />);
+
+      expect(getByText('예약 장소 · 광산구청')).toBeTruthy();
+      expect(queryByTestId('kakao-marker-map')).toBeNull();
+    });
+
+    it('예약이 없으면 미니맵을 보여주지 않는다', () => {
+      mockUseChatRoomData.mockReturnValue({
+        data: { product: { ...reservedProduct, isReserved: false } },
+      });
+
+      const { queryByTestId } = render(<ChatRoomPage />);
+
+      expect(queryByTestId('reservation-mini-map')).toBeNull();
+    });
+
+    it('예약됐어도 좌표가 없으면 미니맵을 보여주지 않는다', () => {
+      mockUseChatRoomData.mockReturnValue({
+        data: { product: { ...reservedProduct, reservationLatitude: null } },
+      });
+
+      const { queryByTestId } = render(<ChatRoomPage />);
+
+      expect(queryByTestId('reservation-mini-map')).toBeNull();
     });
   });
 });
