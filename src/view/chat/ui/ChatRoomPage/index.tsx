@@ -19,6 +19,7 @@ import { ErrorFallback } from '~/shared/ui/ErrorFallback';
 import { formatDateDividerLabel, formatMessageTime } from '~/entity/chat';
 import { useChatRoomPage } from '~/view/chat/model/useChatRoomPage';
 import { Spinner } from '~/shared/ui/Spinner';
+import { ReservationMiniMap } from './ReservationMiniMap';
 
 export default function ChatRoomPage() {
   const {
@@ -49,6 +50,7 @@ export default function ChatRoomPage() {
     isTradeCompleted,
     canManageReservation,
     isReserved,
+    reservationLocation,
     productId,
     myTradeReview,
     handleProductPress,
@@ -198,6 +200,14 @@ export default function ChatRoomPage() {
             isTradeCompleted && <View className="px-4 py-3">{renderTradeCompletedInfo()}</View>
           )}
         </View>
+      )}
+
+      {reservationLocation && (
+        <ReservationMiniMap
+          latitude={reservationLocation.latitude}
+          longitude={reservationLocation.longitude}
+          placeName={reservationLocation.placeName}
+        />
       )}
 
       <ChatRoomContent
