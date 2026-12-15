@@ -30,14 +30,14 @@ const BlockedUserRow = ({ member }: BlockedUserRowProps) => {
 
   return (
     <View className="h-[64px] flex-row items-center justify-between px-6">
-      <Text className="flex-1 pr-4 text-lg font-medium text-gray-900" numberOfLines={1}>
+      <Text className="body2 flex-1 pr-4 font-medium text-gray-900" numberOfLines={1}>
         {member.nickname}
       </Text>
       <TouchableOpacity
         onPress={handleUnblockPress}
         disabled={unblock.isPending}
         className={`rounded-lg bg-surface-muted px-4 py-2 ${unblock.isPending ? 'opacity-50' : ''}`}>
-        <Text className="text-sm font-medium text-gray-900">
+        <Text className="body5 font-medium text-gray-900">
           {unblock.isPending ? '해제 중...' : '차단 해제'}
         </Text>
       </TouchableOpacity>

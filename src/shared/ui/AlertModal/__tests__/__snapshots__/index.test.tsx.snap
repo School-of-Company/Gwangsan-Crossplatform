@@ -151,7 +151,7 @@ exports[`AlertModal 스냅샷 - 기본 상태 1`] = `
                 }
               >
                 <Text
-                  className="text-lg font-medium text-gray-900 "
+                  className="body2 font-medium text-gray-900 "
                 >
                   취소
                 </Text>
@@ -205,7 +205,7 @@ exports[`AlertModal 스냅샷 - 기본 상태 1`] = `
                 }
               >
                 <Text
-                  className="text-lg font-medium text-gray-900 "
+                  className="body2 font-medium text-gray-900 "
                 >
                   <Text
                     className="text-error-500"

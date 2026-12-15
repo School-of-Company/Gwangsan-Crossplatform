@@ -13,8 +13,8 @@ export function ErrorFallback({
 }: ErrorFallbackProps) {
   return (
     <View className="flex-1 items-center justify-center gap-4 bg-background px-6">
-      <Text className="text-center text-lg font-semibold text-gray-800">{title}</Text>
-      <Text className="text-center text-sm text-gray-500">{message}</Text>
+      <Text className="body2 text-center font-semibold text-gray-800">{title}</Text>
+      <Text className="body5 text-center text-gray-500">{message}</Text>
       <TouchableOpacity
         testID="error-fallback-retry"
         accessibilityRole="button"

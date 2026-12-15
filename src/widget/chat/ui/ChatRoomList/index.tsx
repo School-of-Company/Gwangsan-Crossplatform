@@ -250,7 +250,7 @@ export function ChatRoomList() {
 
   const renderEmptyState = () => (
     <View className="flex-1 items-center justify-center py-20">
-      <Text className="text-base text-gray-500">아직 채팅방이 없습니다</Text>
+      <Text className="body4 text-gray-500">아직 채팅방이 없습니다</Text>
     </View>
   );
 

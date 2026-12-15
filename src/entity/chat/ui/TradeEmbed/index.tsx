@@ -36,13 +36,13 @@ const TradeEmbedComponent: React.FC<TradeEmbedProps> = ({
               <CachedImage source={{ uri: productImage.imageUrl }} className="h-full w-full" />
               {product.images.length > 1 && (
                 <View className="absolute -bottom-1 -right-1 h-5 w-5 items-center justify-center rounded-full bg-black bg-opacity-60">
-                  <Text className="text-xs font-bold text-white">+{product.images.length - 1}</Text>
+                  <Text className="caption font-bold text-white">+{product.images.length - 1}</Text>
                 </View>
               )}
             </View>
           )}
 
-          <Text className="mb-2 text-sm text-gray-900">
+          <Text className="body5 mb-2 text-gray-900">
             {showButtons
               ? `${otherPartyNickname}님이 거래하기를 원합니다`
               : `${otherPartyNickname}님에게 거래를 요청했어요`}

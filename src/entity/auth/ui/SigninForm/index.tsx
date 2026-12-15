@@ -47,7 +47,7 @@ function SigninForm({
 
           <View>
             <Text className="text-3xl font-bold text-foreground">{title}</Text>
-            <Text className="mt-4 text-lg text-gray-700">{description}</Text>
+            <Text className="body2 mt-4 text-gray-700">{description}</Text>
           </View>
 
           <View className="mt-8">{children}</View>

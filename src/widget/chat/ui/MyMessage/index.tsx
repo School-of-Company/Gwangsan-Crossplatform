@@ -56,7 +56,7 @@ const MyMessageComponent: React.FC<MyMessageProps> = ({
     if (!isLast) {
       return null;
     }
-    return <Text className="text-xs text-gray-500">{message.checked ? '읽음' : '전송됨'}</Text>;
+    return <Text className="caption text-gray-500">{message.checked ? '읽음' : '전송됨'}</Text>;
   }, [message.status, message.checked, isLast]);
 
   const handleRetry = () => {
@@ -78,9 +78,9 @@ const MyMessageComponent: React.FC<MyMessageProps> = ({
       <View className="flex-row items-end">
         <View className="mr-2 items-end">
           {statusIndicator}
-          {message.editedAt ? <Text className="text-xs text-gray-400">(수정됨)</Text> : null}
+          {message.editedAt ? <Text className="caption text-gray-400">(수정됨)</Text> : null}
           {showTime && (
-            <Text className="text-xs text-gray-500">{formatMessageTime(message.createdAt)}</Text>
+            <Text className="caption text-gray-500">{formatMessageTime(message.createdAt)}</Text>
           )}
         </View>
         <Pressable
@@ -99,7 +99,7 @@ const MyMessageComponent: React.FC<MyMessageProps> = ({
       {message.status === MESSAGE_STATUS.FAILED && (
         <TouchableOpacity onPress={handleRetry} className="mt-1 flex-row items-center">
           <Icon name="refresh-outline" size={14} color="#DF454A" />
-          <Text className="ml-1 text-xs text-foreground">재전송</Text>
+          <Text className="caption ml-1 text-foreground">재전송</Text>
         </TouchableOpacity>
       )}
       <ImageViewerModal
