@@ -4,8 +4,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { SelectionCard } from '~/shared/ui';
 import { useThemeColors } from '~/shared/lib/theme';
+import { acquireNavigationLock } from '~/shared/lib/navigationGuard';
 
 const handlePress = (where: string) => {
+  if (!acquireNavigationLock()) return;
   router.push('/post?type=' + where);
 };
 
