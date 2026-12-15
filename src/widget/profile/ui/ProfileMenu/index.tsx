@@ -44,7 +44,7 @@ const PressableCardRow = ({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       className={disabled ? 'opacity-50' : ''}>
-      <Animated.View className={`h-[56px] ${rowClassName}`} style={{ transform: [{ scale }] }}>
+      <Animated.View className={`min-h-[56px] ${rowClassName}`} style={{ transform: [{ scale }] }}>
         {children}
       </Animated.View>
     </TouchableOpacity>
@@ -148,7 +148,7 @@ export default function ProfileMenu({ isMe, memberId }: ProfileMenuProps) {
       )}
 
       {isMe && appVersion && (
-        <View className="h-[56px] w-full flex-row items-center justify-between rounded-xl bg-surface-muted px-6">
+        <View className="min-h-[56px] w-full flex-row items-center justify-between rounded-xl bg-surface-muted px-6">
           <Text className="body2 font-medium text-gray-900">버전</Text>
           <Text className="body2 font-medium text-gray-900">{appVersion}</Text>
         </View>

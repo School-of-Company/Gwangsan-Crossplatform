@@ -127,7 +127,7 @@ export function ReservationCalendarSheet({
                   disabled={isDisabled}
                   onPress={() => handleSelectDate(day)}>
                   <View
-                    className={`h-9 w-9 items-center justify-center rounded-full ${
+                    className={`min-h-9 min-w-9 items-center justify-center rounded-full ${
                       isSelected ? 'bg-main-500' : ''
                     }`}>
                     <Text

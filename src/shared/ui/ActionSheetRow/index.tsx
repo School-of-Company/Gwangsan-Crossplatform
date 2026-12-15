@@ -34,7 +34,7 @@ export const ActionSheetRow = ({
       onPressOut={handlePressOut}
       className={disabled ? 'opacity-50' : ''}>
       <Animated.View
-        className="h-[56px] items-center justify-center"
+        className="min-h-[56px] items-center justify-center"
         style={{ transform: [{ scale }] }}>
         <Text className={`body2 font-medium ${labelClassName}`}>{label}</Text>
       </Animated.View>
