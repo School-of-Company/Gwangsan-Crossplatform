@@ -483,6 +483,21 @@ describe('usePostAction', () => {
       expect(result.current.isDeleteAlertVisible).toBe(false);
     });
 
+    it('onConfirmDelete를 연달아 호출해도 deletePost는 한 번만 호출된다', () => {
+      const mockDeletePost = jest.fn();
+      mockUseDeletePost.mockReturnValue({ deletePost: mockDeletePost, isLoading: false });
+
+      const { result } = renderHookWithProviders(() => usePostAction({ id: '1' }));
+
+      act(() => result.current.actionHandlers.onDelete());
+      act(() => {
+        result.current.actionHandlers.onConfirmDelete();
+        result.current.actionHandlers.onConfirmDelete();
+      });
+
+      expect(mockDeletePost).toHaveBeenCalledTimes(1);
+    });
+
     it('modalHandlers.closeDeleteAlert를 호출하면 isDeleteAlertVisible이 false가 된다', () => {
       const { result } = renderHookWithProviders(() => usePostAction({ id: '1' }));
 

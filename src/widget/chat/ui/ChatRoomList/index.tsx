@@ -20,6 +20,7 @@ import { ActionSheetRow } from '~/shared/ui/ActionSheetRow';
 import { Button } from '~/shared/ui/Button';
 import { ErrorFallback } from '~/shared/ui/ErrorFallback';
 import { acquireNavigationLock } from '~/shared/lib/navigationGuard';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { useBlockUser } from '~/entity/profile';
 import { Spinner } from '~/shared/ui/Spinner';
 
@@ -161,7 +162,8 @@ export function ChatRoomList() {
     setBlockTarget(null);
   }, []);
 
-  const handleConfirmBlock = useCallback(() => {
+  // 같은 프레임의 연타는 block.isPending에 반영되지 않아 ref로 잠근다
+  const handleConfirmBlock = useSingleFlight(() => {
     if (blockTarget === null) return;
 
     block.mutate(undefined, {
@@ -172,7 +174,7 @@ export function ChatRoomList() {
         setBlockTarget(null);
       },
     });
-  }, [blockTarget, block, queryClient]);
+  });
 
   const handleReportPress = useCallback(() => {
     setActionTargetRoomId(null);

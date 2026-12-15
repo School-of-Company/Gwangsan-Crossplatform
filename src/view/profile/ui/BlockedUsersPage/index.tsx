@@ -5,6 +5,7 @@ import { AlertModal, Header } from '~/shared/ui';
 import { useBlockUser, useGetBlockList } from '~/entity/profile';
 import type { BlockedMember } from '~/entity/profile';
 import { useErrorToastOnTransition } from '~/shared/model/useErrorToastOnTransition';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 interface BlockedUserRowProps {
   member: BlockedMember;
@@ -22,10 +23,10 @@ const BlockedUserRow = ({ member }: BlockedUserRowProps) => {
     setIsAlertVisible(false);
   };
 
-  const handleConfirmUnblock = () => {
+  const handleConfirmUnblock = useSingleFlight(() => {
     setIsAlertVisible(false);
     unblock.mutate();
-  };
+  });
 
   return (
     <View className="h-[64px] flex-row items-center justify-between px-6">
