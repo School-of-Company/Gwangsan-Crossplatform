@@ -18,11 +18,14 @@ import { usePullToRefresh } from '~/shared/model/usePullToRefresh';
 import { Spinner } from '~/shared/ui/Spinner';
 
 // VirtualList는 이 값으로 각 카드를 absolute 배치하므로 카드가 이보다 커지면 안 된다. 높이는
-// 위아래 패딩(py-4) + max(썸네일, 글자 영역)이고, 글자 영역만 글자 크기 설정에 따라 커진다.
-// 글자 영역 88은 제목·가격·판매자·구매자 4줄이 모두 나오는 최악의 경우(글자 크기 1배)에 여유를 더한 값이다.
-const POST_ITEM_PADDING = 32;
-const POST_THUMBNAIL_SIZE = 80;
-const POST_TEXT_BLOCK_HEIGHT = 88;
+// 위아래 패딩(py-4) + max(썸네일, 글자 영역)이다. NativeWind의 rem이 14px이라 py-4는 14씩,
+// 썸네일(size-20)은 70이다. 글자 영역은 제목·가격 두 줄이 기본이고 판매자·구매자·업로드 중 줄은
+// 목록에 실제로 있을 때만 더하며, 글자 크기 설정에 따라 커진다.
+const POST_ITEM_PADDING = 28;
+const POST_THUMBNAIL_SIZE = 70;
+const POST_TEXT_BASE_HEIGHT = 48;
+const POST_TEXT_EXTRA_LINE_HEIGHT = 20;
+const POST_TEXT_TEMPORARY_LINE_HEIGHT = 24;
 // 화면 높이를 재기 전 첫 렌더에 쓰는 높이(scrolloop 기본값과 같다)
 const INITIAL_LIST_HEIGHT = 400;
 
@@ -31,10 +34,6 @@ export default function PostList({ category, type }: { category: Category; type:
   // 화면 크기와 상관없이 400으로 고정돼 큰 화면에서 목록 아래가 비었다. 실제 영역을 재서 넘긴다.
   const [listHeight, setListHeight] = useState(0);
   const { fontScale } = useWindowDimensions();
-  const itemSize = Math.ceil(
-    POST_ITEM_PADDING +
-      Math.max(POST_THUMBNAIL_SIZE, POST_TEXT_BLOCK_HEIGHT * Math.max(fontScale, 1))
-  );
   const currentMode = category ? returnValue(category) : undefined;
 
   const {
@@ -63,6 +62,20 @@ export default function PostList({ category, type }: { category: Category; type:
   );
 
   const { refreshing, onRefresh } = usePullToRefresh(refetch);
+
+  const itemSize = useMemo(() => {
+    const hasSeller = data.some((post) => post?.seller);
+    const hasBuyer = data.some((post) => post?.buyer);
+    const hasTemporary = data.some((post) => post?.id < 0);
+    const textBlockHeight =
+      POST_TEXT_BASE_HEIGHT +
+      (hasSeller ? POST_TEXT_EXTRA_LINE_HEIGHT : 0) +
+      (hasBuyer ? POST_TEXT_EXTRA_LINE_HEIGHT : 0) +
+      (hasTemporary ? POST_TEXT_TEMPORARY_LINE_HEIGHT : 0);
+    return Math.ceil(
+      POST_ITEM_PADDING + Math.max(POST_THUMBNAIL_SIZE, textBlockHeight * Math.max(fontScale, 1))
+    );
+  }, [data, fontScale]);
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
