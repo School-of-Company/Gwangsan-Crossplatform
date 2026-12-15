@@ -227,7 +227,7 @@ const ItemFormPage = () => {
           keyboardShouldPersistTaps="handled">
           <View className="gap-6 px-5 pt-6">
             {!!type && !!mode && (
-              <Text className="text-sm text-gray-500">
+              <Text className="body5 text-gray-500">
                 {getTypeLabel(type)} · {getModeLabel(type, mode)}
               </Text>
             )}
@@ -264,7 +264,7 @@ const ItemFormPage = () => {
               keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'}
             />
             {gwangsanError && (
-              <Text testID="gwangsan-error" className="-mt-4 text-sm text-error-500">
+              <Text testID="gwangsan-error" className="body5 -mt-4 text-error-500">
                 {gwangsanError}
               </Text>
             )}
@@ -274,9 +274,7 @@ const ItemFormPage = () => {
 
       <View className="bg-background px-5 pt-5">
         {disabledReason && (
-          <Text
-            testID="item-form-disabled-reason"
-            className="mb-2 text-center text-sm text-gray-500">
+          <Text testID="item-form-disabled-reason" className="body5 mb-2 text-center text-gray-500">
             {disabledReason}
           </Text>
         )}

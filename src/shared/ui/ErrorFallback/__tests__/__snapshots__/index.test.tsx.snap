@@ -5,12 +5,12 @@ exports[`ErrorFallback 스냅샷 1`] = `
   className="flex-1 items-center justify-center gap-4 bg-background px-6"
 >
   <Text
-    className="text-center text-lg font-semibold text-gray-800"
+    className="body2 text-center font-semibold text-gray-800"
   >
     오류가 발생했습니다
   </Text>
   <Text
-    className="text-center text-sm text-gray-500"
+    className="body5 text-center text-gray-500"
   >
     잠시 후 다시 시도해 주세요.
   </Text>

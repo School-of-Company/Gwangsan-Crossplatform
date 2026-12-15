@@ -69,19 +69,17 @@ export const SellingPostCard = memo(
               <PostThumbnail post={post} />
               <View className="flex-1 gap-1">
                 <View className="flex-row items-center gap-1.5">
-                  <Text className="shrink text-lg font-semibold text-foreground" numberOfLines={1}>
+                  <Text className="body2 shrink font-semibold text-foreground" numberOfLines={1}>
                     {title}
                   </Text>
                   {isCompleted && buyer && (
-                    <Text className="text-xs text-gray-500" numberOfLines={1}>
+                    <Text className="caption text-gray-500" numberOfLines={1}>
                       구매자 {buyer.nickname}
                     </Text>
                   )}
                 </View>
-                <Text className="text-sm font-medium text-gray-700">
-                  {STATUS_LABEL[type][mode]}
-                </Text>
-                <Text className="text-sm text-gray-500">{gwangsan} 광산</Text>
+                <Text className="body5 font-medium text-gray-700">{STATUS_LABEL[type][mode]}</Text>
+                <Text className="body5 text-gray-500">{gwangsan} 광산</Text>
               </View>
             </TouchableOpacity>
             {!isTemporary && !isCompleted && (

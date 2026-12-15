@@ -110,7 +110,7 @@ const ChatRoomItemComponent = ({
     if (!room.unreadMessageCount || room.unreadMessageCount === 0) return null;
     return (
       <View className="mx-1.5 min-w-[20px] items-center justify-center rounded-full bg-main-500 px-1.5 py-0.5">
-        <Text className="text-xs font-semibold text-white">{room.unreadMessageCount}</Text>
+        <Text className="caption font-semibold text-white">{room.unreadMessageCount}</Text>
       </View>
     );
   };
@@ -139,24 +139,24 @@ const ChatRoomItemComponent = ({
         />
         <View className="flex-1">
           <View className="flex-row items-center gap-1.5">
-            <Text className="shrink text-base font-bold text-gray-900" numberOfLines={1}>
+            <Text className="body4 shrink font-bold text-gray-900" numberOfLines={1}>
               {room.product?.title}
             </Text>
             <View
               testID="trade-status-tag"
               className={`rounded-full px-2 py-0.5 ${tradeStatus.bg}`}>
-              <Text className={`text-xs font-medium ${tradeStatus.text}`}>{tradeStatus.label}</Text>
+              <Text className={`caption font-medium ${tradeStatus.text}`}>{tradeStatus.label}</Text>
             </View>
           </View>
-          <Text className="text-sm text-gray-700" numberOfLines={1}>
+          <Text className="body5 text-gray-700" numberOfLines={1}>
             {room.member?.nickname}
           </Text>
-          <Text className="text-xs text-gray-500" numberOfLines={1}>
+          <Text className="caption text-gray-500" numberOfLines={1}>
             {room.lastMessageType === 'IMAGE' ? '📷 사진을 보냈습니다.' : room.lastMessage}
           </Text>
         </View>
         <View className="ml-2 flex-row items-center">
-          <Text className="text-xs text-gray-400">{formatDate(room.lastMessageTime)}</Text>
+          <Text className="caption text-gray-400">{formatDate(room.lastMessageTime)}</Text>
           {renderUnreadBadge()}
           <TouchableOpacity
             onPress={handleMenuPress}

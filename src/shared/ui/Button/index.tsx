@@ -77,7 +77,7 @@ export const Button = ({
           transform: [{ scale }],
         }}>
         <Text
-          className={`text-lg font-medium ${
+          className={`body2 font-medium ${
             disabled
               ? 'text-gray-500'
               : variant === 'primary'
