@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, act } from '@testing-library/react-native';
 import { TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import ProfileMenu from '../index';
@@ -202,6 +202,19 @@ describe('ProfileMenu', () => {
     expect(getByText('정말로 탈퇴하시겠어요?\n탈퇴 시 모든 데이터가 삭제됩니다.')).toBeTruthy();
 
     fireEvent.press(getByTestId('alert-confirm-button'));
+
+    expect(withdrawal).toHaveBeenCalledTimes(1);
+  });
+
+  it('회원탈퇴 확인을 같은 프레임에 연타해도 withdrawal은 한 번만 호출된다', () => {
+    const { getByText, getByTestId } = render(<ProfileMenu isMe memberId={1} />);
+
+    fireEvent.press(getByText('회원탈퇴'));
+    const confirm = getByTestId('alert-confirm-button');
+    act(() => {
+      fireEvent.press(confirm);
+      fireEvent.press(confirm);
+    });
 
     expect(withdrawal).toHaveBeenCalledTimes(1);
   });

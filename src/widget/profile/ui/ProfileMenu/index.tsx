@@ -6,6 +6,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { AlertModal } from '~/shared/ui/AlertModal';
 import { useSignout, useWithdrawal } from '~/entity/auth';
 import { useThemeColors } from '~/shared/lib/theme';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 interface ProfileMenuProps {
   isMe: boolean;
@@ -116,10 +117,11 @@ export default function ProfileMenu({ isMe, memberId }: ProfileMenuProps) {
     setIsWithdrawalAlertVisible(false);
   };
 
-  const handleWithdrawalConfirm = () => {
+  // 같은 프레임의 연타는 isWithdrawalLoading에 반영되지 않아 ref로 잠근다
+  const handleWithdrawalConfirm = useSingleFlight(() => {
     setIsWithdrawalAlertVisible(false);
     withdrawal();
-  };
+  });
 
   return (
     <View className="mx-6 mt-3 gap-4">

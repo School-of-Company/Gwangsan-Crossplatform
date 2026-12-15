@@ -7,6 +7,7 @@ import { useChatEntry } from '~/entity/chat';
 import { checkIsMyPost } from '~/shared/lib/userUtils';
 import { useCreateReview } from '~/entity/reviews';
 import { usePullToRefresh } from '~/shared/model/usePullToRefresh';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 interface UsePostPageLogicParams {
   readonly id: string;
@@ -103,6 +104,13 @@ export const usePostAction = ({ id, review }: UsePostPageLogicParams) => {
     }, [data, rejoinChat]),
   };
 
+  // 확인 버튼을 연타하면 같은 삭제 요청이 두 번 나간다. isLoading은 다음 렌더 전까지 반영되지 않는다.
+  const confirmDelete = useSingleFlight(() => {
+    if (!data) return;
+    setIsDeleteAlertVisible(false);
+    deletePost(data.id, data.type, data.mode);
+  });
+
   const actionHandlers = {
     onDelete: useCallback(() => {
       if (!data) return;
@@ -116,11 +124,7 @@ export const usePostAction = ({ id, review }: UsePostPageLogicParams) => {
       }
       setIsDeleteAlertVisible(true);
     }, [data]),
-    onConfirmDelete: useCallback(() => {
-      if (!data) return;
-      setIsDeleteAlertVisible(false);
-      deletePost(data.id, data.type, data.mode);
-    }, [data, deletePost]),
+    onConfirmDelete: confirmDelete,
     onTradeRequest: tradeRequest.hasPendingRequest
       ? tradeRequest.handleWithdrawTradeRequest
       : tradeRequest.handleTradeRequest,
