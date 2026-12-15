@@ -40,7 +40,7 @@ export default function SpecialtiesStep() {
           placeholder="특기를 선택해주세요"
           allowCustomInput={true}
         />
-        <ErrorMessage error={error} className="mt-2 h-6" />
+        <ErrorMessage error={error} className="mt-2 min-h-6" />
       </View>
     </SignupForm>
   );

@@ -14,13 +14,13 @@ exports[`ErrorMessage 스냅샷 - custom className 1`] = `
 
 exports[`ErrorMessage 스냅샷 - 에러 없음 1`] = `
 <View
-  className="h-6"
+  className="min-h-6"
 />
 `;
 
 exports[`ErrorMessage 스냅샷 - 에러 있음 1`] = `
 <View
-  className="h-6"
+  className="min-h-6"
 >
   <Text
     className="body5 text-red-500"

@@ -82,7 +82,7 @@ function MenuRow({ testID, label, icon, color, onPress }: MenuRowProps) {
       testID={testID}
       onPress={onPress}
       activeOpacity={0.6}
-      style={{ height: ROW_HEIGHT }}
+      style={{ minHeight: ROW_HEIGHT }}
       className="flex-row items-center gap-4 px-5">
       <Icon name={icon} size={22} color={color} />
       <Text className="text-body2" style={{ color }}>
@@ -202,7 +202,7 @@ export function MessageActionOverlay({
             paddingVertical: MENU_PADDING,
           }}>
           {timeLabel ? (
-            <View style={{ height: HEADER_HEIGHT }} className="justify-center px-5">
+            <View style={{ minHeight: HEADER_HEIGHT }} className="justify-center px-5">
               <Text
                 testID="message-action-time"
                 numberOfLines={1}
