@@ -1,7 +1,12 @@
 import React from 'react';
 import { Dimensions, FlatList, Modal } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, act } from '@testing-library/react-native';
+import Toast from 'react-native-toast-message';
 import { ImageViewerModal } from '../index';
+import { saveImageToLibrary } from '~/shared/lib/saveImageToLibrary';
+
+jest.mock('~/shared/lib/saveImageToLibrary', () => ({ saveImageToLibrary: jest.fn() }));
+jest.mock('react-native-toast-message', () => ({ __esModule: true, default: { show: jest.fn() } }));
 
 jest.mock('@expo/vector-icons/Ionicons', () => {
   const React = require('react');
@@ -94,5 +99,73 @@ describe('ImageViewerModal', () => {
     fireEvent(UNSAFE_getByType(Modal), 'show');
 
     expect(getByText('2 / 2')).toBeTruthy();
+  });
+
+  describe('사진 저장', () => {
+    const mockSave = saveImageToLibrary as jest.Mock;
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    const pressSave = async (getByLabelText: (label: string) => any) => {
+      await act(async () => {
+        fireEvent.press(getByLabelText('사진 저장'));
+      });
+    };
+
+    it('저장 버튼을 누르면 현재 사진을 저장하고 성공 토스트를 띄운다', async () => {
+      mockSave.mockResolvedValue('saved');
+      const { getByLabelText } = render(
+        <ImageViewerModal visible images={images} initialIndex={1} onClose={jest.fn()} />
+      );
+
+      await pressSave(getByLabelText);
+
+      expect(mockSave).toHaveBeenCalledWith(images[1]);
+      expect(Toast.show).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
+    });
+
+    it('권한이 거부되면 권한 안내 토스트를 띄운다', async () => {
+      mockSave.mockResolvedValue('denied');
+      const { getByLabelText } = render(
+        <ImageViewerModal visible images={images} onClose={jest.fn()} />
+      );
+
+      await pressSave(getByLabelText);
+
+      expect(Toast.show).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'error', text1: '권한 필요' })
+      );
+    });
+
+    it('저장에 실패하면 실패 토스트를 띄운다', async () => {
+      mockSave.mockResolvedValue('failed');
+      const { getByLabelText } = render(
+        <ImageViewerModal visible images={images} onClose={jest.fn()} />
+      );
+
+      await pressSave(getByLabelText);
+
+      expect(Toast.show).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'error', text1: '사진을 저장하지 못했어요' })
+      );
+    });
+
+    it('저장 중에 다시 눌러도 한 번만 저장한다', async () => {
+      let resolve: (v: string) => void = () => {};
+      mockSave.mockReturnValue(new Promise<string>((r) => (resolve = r)));
+      const { getByLabelText } = render(
+        <ImageViewerModal visible images={images} onClose={jest.fn()} />
+      );
+
+      fireEvent.press(getByLabelText('사진 저장'));
+      fireEvent.press(getByLabelText('사진 저장'));
+      await act(async () => {
+        resolve('saved');
+      });
+
+      expect(mockSave).toHaveBeenCalledTimes(1);
+    });
   });
 });
