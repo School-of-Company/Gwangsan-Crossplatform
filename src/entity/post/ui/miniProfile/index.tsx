@@ -13,7 +13,7 @@ export default function MiniProfile({ nickname, placeName, light, memberId }: Mi
   const router = useRouter();
 
   const handleProfilePress = () => {
-    router.push(`/profile?id=${memberId}`);
+    router.push(`/profile/${memberId}`);
   };
 
   return (
