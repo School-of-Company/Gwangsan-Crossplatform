@@ -1,4 +1,5 @@
 import React from 'react';
+import { Dimensions } from 'react-native';
 import { render, act, fireEvent } from '@testing-library/react-native';
 import PostList from '../index';
 import { useGetPosts } from '~/entity/post/model/useGetPosts';
@@ -153,6 +154,39 @@ describe('PostList', () => {
       render(<PostList category="팔아요" type="OBJECT" />);
 
       expect(lastListProps().decelerationRate).toBeUndefined();
+    });
+
+    describe('카드 높이(글자 크기 1배)', () => {
+      beforeEach(() => {
+        jest
+          .spyOn(Dimensions, 'get')
+          .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
+      });
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      it('판매자·구매자 줄이 없으면 카드 높이를 썸네일 기준으로 촘촘하게 잡는다', () => {
+        mockUseGetPosts.mockReturnValue({ data: makePosts(2), refetch: jest.fn() });
+        render(<PostList category="팔아요" type="OBJECT" />);
+
+        // 위아래 패딩 28 + 썸네일 70
+        expect(lastListProps().itemSize).toBe(98);
+      });
+
+      it('판매자·구매자 줄이 있으면 그만큼 카드 높이를 늘린다', () => {
+        const posts = makePosts(2).map((post) => ({
+          ...post,
+          seller: { memberId: 1, nickname: '판매자' },
+          buyer: { memberId: 2, nickname: '구매자' },
+        }));
+        mockUseGetPosts.mockReturnValue({ data: posts, refetch: jest.fn() });
+        render(<PostList category="팔아요" type="OBJECT" />);
+
+        // 위아래 패딩 28 + 글자 영역(48 + 20 + 20)
+        expect(lastListProps().itemSize).toBe(116);
+      });
     });
 
     it('VirtualList가 넘긴 위치·높이 style로 카드를 배치한다', () => {
