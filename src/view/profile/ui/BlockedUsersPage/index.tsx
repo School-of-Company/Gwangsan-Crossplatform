@@ -29,7 +29,7 @@ const BlockedUserRow = ({ member }: BlockedUserRowProps) => {
   });
 
   return (
-    <View className="h-[64px] flex-row items-center justify-between px-6">
+    <View className="min-h-[64px] flex-row items-center justify-between px-6">
       <Text className="body2 flex-1 pr-4 font-medium text-gray-900" numberOfLines={1}>
         {member.nickname}
       </Text>

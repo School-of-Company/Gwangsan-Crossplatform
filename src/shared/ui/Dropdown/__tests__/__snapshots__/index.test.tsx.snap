@@ -35,7 +35,7 @@ exports[`Dropdown 스냅샷 - 닫힌 상태 1`] = `
       }
     }
     accessible={true}
-    className="h-[56px] flex-row items-center justify-between rounded-xl border bg-background px-4 border-gray-300"
+    className="min-h-[56px] flex-row items-center justify-between rounded-xl border bg-background px-4 border-gray-300"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -105,7 +105,7 @@ exports[`Dropdown 스냅샷 - 열린 상태 1`] = `
       }
     }
     accessible={true}
-    className="h-[56px] flex-row items-center justify-between rounded-xl border bg-background px-4 border-main-500"
+    className="min-h-[56px] flex-row items-center justify-between rounded-xl border bg-background px-4 border-main-500"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
