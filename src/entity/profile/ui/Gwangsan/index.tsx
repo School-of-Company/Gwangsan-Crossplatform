@@ -15,7 +15,7 @@ export default function Gwangsan({ gwangsan }: GwangsanProps) {
           resizeMode="contain"
         />
         <Text
-          className="flex-1 shrink font-cafe24 text-titleMedium text-sub2-700"
+          className="flex-1 shrink font-cafe24 text-titleMedium text-sub2-700 dark:text-sub2-400"
           numberOfLines={2}>
           {gwangsan} 광산
         </Text>
