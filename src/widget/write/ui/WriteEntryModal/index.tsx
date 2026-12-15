@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 import { BottomSheetModalWrapper, SelectionCard } from '~/shared/ui';
 import { MODE_OPTIONS, TYPE_OPTIONS } from '~/widget/write/model/options';
 import { ProductType, TYPE } from '~/shared/types/type';
@@ -51,11 +52,11 @@ export function WriteEntryModal({ isVisible, onClose }: WriteEntryModalProps) {
     setStage('mode');
   };
 
-  const handleSelectMode = (mode: ModeType) => {
+  const handleSelectMode = useSingleFlight((mode: ModeType) => {
     if (!selectedType) return;
     onClose();
     router.push({ pathname: '/write', params: { type: selectedType, mode } });
-  };
+  });
 
   return (
     <BottomSheetModalWrapper
@@ -63,14 +64,17 @@ export function WriteEntryModal({ isVisible, onClose }: WriteEntryModalProps) {
       onClose={onClose}
       title={stage === 'category' ? '무엇을 등록할까요?' : '어떤 유형인가요?'}
       height={320}>
-      {stage === 'mode' && (
-        <TouchableOpacity
-          className="mb-4 flex-row items-center"
-          onPress={() => setStage('category')}>
-          <Ionicons name="chevron-back" size={18} color={colors['gray-700']} />
-          <Text className="ml-1 text-sm text-gray-500">뒤로</Text>
-        </TouchableOpacity>
-      )}
+      {/* 단계가 바뀌어도 카드 위치가 움직이지 않도록 뒤로 줄 높이는 항상 확보한다 */}
+      <View className="mb-4 h-6 justify-center">
+        {stage === 'mode' && (
+          <TouchableOpacity
+            className="flex-row items-center self-start"
+            onPress={() => setStage('category')}>
+            <Ionicons name="chevron-back" size={18} color={colors['gray-700']} />
+            <Text className="ml-1 text-sm text-gray-500">뒤로</Text>
+          </TouchableOpacity>
+        )}
+      </View>
       <View className="flex-row justify-center gap-4">
         {stage === 'category'
           ? TYPE_OPTIONS.map((option) => (

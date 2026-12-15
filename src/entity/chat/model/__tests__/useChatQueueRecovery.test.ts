@@ -87,12 +87,14 @@ describe('useChatQueueRecovery', () => {
       content: '재시작 전에 못 보낸 메시지',
       messageType: 'TEXT',
       imageIds: [],
+      clientMessageId: 'text',
     });
     expect(mockSocket.emit).toHaveBeenCalledWith('sendMessage', {
       roomId: 1,
       content: '',
       messageType: 'IMAGE',
       imageIds: [7],
+      clientMessageId: 'image',
     });
     expect(statusOf('text')).toBe(MESSAGE_STATUS.SENDING);
   });

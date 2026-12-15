@@ -29,7 +29,8 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' &&
        github.event.issue.pull_request != null &&
-       (contains(github.event.comment.body, '/run-e2e')))
+       contains(github.event.comment.body, '/run-e2e') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     permissions:
       contents: write
       pull-requests: write
@@ -320,7 +321,7 @@ jobs:
 
       - name: Post E2E coverage comment
         if: steps.coverage-flag.outputs.enabled == 'true' && (github.event_name == 'pull_request' || github.event_name == 'issue_comment')
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: e2e-coverage
           path: coverage/e2e-summary.txt

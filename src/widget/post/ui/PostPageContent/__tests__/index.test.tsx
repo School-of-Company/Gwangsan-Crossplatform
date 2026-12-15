@@ -104,6 +104,17 @@ describe('PostPageContent', () => {
     });
   });
 
+  describe('사진 없음', () => {
+    it('사진이 없으면 대체 로고 이미지를 렌더링하지 않는다', () => {
+      const { UNSAFE_queryAllByType, getByText } = render(
+        <PostPageContent {...makeProps({ data: makeData({ images: [] }) })} />
+      );
+
+      expect(UNSAFE_queryAllByType(Image)).toHaveLength(0);
+      expect(getByText('테스트 제목')).toBeTruthy();
+    });
+  });
+
   describe('사진 여러 장', () => {
     const multiImageData = makeData({
       images: [
@@ -149,7 +160,7 @@ describe('PostPageContent', () => {
         )
         .filter((_: unknown, i: number) => i % 2 === 0);
     const activeIndex = (root: any) =>
-      dots(root).findIndex((node: any) => node.props.className.includes('bg-lime-500'));
+      dots(root).findIndex((node: any) => node.props.className.includes('bg-main-500'));
 
     it('인디케이터 점을 누르면 해당 사진이 현재 위치로 표시된다', () => {
       const { UNSAFE_root } = render(<PostPageContent {...makeProps({ data: multiImageData })} />);
@@ -178,7 +189,7 @@ describe('PostPageContent', () => {
       const dots = UNSAFE_root.findAll(
         (node) =>
           typeof node.props.className === 'string' &&
-          (node.props.className.includes('bg-lime-500') ||
+          (node.props.className.includes('bg-main-500') ||
             node.props.className.includes('bg-gray-300'))
       );
       expect(dots.length).toBe(0);

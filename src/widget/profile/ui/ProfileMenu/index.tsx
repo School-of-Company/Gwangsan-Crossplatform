@@ -124,7 +124,7 @@ export default function ProfileMenu({ isMe, memberId }: ProfileMenuProps) {
   return (
     <View className="mx-6 mt-3 gap-4">
       <View className="overflow-hidden rounded-xl bg-surface-muted">
-        <TradeMenuRow label="판매관리" onPress={() => router.push(`/profile/selling${idQuery}`)} />
+        {isMe && <TradeMenuRow label="판매관리" onPress={() => router.push('/profile/selling')} />}
         <TradeMenuRow
           label="거래내역"
           onPress={() => router.push(`/profile/purchased${idQuery}`)}
@@ -145,7 +145,7 @@ export default function ProfileMenu({ isMe, memberId }: ProfileMenuProps) {
         </View>
       )}
 
-      {appVersion && (
+      {isMe && appVersion && (
         <View className="h-[56px] w-full flex-row items-center justify-between rounded-xl bg-surface-muted px-6">
           <Text className="text-lg font-medium text-gray-900">버전</Text>
           <Text className="text-lg font-medium text-gray-900">{appVersion}</Text>

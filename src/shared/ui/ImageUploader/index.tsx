@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import Icon from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { ImageType } from '~/shared/types/imageType';
 import {
   useImageUploadState,
@@ -33,6 +33,9 @@ interface Props {
   title?: string;
   maxImages?: number;
 }
+
+// 4장이 한 줄에 들어가는 정사각형 크기
+const THUMBNAIL_CLASS = 'relative h-[72px] w-[72px]';
 
 const ImageUploader = ({
   images = [],
@@ -168,16 +171,26 @@ const ImageUploader = ({
     }
   }, [readonly, images.length, maxImages, pickFromGallery, pickFromCamera]);
 
-  const removeImage = useCallback(
+  // 사진을 한 번 누르면 휴지통이 나타나고, 그 상태에서 한 번 더 누르면 삭제한다.
+  // 사진을 잘못 건드려도 바로 지워지지 않게 하기 위한 2단계 확인이다.
+  const [armedUri, setArmedUri] = useState<string | null>(null);
+
+  const handleThumbnailPress = useCallback(
     (index: number) => {
       if (readonly) return;
 
       const imageUri = images[index];
       if (!imageUri) return;
 
+      if (armedUri !== imageUri) {
+        setArmedUri(imageUri);
+        return;
+      }
+
+      setArmedUri(null);
       removeImageByUri(imageUri);
     },
-    [images, readonly, removeImageByUri]
+    [images, readonly, armedUri, removeImageByUri]
   );
 
   const canAddMoreImages = useMemo(() => {
@@ -196,44 +209,70 @@ const ImageUploader = ({
           const isUploading = status?.status === 'uploading';
           const isFailed = status?.status === 'failed';
 
-          return (
-            <TouchableOpacity
-              key={`${uri}-${idx}`}
-              onPress={() => removeImage(idx)}
-              disabled={readonly || isUploading}
-              accessibilityRole="button"
-              accessibilityLabel={
-                isUploading
-                  ? `사진 ${idx + 1} 업로드 중`
-                  : isFailed
-                    ? `사진 ${idx + 1} 업로드 실패, 눌러서 삭제`
-                    : `사진 ${idx + 1} 삭제`
-              }
-              className="relative h-12 w-12">
+          const isArmed = armedUri === uri;
+          const thumbnail = (
+            <>
               <Image
                 source={{ uri }}
-                className={`h-12 w-12 rounded-full ${isFailed ? 'opacity-50' : ''}`}
+                className={`h-full w-full rounded-xl ${isFailed ? 'opacity-50' : ''}`}
               />
               {isUploading && (
-                <View className="absolute inset-0 items-center justify-center rounded-full bg-black/30">
+                <View className="absolute inset-0 items-center justify-center rounded-xl bg-black/30">
                   <ActivityIndicator color="#fff" size="small" />
                 </View>
               )}
-              {isFailed && (
-                <View className="absolute inset-0 items-center justify-center rounded-full bg-red-500/70">
-                  <Icon name="close" size={16} color="#fff" />
+              {isFailed && !isArmed && (
+                <View className="absolute inset-0 items-center justify-center rounded-xl bg-red-500/70">
+                  <Icon name="alert" size={24} color="#fff" />
                 </View>
               )}
+              {isArmed && (
+                <View
+                  testID={`image-uploader-trash-${idx}`}
+                  className="absolute inset-0 items-center justify-center rounded-xl bg-black/60">
+                  <Icon name="trash-outline" size={28} color="#fff" />
+                </View>
+              )}
+            </>
+          );
+
+          if (readonly || isUploading) {
+            return (
+              <View key={`${uri}-${idx}`} className={THUMBNAIL_CLASS}>
+                {thumbnail}
+              </View>
+            );
+          }
+
+          return (
+            <TouchableOpacity
+              key={`${uri}-${idx}`}
+              onPress={() => handleThumbnailPress(idx)}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isArmed
+                  ? `사진 ${idx + 1} 삭제`
+                  : isFailed
+                    ? `사진 ${idx + 1} 업로드 실패, 누르면 삭제 버튼 표시`
+                    : `사진 ${idx + 1}, 누르면 삭제 버튼 표시`
+              }
+              accessibilityHint={isArmed ? '한 번 더 누르면 사진이 삭제됩니다' : undefined}
+              className={THUMBNAIL_CLASS}>
+              {thumbnail}
             </TouchableOpacity>
           );
         })}
         {canAddMoreImages && (
           <TouchableOpacity
-            onPress={pickImage}
+            onPress={() => {
+              setArmedUri(null);
+              pickImage();
+            }}
             accessibilityRole="button"
             accessibilityLabel="사진 추가"
-            className="h-12 w-12 items-center justify-center rounded-full bg-gray-50">
-            <Icon name="add" size={24} color={colors.foreground} />
+            className="h-[72px] w-[72px] items-center justify-center rounded-xl bg-gray-50">
+            <Icon name="add" size={32} color={colors.foreground} />
           </TouchableOpacity>
         )}
       </View>

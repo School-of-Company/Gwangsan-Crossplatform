@@ -297,6 +297,8 @@ export const ChatRoomContent = memo(function ChatRoomContent({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: closedGap }}
         onScroll={handleScroll}
+        // 평소 스크롤에는 키보드가 그대로 있고, 손가락이 키보드 영역까지 내려오면 따라 내려간다(iOS)
+        keyboardDismissMode="interactive"
         scrollEventThrottle={16}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}

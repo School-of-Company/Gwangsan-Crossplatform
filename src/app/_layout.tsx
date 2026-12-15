@@ -19,7 +19,6 @@ import { useBottomSheetPortalStore } from '~/shared/store/useBottomSheetPortalSt
 import { RootErrorBoundary } from '~/shared/ui/RootErrorBoundary';
 import * as Notifications from 'expo-notifications';
 import { useChatEntry, useGlobalChatNotifications, useChatQueueRecovery } from '~/entity/chat';
-import { registerChatBackgroundTask } from '~/shared/lib/chatBackgroundTask';
 import { VersionUpdateModal } from '~/widget/appVersion';
 import {
   createNotificationDedupeGuard,
@@ -27,6 +26,9 @@ import {
   resolveNotificationAction,
 } from '~/shared/lib/notificationRouting';
 import { useThemeColors } from '~/shared/lib/theme';
+import { applyFontScalingLimit } from '~/shared/lib/fontScaling';
+
+applyFontScalingLimit();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -60,10 +62,6 @@ function ChatNotificationHandler() {
   useEffect(() => {
     routerRef.current = router;
   }, [router]);
-
-  useEffect(() => {
-    registerChatBackgroundTask();
-  }, []);
 
   const dedupeGuardRef = useRef(createNotificationDedupeGuard());
 

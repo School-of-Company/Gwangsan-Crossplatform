@@ -114,8 +114,8 @@ describe('ImageUploader', () => {
 
     it('readonly=true이면 첨부 버튼이 렌더링되지 않는다', () => {
       const container = renderWithProviders(<ImageUploader images={['file://a.jpg']} readonly />);
-      // 이미지 버튼 1개만 (disabled), 첨부 버튼 없음
-      expect(getButtons(container)).toHaveLength(1);
+      // 첨부 버튼도 삭제 배지도 없다
+      expect(container.UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
     });
 
     it('maxImages 도달 시 첨부 버튼이 렌더링되지 않는다', () => {
@@ -135,6 +135,65 @@ describe('ImageUploader', () => {
     it('이미지가 없으면 "0/max"로 표시한다', () => {
       const { getByText } = renderWithProviders(<ImageUploader maxImages={5} />);
       expect(getByText('0/5')).toBeTruthy();
+    });
+  });
+
+  describe('썸네일 삭제', () => {
+    it('사진을 한 번 누르면 휴지통만 나타나고 삭제되지 않는다', () => {
+      const onImagesChange = jest.fn();
+      const { getByLabelText, getByTestId, queryByTestId } = renderWithProviders(
+        <ImageUploader images={['file://a.jpg']} onImagesChange={onImagesChange} />
+      );
+
+      expect(queryByTestId('image-uploader-trash-0')).toBeNull();
+      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+
+      expect(getByTestId('image-uploader-trash-0')).toBeTruthy();
+      expect(onImagesChange).not.toHaveBeenCalled();
+    });
+
+    it('휴지통이 나타난 상태에서 한 번 더 누르면 삭제된다', () => {
+      const onImagesChange = jest.fn();
+      const { getByLabelText } = renderWithProviders(
+        <ImageUploader images={['file://a.jpg']} onImagesChange={onImagesChange} />
+      );
+
+      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+      fireEvent.press(getByLabelText('사진 1 삭제'));
+
+      expect(onImagesChange).toHaveBeenCalledWith([]);
+    });
+
+    it('다른 사진을 누르면 휴지통이 그 사진으로 옮겨가고 아무것도 삭제되지 않는다', () => {
+      const onImagesChange = jest.fn();
+      const { getByLabelText, getByTestId, queryByTestId } = renderWithProviders(
+        <ImageUploader images={['file://a.jpg', 'file://b.jpg']} onImagesChange={onImagesChange} />
+      );
+
+      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+      fireEvent.press(getByLabelText('사진 2, 누르면 삭제 버튼 표시'));
+
+      expect(queryByTestId('image-uploader-trash-0')).toBeNull();
+      expect(getByTestId('image-uploader-trash-1')).toBeTruthy();
+      expect(onImagesChange).not.toHaveBeenCalled();
+    });
+
+    it('사진 추가 버튼을 누르면 표시된 휴지통이 사라진다', () => {
+      const { getByLabelText, queryByTestId } = renderWithProviders(
+        <ImageUploader images={['file://a.jpg']} />
+      );
+
+      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+      fireEvent.press(getByLabelText('사진 추가'));
+
+      expect(queryByTestId('image-uploader-trash-0')).toBeNull();
+    });
+
+    it('readonly이면 삭제 배지가 없다', () => {
+      const { queryByLabelText } = renderWithProviders(
+        <ImageUploader images={['file://a.jpg']} readonly />
+      );
+      expect(queryByLabelText('사진 1 삭제')).toBeNull();
     });
   });
 
@@ -605,9 +664,10 @@ describe('ImageUploader', () => {
       await waitFor(() => expect(onImagesChange).toHaveBeenCalledWith(['file://photo.jpg']));
 
       // 업로드 실패로 상태가 'failed'가 될 때까지 대기한 뒤, 자동 제거 타이머(1.5초)가
-      // 실행되기 전에 사용자가 직접 이미지를 탭해 제거한다.
+      // 실행되기 전에 사용자가 직접 이미지를 두 번 탭(휴지통 표시 → 삭제)해 제거한다.
       await waitFor(() => expect(getButtons(container)).toHaveLength(2));
       onImagesChange.mockClear();
+      fireEvent.press(getButtons(container)[0]);
       fireEvent.press(getButtons(container)[0]);
       expect(onImagesChange).toHaveBeenCalledWith([]);
       onImagesChange.mockClear();
@@ -676,7 +736,7 @@ describe('ImageUploader', () => {
   });
 
   describe('이미지 제거', () => {
-    it('이미지 탭 시 onImagesChange가 빈 배열로 호출된다', () => {
+    it('이미지를 두 번 탭하면 onImagesChange가 빈 배열로 호출된다', () => {
       const onImagesChange = jest.fn();
       const container = renderWithProviders(
         <ImageUploader images={['file://a.jpg']} onImagesChange={onImagesChange} />
@@ -684,17 +744,18 @@ describe('ImageUploader', () => {
 
       // 첫 번째 버튼은 이미지 버튼
       fireEvent.press(getButtons(container)[0]);
+      fireEvent.press(getButtons(container)[0]);
 
       expect(onImagesChange).toHaveBeenCalledWith([]);
     });
 
-    it('readonly=true이면 이미지 탭해도 onImagesChange가 호출되지 않는다', () => {
+    it('readonly=true이면 삭제 배지가 없어 onImagesChange가 호출되지 않는다', () => {
       const onImagesChange = jest.fn();
       const container = renderWithProviders(
         <ImageUploader images={['file://a.jpg']} readonly onImagesChange={onImagesChange} />
       );
 
-      fireEvent.press(getButtons(container)[0]);
+      expect(container.UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
 
       expect(onImagesChange).not.toHaveBeenCalled();
     });

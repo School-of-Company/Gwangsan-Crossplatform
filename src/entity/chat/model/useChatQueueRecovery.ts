@@ -46,6 +46,7 @@ export const useChatQueueRecovery = () => {
           content: message.content ?? '',
           messageType: message.messageType,
           imageIds: message.imageIds,
+          clientMessageId: message.tempId,
         });
         const timer = setTimeout(() => {
           timersRef.current.delete(timer);

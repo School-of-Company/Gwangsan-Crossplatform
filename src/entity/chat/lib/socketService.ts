@@ -46,6 +46,8 @@ export interface ChatSocketEvents {
 
 export interface ChatSendMessagePayload extends BaseSocketMessage {
   readonly imageIds: readonly number[];
+  // 서버가 echo에 그대로 돌려주면 pending 메시지를 이 ID로 매칭한다 (Gwangsan-Chatting-Server#47)
+  readonly clientMessageId?: string;
 }
 
 export interface IChatSocketService {
@@ -110,6 +112,7 @@ export const createChatSocketService = (socketManager: ISocketManager): IChatSoc
       content: payload.content,
       messageType: payload.messageType,
       imageIds: payload.imageIds || [],
+      ...(payload.clientMessageId ? { clientMessageId: payload.clientMessageId } : {}),
     };
 
     socketManager.emit('sendMessage', message);

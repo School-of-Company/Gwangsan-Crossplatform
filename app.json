@@ -4,7 +4,7 @@
     "owner": "gsmstartup",
     "name": "시민화폐 광산",
     "slug": "my-expo-app",
-    "version": "1.4.2",
+    "version": "1.5.0",
     "scheme": "gwangsan",
     "web": {
       "favicon": "./src/app/favicon.png"
@@ -106,11 +106,19 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "거래 게시글 업로드 및 채팅에 사용할 이미지 업로드를 위해 저장공간에 접근합니다.",
+          "savePhotosPermission": "채팅에서 받은 사진을 사진 보관함에 저장하기 위해 접근합니다.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": ["photo"]
+        }
+      ],
       "expo-maps",
       [
         "@sentry/react-native/expo",
         {
-          "url": "https://sentry.io/",
           "project": "react-native",
           "organization": "gsmschool",
           "experimental_android": {
@@ -142,7 +150,7 @@
         "NSFaceIDUsageDescription": "생체 인증으로 로그인하기 위해 Face ID를 사용합니다.",
         "NSLocationWhenInUseUsageDescription": "거래 예약 장소의 좌표를 기록하기 위해 현재 위치에 접근합니다.",
         "NSMotionUsageDescription": "오류 발생 시 진단 정보를 수집하기 위해 기기의 동작(모션) 데이터에 접근합니다.",
-        "UIBackgroundModes": ["fetch", "remote-notification"]
+        "UIBackgroundModes": ["remote-notification"]
       }
     },
     "android": {
