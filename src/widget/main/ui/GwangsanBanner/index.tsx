@@ -17,7 +17,9 @@ export default function GwangsanBanner({ gwangsan }: GwangsanBannerProps) {
       />
       <View className="flex gap-1">
         <Text className="text-body1 text-foreground">광산</Text>
-        <Text className="font-cafe24 text-titleMedium text-sub2-700">{gwangsan ?? 0}</Text>
+        <Text className="font-cafe24 text-titleMedium text-sub2-700 dark:text-sub2-400">
+          {gwangsan ?? 0}
+        </Text>
       </View>
     </View>
   );
