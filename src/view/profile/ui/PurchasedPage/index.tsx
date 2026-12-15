@@ -48,14 +48,14 @@ const TradePostCard = memo(
         <View className="flex-row items-center gap-4 px-5 py-5">
           <PostThumbnail post={post} />
           <View className="flex-1 gap-1">
-            <Text className="text-lg font-semibold text-foreground" numberOfLines={1}>
+            <Text className="body2 font-semibold text-foreground" numberOfLines={1}>
               {title}
             </Text>
-            <Text className="text-sm text-gray-500">{gwangsan} 광산</Text>
+            <Text className="body5 text-gray-500">{gwangsan} 광산</Text>
             {counterpart && (
               <Text
                 testID={`${testPrefix}-card-${counterpartRole}-${id}`}
-                className="text-sm font-medium text-gray-700">
+                className="body5 font-medium text-gray-700">
                 {counterpartLabel} {counterpart.nickname}
               </Text>
             )}

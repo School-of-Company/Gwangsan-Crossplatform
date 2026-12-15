@@ -20,9 +20,9 @@ module.exports = {
         body2: ['18px', { fontWeight: '400' }],
         body3: ['16px', { fontWeight: '600' }],
         body4: ['16px', { fontWeight: '400' }],
-        body5: ['14px', { fontWeight: '400' }],
-        label: ['14px', { fontWeight: '500' }],
-        caption: ['12px', { fontWeight: '400' }],
+        body5: ['16px', { fontWeight: '400' }],
+        label: ['16px', { fontWeight: '500' }],
+        caption: ['14px', { fontWeight: '400' }],
       },
       colors: {
         sub: {

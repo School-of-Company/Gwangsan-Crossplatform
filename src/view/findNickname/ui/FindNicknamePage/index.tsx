@@ -60,12 +60,10 @@ export default function FindNicknamePage() {
           </View>
           <View>
             <Text className="text-3xl font-bold text-foreground">별칭 찾기 완료</Text>
-            <Text className="mt-4 text-lg text-gray-700">
-              입력하신 전화번호로 등록된 별칭입니다.
-            </Text>
+            <Text className="body2 mt-4 text-gray-700">입력하신 전화번호로 등록된 별칭입니다.</Text>
           </View>
           <View className="mt-8 rounded-xl bg-gray-100 p-6">
-            <Text className="text-center text-sm text-gray-500">별칭</Text>
+            <Text className="body5 text-center text-gray-500">별칭</Text>
             <Text className="mt-2 text-center text-2xl font-bold text-foreground">
               {foundNickname}
             </Text>
@@ -97,9 +95,7 @@ export default function FindNicknamePage() {
 
           <View>
             <Text className="text-3xl font-bold text-foreground">별칭 찾기</Text>
-            <Text className="mt-4 text-lg text-gray-700">
-              가입 시 등록한 전화번호를 입력해주세요
-            </Text>
+            <Text className="body2 mt-4 text-gray-700">가입 시 등록한 전화번호를 입력해주세요</Text>
           </View>
 
           <View className="mt-8">

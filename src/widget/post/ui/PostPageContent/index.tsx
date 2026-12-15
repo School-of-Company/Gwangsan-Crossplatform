@@ -111,7 +111,7 @@ export const PostPageContent: React.FC<PostPageContentProps> = ({
           <View className="flex-row items-center gap-2">
             <Text className="shrink text-titleSmall text-foreground">{data.title}</Text>
             {data.isReserved && (
-              <Text testID="post-reserved-tag" className="text-xs text-gray-500">
+              <Text testID="post-reserved-tag" className="caption text-gray-500">
                 예약중
               </Text>
             )}

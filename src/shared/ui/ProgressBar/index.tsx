@@ -154,7 +154,7 @@ const ProgressBar = ({ value, onChange, min = 0, max = 100, step = 1 }: Progress
               left: thumbPosition + thumbSize / 2 - 16,
               top: thumbTop - 34,
             }}>
-            <Text className="text-xs font-medium text-background">{localValue}</Text>
+            <Text className="caption font-medium text-background">{localValue}</Text>
           </View>
         )}
       </View>

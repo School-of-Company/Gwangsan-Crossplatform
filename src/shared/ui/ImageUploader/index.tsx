@@ -200,8 +200,8 @@ const ImageUploader = ({
   return (
     <View>
       <View className="mb-2 flex-row items-center justify-between">
-        <Text className="text-lg text-foreground">{title}</Text>
-        <Text className="text-sm text-gray-500">{`${images.length}/${maxImages}`}</Text>
+        <Text className="body2 text-foreground">{title}</Text>
+        <Text className="body5 text-gray-500">{`${images.length}/${maxImages}`}</Text>
       </View>
       <View className="flex-row flex-wrap items-center gap-3">
         {images.map((uri, idx) => {

@@ -62,11 +62,11 @@ const NotificationItem = ({
 
       <View className="flex-1">
         <View className="mb-2 flex-row items-start justify-between">
-          <Text className="mr-2 flex-1 text-lg font-semibold text-gray-900">{title}</Text>
-          <Text className="text-sm text-gray-500">{formatDate(createdAt)}</Text>
+          <Text className="body2 mr-2 flex-1 font-semibold text-gray-900">{title}</Text>
+          <Text className="body5 text-gray-500">{formatDate(createdAt)}</Text>
         </View>
 
-        <Text className="text-sm leading-5 text-gray-500" numberOfLines={1} ellipsizeMode="tail">
+        <Text className="body5 leading-5 text-gray-500" numberOfLines={1} ellipsizeMode="tail">
           {content}
         </Text>
       </View>

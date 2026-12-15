@@ -93,7 +93,7 @@ const ChatInputComponent = ({
             onChangeText={chatInput.updateMessage}
             placeholder="채팅을 입력해주세요"
             placeholderTextColor={colors['gray-400']}
-            className="max-h-[120px] min-h-[48px] flex-1 px-4 py-3 text-base text-gray-900"
+            className="body4 max-h-[120px] min-h-[48px] flex-1 px-4 py-3 text-gray-900"
             multiline
             submitBehavior="submit"
             onSubmitEditing={handleSend}

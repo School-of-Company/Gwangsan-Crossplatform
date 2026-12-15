@@ -71,7 +71,7 @@ export function WriteEntryModal({ isVisible, onClose }: WriteEntryModalProps) {
             className="flex-row items-center self-start"
             onPress={() => setStage('category')}>
             <Ionicons name="chevron-back" size={18} color={colors['gray-700']} />
-            <Text className="ml-1 text-sm text-gray-500">뒤로</Text>
+            <Text className="body5 ml-1 text-gray-500">뒤로</Text>
           </TouchableOpacity>
         )}
       </View>
