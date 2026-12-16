@@ -48,7 +48,7 @@ export const Button = ({
 
   return (
     <TouchableOpacity
-      className={`min-h-[52px] ${width} justify-center`}
+      className={`${width} justify-center`}
       disabled={disabled}
       activeOpacity={1}
       onPressIn={handlePressIn}
@@ -56,7 +56,7 @@ export const Button = ({
       style={style}
       {...props}>
       <Animated.View
-        className={`h-full items-center justify-center rounded-xl px-8 py-3 ${
+        className={`min-h-[52px] items-center justify-center rounded-xl px-8 py-3 ${
           disabled
             ? variant === 'primary'
               ? 'bg-disabled'
