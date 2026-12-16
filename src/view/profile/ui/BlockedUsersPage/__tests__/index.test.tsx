@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import Toast from 'react-native-toast-message';
 import BlockedUsersPageView from '../index';
 import { useGetBlockList } from '~/entity/profile/model/useGetBlockList';
@@ -110,6 +110,25 @@ describe('BlockedUsersPageView', () => {
     expect(mockUseBlockUser).toHaveBeenCalledWith(1);
 
     fireEvent.press(getByTestId('alert-confirm'));
+
+    expect(unblockMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('차단 해제 확인을 같은 프레임에 연타해도 unblock은 한 번만 호출된다', () => {
+    mockUseGetBlockList.mockReturnValue({
+      data: [{ memberId: 1, nickname: '차단유저1' }],
+      isLoading: false,
+      isError: false,
+    });
+
+    const { getByText, getByTestId } = render(<BlockedUsersPageView />);
+
+    fireEvent.press(getByText('차단 해제'));
+    const confirm = getByTestId('alert-confirm');
+    act(() => {
+      fireEvent.press(confirm);
+      fireEvent.press(confirm);
+    });
 
     expect(unblockMutate).toHaveBeenCalledTimes(1);
   });

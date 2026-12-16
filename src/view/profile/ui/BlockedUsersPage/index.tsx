@@ -5,6 +5,7 @@ import { AlertModal, Header } from '~/shared/ui';
 import { useBlockUser, useGetBlockList } from '~/entity/profile';
 import type { BlockedMember } from '~/entity/profile';
 import { useErrorToastOnTransition } from '~/shared/model/useErrorToastOnTransition';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 interface BlockedUserRowProps {
   member: BlockedMember;
@@ -22,21 +23,21 @@ const BlockedUserRow = ({ member }: BlockedUserRowProps) => {
     setIsAlertVisible(false);
   };
 
-  const handleConfirmUnblock = () => {
+  const handleConfirmUnblock = useSingleFlight(() => {
     setIsAlertVisible(false);
     unblock.mutate();
-  };
+  });
 
   return (
-    <View className="h-[64px] flex-row items-center justify-between px-6">
-      <Text className="flex-1 pr-4 text-lg font-medium text-gray-900" numberOfLines={1}>
+    <View className="min-h-[64px] flex-row items-center justify-between px-6">
+      <Text className="body2 flex-1 pr-4 font-medium text-gray-900" numberOfLines={1}>
         {member.nickname}
       </Text>
       <TouchableOpacity
         onPress={handleUnblockPress}
         disabled={unblock.isPending}
         className={`rounded-lg bg-surface-muted px-4 py-2 ${unblock.isPending ? 'opacity-50' : ''}`}>
-        <Text className="text-sm font-medium text-gray-900">
+        <Text className="body5 font-medium text-gray-900">
           {unblock.isPending ? '해제 중...' : '차단 해제'}
         </Text>
       </TouchableOpacity>

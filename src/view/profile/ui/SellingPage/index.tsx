@@ -17,6 +17,7 @@ import {
 } from '~/entity/profile';
 import { useGetReviews } from '~/entity/reviews';
 import { useErrorToastOnTransition } from '~/shared/model/useErrorToastOnTransition';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 type SellingTab = 'onSale' | 'sold';
 
@@ -93,11 +94,12 @@ export default function SellingPageView() {
     setDeleteTargetPostId(null);
   }, []);
 
-  const handleConfirmDelete = useCallback(() => {
+  // 같은 프레임의 연타는 deleteTargetPostId state가 아직 null이 아니라 못 막으므로 ref로 잠근다
+  const handleConfirmDelete = useSingleFlight(() => {
     if (deleteTargetPostId === null) return;
     deletePostInPlace(deleteTargetPostId);
     setDeleteTargetPostId(null);
-  }, [deleteTargetPostId, deletePostInPlace]);
+  });
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>

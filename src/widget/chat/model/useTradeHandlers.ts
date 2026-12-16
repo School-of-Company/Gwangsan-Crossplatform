@@ -201,7 +201,7 @@ export const useTradeHandlers = ({
     [guardedTradeRequestButtonPress]
   );
 
-  const handleReservation = useCallback(
+  const guardedReservation = useSingleFlight(
     async ({ scheduledAt, placeName, address, latitude, longitude }: ReservationInput) => {
       if (!roomData?.product?.id) return;
 
@@ -237,11 +237,17 @@ export const useTradeHandlers = ({
         });
         throw error;
       }
-    },
-    [roomData, roomId, patchProduct, makeReservation]
+    }
   );
 
-  const handleCancelReservation = useCallback(async () => {
+  const handleReservation = useCallback(
+    async (input: ReservationInput) => {
+      await guardedReservation(input);
+    },
+    [guardedReservation]
+  );
+
+  const guardedCancelReservation = useSingleFlight(async () => {
     if (!roomData?.product?.id) return;
 
     try {
@@ -268,7 +274,11 @@ export const useTradeHandlers = ({
         text2: error instanceof Error ? error.message : '알 수 없는 오류가 발생했습니다.',
       });
     }
-  }, [roomData, patchProduct, cancelReservation]);
+  });
+
+  const handleCancelReservation = useCallback(async () => {
+    await guardedCancelReservation();
+  }, [guardedCancelReservation]);
 
   return {
     handleTradeAccept,

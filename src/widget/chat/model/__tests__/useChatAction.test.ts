@@ -19,16 +19,16 @@ describe('useChatAction', () => {
 
       act(() => result.current.navigationHandlers.goToProfile(7));
 
-      expect(mockPush).toHaveBeenCalledWith('/profile?id=7');
+      expect(mockPush).toHaveBeenCalledWith('/profile/7');
       expect(mockPush).not.toHaveBeenCalledWith('/profile');
     });
 
-    it('goToOtherUserProfile을 호출하면 /profile?id=:id로 이동한다', () => {
+    it('goToOtherUserProfile을 호출하면 /profile/:id로 이동한다', () => {
       const { result } = renderHookWithProviders(() => useChatAction({ otherUserInfo }));
 
       act(() => result.current.navigationHandlers.goToOtherUserProfile());
 
-      expect(mockPush).toHaveBeenCalledWith('/profile?id=42');
+      expect(mockPush).toHaveBeenCalledWith('/profile/42');
     });
 
     it('otherUserInfo.id가 없으면 goToOtherUserProfile이 push를 호출하지 않는다', () => {

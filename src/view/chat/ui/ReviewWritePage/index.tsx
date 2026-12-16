@@ -106,7 +106,7 @@ export default function ReviewWritePage() {
           {disabledReason && (
             <Text
               testID="review-write-disabled-reason"
-              className="mb-2 text-center text-sm text-gray-500">
+              className="body5 mb-2 text-center text-gray-500">
               {disabledReason}
             </Text>
           )}

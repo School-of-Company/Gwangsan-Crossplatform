@@ -59,7 +59,7 @@ function Post({
         <PostThumbnail post={{ imageUrls, images }} className={isTemporary ? 'opacity-70' : ''} />
         {additionalImagesCount > 0 && (
           <View className="absolute bottom-1 right-1 rounded-md bg-black/50 px-2 py-1">
-            <Text className="text-xs text-white">+{additionalImagesCount}</Text>
+            <Text className="caption text-white">+{additionalImagesCount}</Text>
           </View>
         )}
       </View>
@@ -68,29 +68,29 @@ function Post({
           {/* 목록(VirtualList)이 카드 높이를 고정값으로 배치하므로 긴 제목이 줄바꿈돼 카드가 커지지 않게 한다 */}
           <Text
             numberOfLines={1}
-            className={`shrink text-lg font-semibold text-foreground ${isTemporary ? 'opacity-70' : ''}`}>
+            className={`body2 shrink font-semibold text-foreground ${isTemporary ? 'opacity-70' : ''}`}>
             {title}
           </Text>
           {isReserved && (
-            <Text testID="post-reserved-tag" className="text-xs text-gray-500">
+            <Text testID="post-reserved-tag" className="caption text-gray-500">
               예약중
             </Text>
           )}
         </View>
-        <Text className={`text-sm text-gray-600 ${isTemporary ? 'opacity-70' : ''}`}>
+        <Text className={`body5 text-gray-600 ${isTemporary ? 'opacity-70' : ''}`}>
           {gwangsan} 광산
         </Text>
         {seller && (
-          <Text testID="post-seller" numberOfLines={1} className="text-xs text-gray-500">
+          <Text testID="post-seller" numberOfLines={1} className="caption text-gray-500">
             판매자: {seller.nickname}
           </Text>
         )}
         {buyer && (
-          <Text testID="post-buyer" numberOfLines={1} className="text-xs text-gray-500">
+          <Text testID="post-buyer" numberOfLines={1} className="caption text-gray-500">
             구매자: {buyer.nickname}
           </Text>
         )}
-        {isTemporary && <Text className="mt-1 text-xs text-gray-400">업로드 중...</Text>}
+        {isTemporary && <Text className="caption mt-1 text-gray-400">업로드 중...</Text>}
       </View>
     </TouchableOpacity>
   );

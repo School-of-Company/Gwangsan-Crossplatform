@@ -32,12 +32,12 @@ describe('MiniProfile', () => {
     expect(getByLabelText('홍길동 프로필 사진')).toBeTruthy();
   });
 
-  it('누르면 /profile?id=memberId 경로로 이동한다', () => {
+  it('누르면 /profile/memberId 경로로 이동한다', () => {
     const { getByText } = render(<MiniProfile {...defaultProps} />);
 
     fireEvent.press(getByText('홍길동'));
 
-    expect(mockPush).toHaveBeenCalledWith('/profile?id=42');
+    expect(mockPush).toHaveBeenCalledWith('/profile/42');
   });
 
   it('다른 memberId로 올바른 프로필 경로를 생성한다', () => {
@@ -45,7 +45,7 @@ describe('MiniProfile', () => {
 
     fireEvent.press(getByText('홍길동'));
 
-    expect(mockPush).toHaveBeenCalledWith('/profile?id=99');
+    expect(mockPush).toHaveBeenCalledWith('/profile/99');
   });
 
   it('light 값이 다를 때 올바르게 표시한다', () => {

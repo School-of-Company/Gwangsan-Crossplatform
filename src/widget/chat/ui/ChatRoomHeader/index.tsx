@@ -22,7 +22,7 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
           <TouchableOpacity onPress={onProfilePress} disabled={!otherUserId}>
             <Text className="mb-2 text-xl font-bold text-gray-900">{otherUserNickname}</Text>
           </TouchableOpacity>
-          <Text className="text-sm text-gray-500">{lastMessageDate}</Text>
+          <Text className="body5 text-gray-500">{lastMessageDate}</Text>
         </View>
         <View className="w-8" />
       </View>

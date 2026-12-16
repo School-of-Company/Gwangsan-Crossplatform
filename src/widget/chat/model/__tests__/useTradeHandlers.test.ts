@@ -627,6 +627,28 @@ describe('useTradeHandlers', () => {
   });
 
   describe('handleReservation', () => {
+    it('요청이 끝나기 전에 연타하면 makeReservation은 한 번만 호출된다', async () => {
+      let resolve: () => void = () => undefined;
+      mockMakeReservation.mockReturnValue(new Promise<void>((r) => (resolve = r)));
+
+      const { result } = renderHookWithProviders(() =>
+        useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
+      );
+
+      let first: Promise<void> = Promise.resolve();
+      await act(async () => {
+        first = result.current.handleReservation(reservationInput);
+        await result.current.handleReservation(reservationInput);
+      });
+
+      expect(mockMakeReservation).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        resolve();
+        await first;
+      });
+    });
+
     it('성공 시 전달받은 좌표로 makeReservation을 호출하고 성공 Toast를 표시한다', async () => {
       mockMakeReservation.mockResolvedValue(undefined);
 
@@ -763,6 +785,28 @@ describe('useTradeHandlers', () => {
       expect(Toast.show).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'success', text1: '예약이 취소되었습니다!' })
       );
+    });
+
+    it('요청이 끝나기 전에 연타하면 cancelReservation은 한 번만 호출된다', async () => {
+      let resolve: (v: object) => void = () => undefined;
+      mockCancelReservation.mockReturnValue(new Promise<object>((r) => (resolve = r)));
+
+      const { result } = renderHookWithProviders(() =>
+        useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
+      );
+
+      let first: Promise<void> = Promise.resolve();
+      await act(async () => {
+        first = result.current.handleCancelReservation();
+        await result.current.handleCancelReservation();
+      });
+
+      expect(mockCancelReservation).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        resolve({});
+        await first;
+      });
     });
 
     it('실패 시 에러 Toast를 표시한다', async () => {

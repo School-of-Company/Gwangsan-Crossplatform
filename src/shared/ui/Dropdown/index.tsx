@@ -62,7 +62,7 @@ export function Dropdown<T extends string>(props: DropdownProps<T>) {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: show }}
-        className={`h-[56px] flex-row items-center justify-between rounded-xl border bg-background px-4 ${show ? 'border-main-500' : 'border-gray-300'}`}
+        className={`min-h-[56px] flex-row items-center justify-between rounded-xl border bg-background px-4 ${show ? 'border-main-500' : 'border-gray-300'}`}
         onPress={() => setShow((prev) => !prev)}>
         <Text
           numberOfLines={1}

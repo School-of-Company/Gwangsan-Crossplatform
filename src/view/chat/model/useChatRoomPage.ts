@@ -65,6 +65,7 @@ export const useChatRoomPage = () => {
   const { data: blockList } = useGetBlockList();
   const isBlocked = !!blockList?.some((b) => b.memberId === otherUserInfo.id);
   const { unblock } = useBlockUser(otherUserInfo.id);
+  const handleUnblock = useSingleFlight(() => unblock.mutate());
   // isBlocked는 내가 차단한 목록 기준이라, 상대방이 나를 차단한 경우는 잡아내지 못한다.
   // 그 경우는 메시지 전송이 서버에서 거부될 때 소켓 error 이벤트로만 알 수 있다.
   const isChatBlocked = isBlocked || isBlockedByOtherUser;
@@ -79,6 +80,16 @@ export const useChatRoomPage = () => {
   const canManageReservation = Boolean(roomData?.product?.isAuthor ?? roomData?.product?.isSeller);
   const isReserved = Boolean(roomData?.product?.isReserved);
   const productId = roomData?.product?.id;
+  const reservationLocation = useMemo(() => {
+    const product = roomData?.product;
+    if (!product?.isReserved) return null;
+    if (product.reservationLatitude == null || product.reservationLongitude == null) return null;
+    return {
+      latitude: product.reservationLatitude,
+      longitude: product.reservationLongitude,
+      placeName: product.reservationPlaceName,
+    };
+  }, [roomData?.product]);
 
   // 이 거래(물품)로 받은 후기 상세로 보내기 위해, 받은 후기 목록에서 productId가 일치하는 항목을 찾는다
   const { data: myReceivedReviews } = useGetReviews('receive', String(myInfo?.memberId), {
@@ -269,10 +280,12 @@ export const useChatRoomPage = () => {
     myInfo,
     isBlocked,
     unblock,
+    handleUnblock,
     visibleMessages,
     isTradeCompleted,
     canManageReservation,
     isReserved,
+    reservationLocation,
     productId,
     myTradeReview,
     handleProductPress,

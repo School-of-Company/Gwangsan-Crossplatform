@@ -49,13 +49,13 @@ export default function ReviewPost({ review, mode = 'receive' }: ReviewPostProps
         )}
         <View className="flex-1 gap-1">
           <LightBar value={review.light} />
-          <Text className="text-sm text-gray-700" numberOfLines={2}>
+          <Text className="body5 text-gray-700" numberOfLines={2}>
             {review.content}
           </Text>
           {mode === 'receive' ? (
-            <Text className="text-sm text-gray-500">작성자 {review.reviewerName}</Text>
+            <Text className="body5 text-gray-500">작성자 {review.reviewerName}</Text>
           ) : (
-            <Text className="text-sm text-gray-500">
+            <Text className="body5 text-gray-500">
               {review.targetName ? `받은 사람 ${review.targetName}` : '내가 작성한 후기'}
             </Text>
           )}

@@ -159,6 +159,11 @@
         "backgroundColor": "#6F9723"
       },
       "package": "gwangsan.io.kr",
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
       "googleServicesFile": "$GOOGLE_SERVICES_JSON",
       "versionCode": 62
     },

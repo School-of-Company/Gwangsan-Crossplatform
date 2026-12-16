@@ -42,11 +42,11 @@ const NoticeDetailPage = () => {
           <Text className="mb-2 text-2xl font-bold text-foreground">{notice.title}</Text>
 
           <View className="mb-4 flex-row items-center justify-between">
-            <Text className="text-base text-foreground">{notice.place || ''}</Text>
-            <Text className="text-sm text-foreground">{formatDateTime(notice.createdAt)}</Text>
+            <Text className="body4 text-foreground">{notice.place || ''}</Text>
+            <Text className="body5 text-foreground">{formatDateTime(notice.createdAt)}</Text>
           </View>
 
-          <Text className="text-base leading-6 text-foreground">{notice.content}</Text>
+          <Text className="body4 leading-6 text-foreground">{notice.content}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

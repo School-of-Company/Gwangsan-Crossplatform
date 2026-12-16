@@ -19,7 +19,7 @@ export const useChatAction = ({ otherUserInfo }: UseChatActionParams): UseChatAc
 
   const goToProfile = useCallback(
     (userId: number) => {
-      router.push(`/profile?id=${userId}`);
+      router.push(`/profile/${userId}`);
     },
     [router]
   );

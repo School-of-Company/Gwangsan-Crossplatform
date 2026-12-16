@@ -70,7 +70,7 @@ const OtherMessageComponent: React.FC<OtherMessageProps> = ({
         <View className="flex-1">
           {showProfile && (
             <TouchableOpacity onPress={handleProfilePress} disabled={!onProfilePress}>
-              <Text className="mb-1 text-xs text-gray-600">{message.senderNickname}</Text>
+              <Text className="caption mb-1 text-gray-600">{message.senderNickname}</Text>
             </TouchableOpacity>
           )}
           <View className="flex-row items-end">
@@ -82,9 +82,9 @@ const OtherMessageComponent: React.FC<OtherMessageProps> = ({
             </View>
             {(showTime || message.editedAt) && (
               <View className="ml-2">
-                {message.editedAt ? <Text className="text-xs text-gray-400">(수정됨)</Text> : null}
+                {message.editedAt ? <Text className="caption text-gray-400">(수정됨)</Text> : null}
                 {showTime && (
-                  <Text className="text-xs text-gray-500">
+                  <Text className="caption text-gray-500">
                     {formatMessageTime(message.createdAt)}
                   </Text>
                 )}

@@ -89,7 +89,7 @@ export default function DongStep() {
           </ScrollView>
         )}
 
-        <ErrorMessage error={error} className="mt-2 h-6" />
+        <ErrorMessage error={error} className="mt-2 min-h-6" />
       </View>
     </SignupForm>
   );

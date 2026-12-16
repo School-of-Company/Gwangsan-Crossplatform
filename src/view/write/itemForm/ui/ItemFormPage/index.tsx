@@ -22,6 +22,7 @@ import { ModeType } from '~/shared/types/mode';
 import { useEditPost, useGetItem } from '~/entity/post';
 import { useLeaveConfirm } from '../../model/useLeaveConfirm';
 import { Spinner } from '~/shared/ui/Spinner';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 const ItemFormPage = () => {
   const [title, setTitle] = useState('');
@@ -33,8 +34,6 @@ const ItemFormPage = () => {
   const [imageIds, setImageIds] = useState<number[]>([]);
   const [imageUploadState, setImageUploadState] = useState<ImageUploadState | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // state는 렌더 전까지 반영되지 않아 같은 프레임의 연타로 글이 두 번 등록될 수 있어 ref로 잠근다
-  const isSubmittingRef = useRef(false);
 
   const scrollViewRef = useRef<ScrollView>(null);
   const createItemMutation = useCreateItem();
@@ -141,10 +140,8 @@ const ItemFormPage = () => {
     return id ? '수정하기' : '등록하기';
   };
 
-  const handleSubmit = async () => {
-    // try 안에서 return하면 finally가 진행 중인 첫 제출의 잠금까지 풀어버린다
-    if (isSubmittingRef.current) return;
-
+  // state는 렌더 전까지 반영되지 않아 같은 프레임의 연타로 글이 두 번 등록될 수 있어 완료까지 잠근다
+  const handleSubmit = useSingleFlight(async () => {
     try {
       if (imageUploadState?.hasUploadingImages) {
         Toast.show({
@@ -164,7 +161,6 @@ const ItemFormPage = () => {
         return;
       }
 
-      isSubmittingRef.current = true;
       setIsSubmitting(true);
 
       const requestBody = createItemFormRequestBody({
@@ -191,10 +187,9 @@ const ItemFormPage = () => {
     } catch (error) {
       logger.error('ItemForm submit failed', error);
     } finally {
-      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
-  };
+  });
 
   if (isLoading) {
     return (
@@ -227,7 +222,7 @@ const ItemFormPage = () => {
           keyboardShouldPersistTaps="handled">
           <View className="gap-6 px-5 pt-6">
             {!!type && !!mode && (
-              <Text className="text-sm text-gray-500">
+              <Text className="body5 text-gray-500">
                 {getTypeLabel(type)} · {getModeLabel(type, mode)}
               </Text>
             )}
@@ -264,7 +259,7 @@ const ItemFormPage = () => {
               keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'}
             />
             {gwangsanError && (
-              <Text testID="gwangsan-error" className="-mt-4 text-sm text-error-500">
+              <Text testID="gwangsan-error" className="body5 -mt-4 text-error-500">
                 {gwangsanError}
               </Text>
             )}
@@ -274,9 +269,7 @@ const ItemFormPage = () => {
 
       <View className="bg-background px-5 pt-5">
         {disabledReason && (
-          <Text
-            testID="item-form-disabled-reason"
-            className="mb-2 text-center text-sm text-gray-500">
+          <Text testID="item-form-disabled-reason" className="body5 mb-2 text-center text-gray-500">
             {disabledReason}
           </Text>
         )}

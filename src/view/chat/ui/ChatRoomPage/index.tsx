@@ -19,6 +19,7 @@ import { ErrorFallback } from '~/shared/ui/ErrorFallback';
 import { formatDateDividerLabel, formatMessageTime } from '~/entity/chat';
 import { useChatRoomPage } from '~/view/chat/model/useChatRoomPage';
 import { Spinner } from '~/shared/ui/Spinner';
+import { ReservationMiniMap } from './ReservationMiniMap';
 
 export default function ChatRoomPage() {
   const {
@@ -44,10 +45,12 @@ export default function ChatRoomPage() {
     myInfo,
     isBlocked,
     unblock,
+    handleUnblock,
     visibleMessages,
     isTradeCompleted,
     canManageReservation,
     isReserved,
+    reservationLocation,
     productId,
     myTradeReview,
     handleProductPress,
@@ -199,6 +202,14 @@ export default function ChatRoomPage() {
         </View>
       )}
 
+      {reservationLocation && (
+        <ReservationMiniMap
+          latitude={reservationLocation.latitude}
+          longitude={reservationLocation.longitude}
+          placeName={reservationLocation.placeName}
+        />
+      )}
+
       <ChatRoomContent
         messages={visibleMessages}
         hasMessages={updatedComponentState.hasMessages}
@@ -220,7 +231,7 @@ export default function ChatRoomPage() {
             <Text className="text-label text-gray-500">차단한 사용자입니다.</Text>
             <TouchableOpacity
               testID="chat-unblock-button"
-              onPress={() => unblock.mutate()}
+              onPress={handleUnblock}
               disabled={unblock.isPending}
               className={`rounded-lg bg-surface-muted px-4 py-2 ${unblock.isPending ? 'opacity-50' : ''}`}>
               <Text className="text-label font-medium text-gray-900">

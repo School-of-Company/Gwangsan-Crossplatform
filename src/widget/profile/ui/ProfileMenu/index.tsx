@@ -6,6 +6,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { AlertModal } from '~/shared/ui/AlertModal';
 import { useSignout, useWithdrawal } from '~/entity/auth';
 import { useThemeColors } from '~/shared/lib/theme';
+import { useSingleFlight } from '~/shared/lib/useSingleFlight';
 
 interface ProfileMenuProps {
   isMe: boolean;
@@ -43,7 +44,7 @@ const PressableCardRow = ({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       className={disabled ? 'opacity-50' : ''}>
-      <Animated.View className={`h-[56px] ${rowClassName}`} style={{ transform: [{ scale }] }}>
+      <Animated.View className={`min-h-[56px] ${rowClassName}`} style={{ transform: [{ scale }] }}>
         {children}
       </Animated.View>
     </TouchableOpacity>
@@ -63,7 +64,7 @@ const TradeMenuRow = ({ label, disabled = false, onPress }: TradeMenuRowProps) =
       disabled={disabled}
       onPress={onPress}
       rowClassName="flex-row items-center justify-between px-6">
-      <Text className="text-lg font-medium text-gray-900">{label}</Text>
+      <Text className="body2 font-medium text-gray-900">{label}</Text>
       <MaterialIcons name="chevron-right" size={22} color={colors['gray-400']} />
     </PressableCardRow>
   );
@@ -80,7 +81,7 @@ const ProfileActionRow = ({ label, disabled = false, onPress }: ProfileActionRow
     disabled={disabled}
     onPress={onPress}
     rowClassName="items-center justify-center">
-    <Text className="text-lg font-medium text-error-500">{label}</Text>
+    <Text className="body2 font-medium text-error-500">{label}</Text>
   </PressableCardRow>
 );
 
@@ -116,10 +117,11 @@ export default function ProfileMenu({ isMe, memberId }: ProfileMenuProps) {
     setIsWithdrawalAlertVisible(false);
   };
 
-  const handleWithdrawalConfirm = () => {
+  // 같은 프레임의 연타는 isWithdrawalLoading에 반영되지 않아 ref로 잠근다
+  const handleWithdrawalConfirm = useSingleFlight(() => {
     setIsWithdrawalAlertVisible(false);
     withdrawal();
-  };
+  });
 
   return (
     <View className="mx-6 mt-3 gap-4">
@@ -146,9 +148,9 @@ export default function ProfileMenu({ isMe, memberId }: ProfileMenuProps) {
       )}
 
       {isMe && appVersion && (
-        <View className="h-[56px] w-full flex-row items-center justify-between rounded-xl bg-surface-muted px-6">
-          <Text className="text-lg font-medium text-gray-900">버전</Text>
-          <Text className="text-lg font-medium text-gray-900">{appVersion}</Text>
+        <View className="min-h-[56px] w-full flex-row items-center justify-between rounded-xl bg-surface-muted px-6">
+          <Text className="body2 font-medium text-gray-900">버전</Text>
+          <Text className="body2 font-medium text-gray-900">{appVersion}</Text>
         </View>
       )}
 

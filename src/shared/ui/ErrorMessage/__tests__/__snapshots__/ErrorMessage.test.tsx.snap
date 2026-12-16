@@ -5,7 +5,7 @@ exports[`ErrorMessage 스냅샷 - custom className 1`] = `
   className="h-8"
 >
   <Text
-    className="text-sm text-red-500"
+    className="body5 text-red-500"
   >
     오류
   </Text>
@@ -14,16 +14,16 @@ exports[`ErrorMessage 스냅샷 - custom className 1`] = `
 
 exports[`ErrorMessage 스냅샷 - 에러 없음 1`] = `
 <View
-  className="h-6"
+  className="min-h-6"
 />
 `;
 
 exports[`ErrorMessage 스냅샷 - 에러 있음 1`] = `
 <View
-  className="h-6"
+  className="min-h-6"
 >
   <Text
-    className="text-sm text-red-500"
+    className="body5 text-red-500"
   >
     필수 항목입니다
   </Text>

@@ -62,7 +62,7 @@ export const renderMessageImages = (
             <View
               className={`h-48 w-48 items-center justify-center rounded-lg ${config.errorBgColor}`}>
               <Icon name="image-outline" size={32} color={config.errorIconColor} />
-              <Text className={`mt-1 text-xs ${config.errorTextColor}`}>이미지 로드 실패</Text>
+              <Text className={`caption mt-1 ${config.errorTextColor}`}>이미지 로드 실패</Text>
             </View>
           ) : (
             <Pressable
@@ -96,7 +96,7 @@ export const renderMessageImages = (
         // 사진 자체는 카드 없이 노출하되, 함께 보낸 문구는 배경이 없으면 흰 바탕에 묻히므로
         // 말풍선과 동일한 배경의 작은 캡션으로 표시한다
         <View className={`mt-1 self-start rounded-2xl px-3 py-2 ${config.bgColor}`}>
-          <Text className={`text-sm ${config.textColor}`}>{message.content}</Text>
+          <Text className={`body5 ${config.textColor}`}>{message.content}</Text>
         </View>
       )}
     </View>
@@ -108,7 +108,7 @@ export const renderMessageText = (message: ChatMessageResponse, config: MessageR
     return null;
   }
 
-  return <Text className={`text-base ${config.textColor}`}>{message.content}</Text>;
+  return <Text className={`body4 ${config.textColor}`}>{message.content}</Text>;
 };
 
 export const renderMessageContent = (

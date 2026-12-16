@@ -13,7 +13,7 @@ export const Input = forwardRef<TextInput, InputProps>(({ label, icon, ...props 
       <View className="relative">
         <TextInput
           ref={ref}
-          className="h-[52px] w-full rounded-xl border border-gray-400 px-4 text-body5 text-gray-900 focus:border-foreground"
+          className="min-h-[52px] w-full rounded-xl border border-gray-400 px-4 text-body5 text-gray-900 focus:border-foreground"
           textAlignVertical="center"
           returnKeyType="next"
           enablesReturnKeyAutomatically={true}
