@@ -5,6 +5,7 @@ import ProfileEditPageView from '../index';
 import { useGetMyProfile } from '~/entity/profile/model/useGetMyProfile';
 import { useUpdateProfile } from '~/entity/profile/model/useUpdateProfile';
 import { useUpdateBranch } from '~/entity/profile/model/useUpdateBranch';
+import { useUpdateDong } from '~/entity/profile/model/useUpdateDong';
 
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: any) => children,
@@ -19,6 +20,7 @@ jest.mock('react-native-toast-message', () => ({
 jest.mock('~/entity/profile/model/useGetMyProfile', () => ({ useGetMyProfile: jest.fn() }));
 jest.mock('~/entity/profile/model/useUpdateProfile', () => ({ useUpdateProfile: jest.fn() }));
 jest.mock('~/entity/profile/model/useUpdateBranch', () => ({ useUpdateBranch: jest.fn() }));
+jest.mock('~/entity/profile/model/useUpdateDong', () => ({ useUpdateDong: jest.fn() }));
 
 jest.mock('~/shared/ui', () => ({
   Header: ({ headerTitle }: any) => {
@@ -75,9 +77,11 @@ jest.mock('~/entity/auth/ui/SpecialtiesDropdown', () => ({
 const mockUseGetMyProfile = useGetMyProfile as jest.Mock;
 const mockUseUpdateProfile = useUpdateProfile as jest.Mock;
 const mockUseUpdateBranch = useUpdateBranch as jest.Mock;
+const mockUseUpdateDong = useUpdateDong as jest.Mock;
 
 const mockMutate = jest.fn();
 const mockMutateBranch = jest.fn();
+const mockMutateDong = jest.fn();
 
 const defaultProfileData = {
   memberId: 1,
@@ -85,6 +89,7 @@ const defaultProfileData = {
   specialties: ['빨래하기'],
   description: '기존 소개',
   placeName: '신창',
+  dongName: '신창동',
 };
 
 beforeEach(() => {
@@ -92,6 +97,7 @@ beforeEach(() => {
   mockUseGetMyProfile.mockReturnValue({ data: defaultProfileData, isLoading: false });
   mockUseUpdateProfile.mockReturnValue({ mutate: mockMutate, isPending: false });
   mockUseUpdateBranch.mockReturnValue({ mutate: mockMutateBranch, isPending: false });
+  mockUseUpdateDong.mockReturnValue({ mutate: mockMutateDong, isPending: false });
 });
 
 describe('ProfileEditPageView', () => {
@@ -272,6 +278,42 @@ describe('ProfileEditPageView', () => {
 
     expect(getByText('신창지점')).toBeTruthy();
     expect(queryByText('고실마을지점')).toBeNull();
+  });
+
+  it('서버 동 이름을 현재 동으로 표시한다', () => {
+    const { getByText } = render(<ProfileEditPageView />);
+
+    expect(getByText('신창동')).toBeTruthy();
+  });
+
+  it('동을 선택하면 즉시 updateDong mutation을 호출한다(제출 버튼과 무관)', () => {
+    const { getByText } = render(<ProfileEditPageView />);
+
+    fireEvent.press(getByText('신창동'));
+    fireEvent.press(getByText('수완동'));
+
+    expect(mockMutateDong).toHaveBeenCalledWith({ dongName: '수완동' }, expect.any(Object));
+    expect(mockMutate).not.toHaveBeenCalled();
+  });
+
+  it('이미 선택된 동을 다시 고르면 updateDong을 호출하지 않는다', () => {
+    const { getAllByText, getByText } = render(<ProfileEditPageView />);
+
+    fireEvent.press(getByText('신창동'));
+    fireEvent.press(getAllByText('신창동')[1]);
+
+    expect(mockMutateDong).not.toHaveBeenCalled();
+  });
+
+  it('동 변경에 실패하면 드롭다운을 이전 동으로 되돌린다', () => {
+    mockMutateDong.mockImplementation((_data, options) => options?.onError?.(new Error('실패')));
+    const { getByText, queryByText } = render(<ProfileEditPageView />);
+
+    fireEvent.press(getByText('신창동'));
+    fireEvent.press(getByText('수완동'));
+
+    expect(getByText('신창동')).toBeTruthy();
+    expect(queryByText('수완동')).toBeNull();
   });
 
   it('별칭을 바꾸지 않으면 서버에 저장된 원본 별칭을 그대로 보낸다(#780)', () => {
