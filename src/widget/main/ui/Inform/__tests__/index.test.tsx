@@ -26,6 +26,23 @@ describe('Inform', () => {
     expect(getByText('송정동 광산구청')).toBeTruthy();
   });
 
+  it('onEditPress가 없으면 수정 버튼을 보여주지 않는다', () => {
+    const { queryByText } = render(<Inform dong="송정동" place="광산구청" head="우리 동네" />);
+
+    expect(queryByText('동·지점 수정')).toBeNull();
+  });
+
+  it('onEditPress가 있으면 수정 버튼을 눌렀을 때 호출한다', () => {
+    const onEditPress = jest.fn();
+    const { getByText } = render(
+      <Inform dong="송정동" place="광산구청" head="우리 동네" onEditPress={onEditPress} />
+    );
+
+    fireEvent.press(getByText('동·지점 수정'));
+
+    expect(onEditPress).toHaveBeenCalledTimes(1);
+  });
+
   it('"물건" 카드 클릭 시 OBJECT 타입으로 이동한다', () => {
     const { getByText } = render(<Inform dong="송정동" place="광산구청" head="우리 동네" />);
 

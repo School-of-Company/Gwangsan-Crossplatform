@@ -8,7 +8,13 @@ import { Dropdown } from '~/shared/ui/Dropdown';
 import { SpecialtiesDropdown, profileEditSchema } from '~/entity/auth';
 import { SPECIALTIES } from '~/shared/consts/specialties';
 import { PLACE_ITEMS, findPlaceItem } from '~/shared/consts/place';
-import { useGetMyProfile, useUpdateProfile, useUpdateBranch } from '~/entity/profile';
+import { DONG, Dong } from '~/shared/consts/dong';
+import {
+  useGetMyProfile,
+  useUpdateProfile,
+  useUpdateBranch,
+  useUpdateDong,
+} from '~/entity/profile';
 import Toast from 'react-native-toast-message';
 import { z } from 'zod';
 
@@ -17,16 +23,20 @@ const PLACE_DROPDOWN_ITEMS = PLACE_ITEMS.map((item) => ({
   label: item.name,
 }));
 
+const DONG_DROPDOWN_ITEMS = DONG.map((name) => ({ value: name, label: name }));
+
 export default function ProfileEditPageView() {
   const [nickname, setNickname] = useState('');
   const [specialties, setSpecialties] = useState<string[]>([]);
   const [description, setDescription] = useState('');
   const [placeId, setPlaceId] = useState<string | undefined>(undefined);
+  const [dongName, setDongName] = useState<Dong | undefined>(undefined);
   const [isCustomInputOpen, setIsCustomInputOpen] = useState(false);
 
   const { data: profileData, isLoading } = useGetMyProfile(true);
   const updateProfileMutation = useUpdateProfile();
   const updateBranchMutation = useUpdateBranch();
+  const updateDongMutation = useUpdateDong();
   const insets = useSafeAreaInsets();
 
   const hasInitializedRef = useRef(false);
@@ -42,6 +52,8 @@ export default function ProfileEditPageView() {
 
       const currentPlace = findPlaceItem(profileData);
       setPlaceId(currentPlace ? String(currentPlace.id) : undefined);
+
+      setDongName(DONG.find((name) => name === profileData.dongName));
     }
   }, [profileData]);
 
@@ -54,6 +66,17 @@ export default function ProfileEditPageView() {
     updateBranchMutation.mutate(
       { placeId: parseInt(selectedPlaceIdStr, 10) },
       { onError: () => setPlaceId(previousPlaceId) }
+    );
+  };
+
+  const handleDongSelect = (selectedDong: Dong) => {
+    if (selectedDong === dongName) return;
+    const previousDong = dongName;
+    setDongName(selectedDong);
+    // 지점과 같이 실패하면 이전 동으로 되돌려 화면과 서버 값이 어긋나지 않게 한다
+    updateDongMutation.mutate(
+      { dongName: selectedDong },
+      { onError: () => setDongName(previousDong) }
     );
   };
 
@@ -134,6 +157,14 @@ export default function ProfileEditPageView() {
             selectedItem={placeId}
             onSelect={handleBranchSelect}
             placeholder="지점을 선택해주세요"
+          />
+
+          <Dropdown
+            label="동"
+            items={DONG_DROPDOWN_ITEMS}
+            selectedItem={dongName}
+            onSelect={handleDongSelect}
+            placeholder="동을 선택해주세요"
           />
 
           <TextField

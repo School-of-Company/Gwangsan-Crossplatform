@@ -6,6 +6,7 @@ export { useGetMemberPosts } from './model/useGetMemberPosts';
 export { useGetSellingPosts } from './model/useGetSellingPosts';
 export { useUpdateProfile } from './model/useUpdateProfile';
 export { useUpdateBranch } from './model/useUpdateBranch';
+export { useUpdateDong } from './model/useUpdateDong';
 export { useBlockUser } from './model/useBlockUser';
 export { useGetBlockList } from './model/useGetBlockList';
 export type { BlockedMember } from './api/getBlockList';
