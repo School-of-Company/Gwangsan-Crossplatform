@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useGetReviews } from '~/entity/reviews/model/useGetReviews';
 import { useGetReceivedReviewsInfinite } from '~/entity/reviews/model/useGetReceivedReviewsInfinite';
 import ReviewsPageView from '../index';
+import { getByType } from '~/test-utils';
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
@@ -112,42 +113,42 @@ beforeEach(() => {
 
 describe('ReviewsPageView', () => {
   describe('탭', () => {
-    it('헤더는 "후기"를 표시하고, "받은 후기"/"작성한 후기" 탭을 보여준다', () => {
-      const { getByTestId, getByText } = render(<ReviewsPageView mode="receive" />);
+    it('헤더는 "후기"를 표시하고, "받은 후기"/"작성한 후기" 탭을 보여준다', async () => {
+      const { getByTestId, getByText } = await render(<ReviewsPageView mode="receive" />);
 
       expect(getByTestId('header-title').props.children).toBe('후기');
       expect(getByText('받은 후기(active)')).toBeTruthy();
       expect(getByText('작성한 후기')).toBeTruthy();
     });
 
-    it('마운트 시 활성 탭(받은 후기)만 조회하도록 활성화되고, 비활성 탭(작성한 후기)은 비활성 상태로 호출된다', () => {
-      render(<ReviewsPageView mode="receive" />);
+    it('마운트 시 활성 탭(받은 후기)만 조회하도록 활성화되고, 비활성 탭(작성한 후기)은 비활성 상태로 호출된다', async () => {
+      await render(<ReviewsPageView mode="receive" />);
 
       expect(mockUseGetReceivedReviewsInfinite).toHaveBeenCalledWith('1', true, 1);
       expect(mockUseGetReviews).toHaveBeenCalledWith('toss', '1', { enabled: false });
     });
 
-    it('작성한 후기 페이지로 마운트하면 반대로 작성한 후기만 활성화된다', () => {
-      render(<ReviewsPageView mode="toss" />);
+    it('작성한 후기 페이지로 마운트하면 반대로 작성한 후기만 활성화된다', async () => {
+      await render(<ReviewsPageView mode="toss" />);
 
       expect(mockUseGetReceivedReviewsInfinite).toHaveBeenCalledWith('1', false, 1);
       expect(mockUseGetReviews).toHaveBeenCalledWith('toss', '1', { enabled: true });
     });
 
-    it('"작성한 후기" 탭을 누르면 해당 탭이 활성화되고, 조회 활성 상태도 뒤바뀐다', () => {
-      const { getByTestId, getByText } = render(<ReviewsPageView mode="receive" />);
+    it('"작성한 후기" 탭을 누르면 해당 탭이 활성화되고, 조회 활성 상태도 뒤바뀐다', async () => {
+      const { getByTestId, getByText } = await render(<ReviewsPageView mode="receive" />);
 
-      fireEvent.press(getByTestId('reviews-tab-toss'));
+      await fireEvent.press(getByTestId('reviews-tab-toss'));
 
       expect(getByText('작성한 후기(active)')).toBeTruthy();
       expect(mockUseGetReceivedReviewsInfinite).toHaveBeenLastCalledWith('1', false, 1);
       expect(mockUseGetReviews).toHaveBeenLastCalledWith('toss', '1', { enabled: true });
     });
 
-    it('작성한 후기 페이지에서 "받은 후기" 탭을 누르면 해당 탭이 활성화된다', () => {
-      const { getByTestId, getByText } = render(<ReviewsPageView mode="toss" />);
+    it('작성한 후기 페이지에서 "받은 후기" 탭을 누르면 해당 탭이 활성화된다', async () => {
+      const { getByTestId, getByText } = await render(<ReviewsPageView mode="toss" />);
 
-      fireEvent.press(getByTestId('reviews-tab-receive'));
+      await fireEvent.press(getByTestId('reviews-tab-receive'));
 
       expect(getByText('받은 후기(active)')).toBeTruthy();
       expect(mockUseGetReceivedReviewsInfinite).toHaveBeenLastCalledWith('1', true, 1);
@@ -155,27 +156,27 @@ describe('ReviewsPageView', () => {
   });
 
   describe('receive 패널', () => {
-    it('로딩 중(isPending)이면 리스트 대신 로딩 인디케이터를 보여준다', () => {
+    it('로딩 중(isPending)이면 리스트 대신 로딩 인디케이터를 보여준다', async () => {
       mockReceiveInfinite({ isPending: true });
 
-      const { queryAllByTestId, UNSAFE_getByType } = render(<ReviewsPageView mode="receive" />);
+      const { queryAllByTestId } = await render(<ReviewsPageView mode="receive" />);
       const { ActivityIndicator } = require('react-native');
 
       expect(queryAllByTestId('review-post-receive')).toHaveLength(0);
-      expect(UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(getByType(ActivityIndicator)).toBeTruthy();
     });
 
-    it('posts가 있으면 각 리뷰를 렌더링한다', () => {
+    it('posts가 있으면 각 리뷰를 렌더링한다', async () => {
       mockReceiveInfinite({
         pages: [[makeReview({ reviewId: '1' }), makeReview({ reviewId: '2' })]],
       });
 
-      const { getAllByTestId } = render(<ReviewsPageView mode="receive" />);
+      const { getAllByTestId } = await render(<ReviewsPageView mode="receive" />);
 
       expect(getAllByTestId('review-post-receive')).toHaveLength(2);
     });
 
-    it('여러 페이지에 걸쳐 중복된 reviewId가 있으면 한 번만 렌더링한다', () => {
+    it('여러 페이지에 걸쳐 중복된 reviewId가 있으면 한 번만 렌더링한다', async () => {
       mockReceiveInfinite({
         pages: [
           [makeReview({ reviewId: '1' }), makeReview({ reviewId: '2' })],
@@ -183,38 +184,38 @@ describe('ReviewsPageView', () => {
         ],
       });
 
-      const { getAllByTestId } = render(<ReviewsPageView mode="receive" />);
+      const { getAllByTestId } = await render(<ReviewsPageView mode="receive" />);
 
       expect(getAllByTestId('review-post-receive')).toHaveLength(3);
     });
 
-    it('posts가 비어있고 에러가 없으면 안내 텍스트를 표시한다', () => {
-      const { getByText } = render(<ReviewsPageView mode="receive" />);
+    it('posts가 비어있고 에러가 없으면 안내 텍스트를 표시한다', async () => {
+      const { getByText } = await render(<ReviewsPageView mode="receive" />);
 
       expect(getByText('받은 후기가 없습니다.')).toBeTruthy();
     });
 
-    it('isError가 true이면 다시 시도 화면을 보여주고, 누르면 refetch를 호출한다', () => {
+    it('isError가 true이면 다시 시도 화면을 보여주고, 누르면 refetch를 호출한다', async () => {
       const refetch = jest.fn();
       mockReceiveInfinite({ isError: true, refetch });
 
-      const { getByText } = render(<ReviewsPageView mode="receive" />);
+      const { getByText } = await render(<ReviewsPageView mode="receive" />);
 
       expect(getByText('후기를 불러오지 못했습니다.')).toBeTruthy();
-      fireEvent.press(getByText('다시 시도'));
+      await fireEvent.press(getByText('다시 시도'));
       expect(refetch).toHaveBeenCalledTimes(1);
     });
 
-    it('배열 형태의 id 파라미터는 첫 번째 값을 사용한다', () => {
+    it('배열 형태의 id 파라미터는 첫 번째 값을 사용한다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ id: ['9', '10'] });
 
-      render(<ReviewsPageView mode="receive" />);
+      await render(<ReviewsPageView mode="receive" />);
 
       expect(mockUseGetReceivedReviewsInfinite).toHaveBeenCalledWith('9', true, 1);
       expect(mockUseGetReviews).toHaveBeenCalledWith('toss', '9', { enabled: false });
     });
 
-    it('다음 페이지가 있고 끝까지 스크롤하면 fetchNextPage를 호출한다', () => {
+    it('다음 페이지가 있고 끝까지 스크롤하면 fetchNextPage를 호출한다', async () => {
       const fetchNextPage = jest.fn();
       mockReceiveInfinite({
         pages: [[makeReview({ reviewId: '1' })]],
@@ -222,26 +223,26 @@ describe('ReviewsPageView', () => {
         fetchNextPage,
       });
 
-      const { getByTestId } = render(<ReviewsPageView mode="receive" />);
+      const { getByTestId } = await render(<ReviewsPageView mode="receive" />);
 
-      fireEvent(getByTestId('receive-reviews-list'), 'endReached');
+      await fireEvent(getByTestId('receive-reviews-list'), 'endReached');
 
       expect(fetchNextPage).toHaveBeenCalledTimes(1);
     });
 
-    it('다음 페이지 조회 중이면 하단에 로딩 인디케이터를 보여준다', () => {
+    it('다음 페이지 조회 중이면 하단에 로딩 인디케이터를 보여준다', async () => {
       mockReceiveInfinite({
         pages: [[makeReview({ reviewId: '1' })]],
         hasNextPage: true,
         isFetchingNextPage: true,
       });
 
-      const { getByTestId } = render(<ReviewsPageView mode="receive" />);
+      const { getByTestId } = await render(<ReviewsPageView mode="receive" />);
 
       expect(getByTestId('receive-reviews-next-page-loading')).toBeTruthy();
     });
 
-    it('다음 페이지 조회가 실패하면 다시 시도 버튼을 보여주고, 누르면 fetchNextPage를 다시 호출한다', () => {
+    it('다음 페이지 조회가 실패하면 다시 시도 버튼을 보여주고, 누르면 fetchNextPage를 다시 호출한다', async () => {
       const fetchNextPage = jest.fn();
       mockReceiveInfinite({
         pages: [[makeReview({ reviewId: '1' })]],
@@ -250,14 +251,14 @@ describe('ReviewsPageView', () => {
         fetchNextPage,
       });
 
-      const { getByTestId } = render(<ReviewsPageView mode="receive" />);
+      const { getByTestId } = await render(<ReviewsPageView mode="receive" />);
 
-      fireEvent.press(getByTestId('receive-reviews-retry'));
+      await fireEvent.press(getByTestId('receive-reviews-retry'));
 
       expect(fetchNextPage).toHaveBeenCalledTimes(1);
     });
 
-    it('더 조회할 다음 페이지가 없으면 끝까지 스크롤해도 fetchNextPage를 호출하지 않는다', () => {
+    it('더 조회할 다음 페이지가 없으면 끝까지 스크롤해도 fetchNextPage를 호출하지 않는다', async () => {
       const fetchNextPage = jest.fn();
       mockReceiveInfinite({
         pages: [[makeReview({ reviewId: '1' })]],
@@ -265,9 +266,9 @@ describe('ReviewsPageView', () => {
         fetchNextPage,
       });
 
-      const { getByTestId } = render(<ReviewsPageView mode="receive" />);
+      const { getByTestId } = await render(<ReviewsPageView mode="receive" />);
 
-      fireEvent(getByTestId('receive-reviews-list'), 'endReached');
+      await fireEvent(getByTestId('receive-reviews-list'), 'endReached');
 
       expect(fetchNextPage).not.toHaveBeenCalled();
     });
@@ -280,7 +281,7 @@ describe('ReviewsPageView', () => {
       mockReceiveInfinite({ refetch });
       mockToss({ refetch: tossRefetch });
 
-      const { getByTestId } = render(<ReviewsPageView mode="receive" />);
+      const { getByTestId } = await render(<ReviewsPageView mode="receive" />);
 
       await act(async () => {
         await getByTestId('receive-reviews-list').props.refreshControl.props.onRefresh();
@@ -297,7 +298,7 @@ describe('ReviewsPageView', () => {
       mockReceiveInfinite({ refetch });
       mockToss({ refetch: tossRefetch });
 
-      const { getByTestId } = render(<ReviewsPageView mode="toss" />);
+      const { getByTestId } = await render(<ReviewsPageView mode="toss" />);
 
       await act(async () => {
         await getByTestId('toss-reviews-list').props.refreshControl.props.onRefresh();
@@ -309,28 +310,28 @@ describe('ReviewsPageView', () => {
   });
 
   describe('toss 패널', () => {
-    it('posts가 있으면 각 리뷰를 렌더링한다', () => {
+    it('posts가 있으면 각 리뷰를 렌더링한다', async () => {
       mockToss({ data: [makeReview({ reviewId: '3' })] });
 
-      const { getAllByTestId } = render(<ReviewsPageView mode="toss" />);
+      const { getAllByTestId } = await render(<ReviewsPageView mode="toss" />);
 
       expect(getAllByTestId('review-post-toss')).toHaveLength(1);
     });
 
-    it('posts가 비어있고 에러가 없으면 안내 텍스트를 표시한다', () => {
-      const { getByText } = render(<ReviewsPageView mode="toss" />);
+    it('posts가 비어있고 에러가 없으면 안내 텍스트를 표시한다', async () => {
+      const { getByText } = await render(<ReviewsPageView mode="toss" />);
 
       expect(getByText('작성한 후기가 없습니다.')).toBeTruthy();
     });
 
-    it('조회에 실패하면 다시 시도 화면을 보여주고, 누르면 refetch를 호출한다', () => {
+    it('조회에 실패하면 다시 시도 화면을 보여주고, 누르면 refetch를 호출한다', async () => {
       const refetch = jest.fn();
       mockToss({ isError: true, refetch });
 
-      const { getByText } = render(<ReviewsPageView mode="toss" />);
+      const { getByText } = await render(<ReviewsPageView mode="toss" />);
 
       expect(getByText('후기를 불러오지 못했습니다.')).toBeTruthy();
-      fireEvent.press(getByText('다시 시도'));
+      await fireEvent.press(getByText('다시 시도'));
       expect(refetch).toHaveBeenCalledTimes(1);
     });
   });

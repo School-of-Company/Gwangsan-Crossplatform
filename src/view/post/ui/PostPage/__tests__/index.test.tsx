@@ -3,6 +3,7 @@ import { render, fireEvent } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { usePostAction } from '~/widget/post/model/usePostAction';
 import PostPageView from '../index';
+import { getByType } from '~/test-utils';
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
@@ -112,56 +113,56 @@ beforeEach(() => {
 
 describe('PostPageView', () => {
   describe('로딩 상태', () => {
-    it('isLoading=true이면 로딩 인디케이터를 표시한다', () => {
+    it('isLoading=true이면 로딩 인디케이터를 표시한다', async () => {
       mockUsePostAction.mockReturnValue(makeUsePostActionReturn({ isLoading: true, data: null }));
 
-      const { UNSAFE_getByType, queryByTestId } = render(<PostPageView />);
+      const { queryByTestId } = await render(<PostPageView />);
 
       const { ActivityIndicator } = require('react-native');
-      expect(UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(getByType(ActivityIndicator)).toBeTruthy();
       expect(queryByTestId('post-page-content')).toBeNull();
     });
   });
 
   describe('에러 상태', () => {
-    it('error가 있으면 에러 메시지를 표시한다', () => {
+    it('error가 있으면 에러 메시지를 표시한다', async () => {
       mockUsePostAction.mockReturnValue(
         makeUsePostActionReturn({ error: new Error('Not found'), data: null })
       );
 
-      const { getByText } = render(<PostPageView />);
+      const { getByText } = await render(<PostPageView />);
 
       expect(getByText('게시글을 불러오는데 실패했습니다.')).toBeTruthy();
     });
 
-    it('에러 화면에 헤더와 다시 시도 버튼을 보여주고, 누르면 onRefresh를 호출한다', () => {
+    it('에러 화면에 헤더와 다시 시도 버튼을 보여주고, 누르면 onRefresh를 호출한다', async () => {
       const ret = makeUsePostActionReturn({ error: new Error('Not found'), data: null });
       mockUsePostAction.mockReturnValue(ret);
 
-      const { getByText } = render(<PostPageView />);
+      const { getByText } = await render(<PostPageView />);
 
       expect(getByText('게시글')).toBeTruthy();
-      fireEvent.press(getByText('다시 시도'));
+      await fireEvent.press(getByText('다시 시도'));
       expect(ret.actionHandlers.onRefresh).toHaveBeenCalledTimes(1);
     });
 
-    it('data가 null이면 에러 메시지를 표시한다', () => {
+    it('data가 null이면 에러 메시지를 표시한다', async () => {
       mockUsePostAction.mockReturnValue(makeUsePostActionReturn({ data: null }));
 
-      const { getByText } = render(<PostPageView />);
+      const { getByText } = await render(<PostPageView />);
 
       expect(getByText('게시글을 불러오는데 실패했습니다.')).toBeTruthy();
     });
   });
 
   describe('정상 상태', () => {
-    it('PostPageContent를 렌더링한다', () => {
-      const { getByTestId } = render(<PostPageView />);
+    it('PostPageContent를 렌더링한다', async () => {
+      const { getByTestId } = await render(<PostPageView />);
 
       expect(getByTestId('post-page-content')).toBeTruthy();
     });
 
-    it('Header에 computedValues.headerTitle을 표시한다', () => {
+    it('Header에 computedValues.headerTitle을 표시한다', async () => {
       mockUsePostAction.mockReturnValue(
         makeUsePostActionReturn({
           computedValues: {
@@ -173,34 +174,34 @@ describe('PostPageView', () => {
         })
       );
 
-      const { getByTestId } = render(<PostPageView />);
+      const { getByTestId } = await render(<PostPageView />);
 
       expect(getByTestId('header-title').props.children).toBe('필요해요');
     });
 
-    it('ReviewsModal을 렌더링한다', () => {
-      const { getByTestId } = render(<PostPageView />);
+    it('ReviewsModal을 렌더링한다', async () => {
+      const { getByTestId } = await render(<PostPageView />);
 
       expect(getByTestId('reviews-modal')).toBeTruthy();
     });
 
-    it('usePostAction에 id와 review 파라미터를 전달한다', () => {
+    it('usePostAction에 id와 review 파라미터를 전달한다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ id: '42', review: '1' });
 
-      render(<PostPageView />);
+      await render(<PostPageView />);
 
       expect(mockUsePostAction).toHaveBeenCalledWith({ id: '42', review: '1' });
     });
 
-    it('isDeleteAlertVisible이 true이면 삭제 확인 AlertModal을 표시한다', () => {
+    it('isDeleteAlertVisible이 true이면 삭제 확인 AlertModal을 표시한다', async () => {
       mockUsePostAction.mockReturnValue(makeUsePostActionReturn({ isDeleteAlertVisible: true }));
 
-      const { getByTestId } = render(<PostPageView />);
+      const { getByTestId } = await render(<PostPageView />);
 
       expect(getByTestId('delete-alert')).toBeTruthy();
     });
 
-    it('삭제 확인 AlertModal에서 확인을 누르면 actionHandlers.onConfirmDelete를 호출한다', () => {
+    it('삭제 확인 AlertModal에서 확인을 누르면 actionHandlers.onConfirmDelete를 호출한다', async () => {
       const onConfirmDelete = jest.fn();
       mockUsePostAction.mockReturnValue(
         makeUsePostActionReturn({
@@ -214,14 +215,14 @@ describe('PostPageView', () => {
         })
       );
 
-      const { getByTestId } = render(<PostPageView />);
+      const { getByTestId } = await render(<PostPageView />);
 
-      fireEvent.press(getByTestId('delete-alert-confirm'));
+      await fireEvent.press(getByTestId('delete-alert-confirm'));
 
       expect(onConfirmDelete).toHaveBeenCalledTimes(1);
     });
 
-    it('삭제 확인 AlertModal에서 취소를 누르면 modalHandlers.closeDeleteAlert를 호출한다', () => {
+    it('삭제 확인 AlertModal에서 취소를 누르면 modalHandlers.closeDeleteAlert를 호출한다', async () => {
       const closeDeleteAlert = jest.fn();
       mockUsePostAction.mockReturnValue(
         makeUsePostActionReturn({
@@ -234,9 +235,9 @@ describe('PostPageView', () => {
         })
       );
 
-      const { getByTestId } = render(<PostPageView />);
+      const { getByTestId } = await render(<PostPageView />);
 
-      fireEvent.press(getByTestId('delete-alert-cancel'));
+      await fireEvent.press(getByTestId('delete-alert-cancel'));
 
       expect(closeDeleteAlert).toHaveBeenCalledTimes(1);
     });

@@ -51,8 +51,8 @@ beforeEach(() => {
 });
 
 describe('useChatEntry', () => {
-  it('초기 상태: isLoading이 false이다', () => {
-    const { result } = renderHookWithProviders(() => useChatEntry());
+  it('초기 상태: isLoading이 false이다', async () => {
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     expect(result.current.isLoading).toBe(false);
   });
@@ -60,7 +60,7 @@ describe('useChatEntry', () => {
   it('findChatRoom 성공 시 해당 채팅방으로 이동한다', async () => {
     mockFindChatRoom.mockResolvedValue({ roomId: 'room-42' });
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     await act(async () => {
       await result.current.navigateToChat(1);
@@ -76,7 +76,7 @@ describe('useChatEntry', () => {
     mockFindChatRoom.mockResolvedValue({ roomId: 'room-42' });
     mockGetChatRooms.mockResolvedValue(rooms);
 
-    const { result, queryClient } = renderHookWithProviders(() => useChatEntry());
+    const { result, queryClient } = await renderHookWithProviders(() => useChatEntry());
 
     await act(async () => {
       await result.current.navigateToChat(1);
@@ -91,7 +91,7 @@ describe('useChatEntry', () => {
     mockFindChatRoom.mockResolvedValue({ roomId: 'room-42' });
     mockGetChatRooms.mockRejectedValue(new Error('네트워크 오류'));
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     await act(async () => {
       await result.current.navigateToChat(1);
@@ -104,7 +104,7 @@ describe('useChatEntry', () => {
     mockFindChatRoom.mockRejectedValue(notFoundError());
     mockCreateChatRoom.mockResolvedValue({ roomId: 'new-room-1' });
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     await act(async () => {
       await result.current.navigateToChat(2);
@@ -119,7 +119,7 @@ describe('useChatEntry', () => {
     mockFindChatRoom.mockRejectedValue(notFoundError());
     mockCreateChatRoom.mockRejectedValue(new Error('채팅방 생성 실패'));
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     await act(async () => {
       await result.current.navigateToChat(3);
@@ -136,7 +136,7 @@ describe('useChatEntry', () => {
     mockFindChatRoom.mockRejectedValue(notFoundError('Chat room not found'));
     mockCreateChatRoom.mockResolvedValue({ roomId: 'new-room-2' });
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     await act(async () => {
       await result.current.navigateToChat(4);
@@ -149,7 +149,7 @@ describe('useChatEntry', () => {
   it('findChatRoom 기타 에러 시 error Toast를 표시한다', async () => {
     mockFindChatRoom.mockRejectedValue(new Error('서버 오류'));
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     await act(async () => {
       await result.current.navigateToChat(4);
@@ -166,9 +166,9 @@ describe('useChatEntry', () => {
     let resolveFind!: (value: any) => void;
     mockFindChatRoom.mockReturnValue(new Promise((res) => (resolveFind = res)));
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
-    act(() => {
+    await act(() => {
       result.current.navigateToChat(5);
     });
 
@@ -185,11 +185,11 @@ describe('useChatEntry', () => {
     let resolveCreate!: (v: { roomId: number }) => void;
     mockCreateChatRoom.mockReturnValue(new Promise((r) => (resolveCreate = r)));
 
-    const { result } = renderHookWithProviders(() => useChatEntry());
+    const { result } = await renderHookWithProviders(() => useChatEntry());
 
     let first: Promise<void> | undefined;
     let second: Promise<void> | undefined;
-    act(() => {
+    await act(() => {
       first = result.current.rejoinChat(1);
       second = result.current.rejoinChat(1);
     });
@@ -209,7 +209,7 @@ describe('useChatEntry', () => {
     it('findChatRoom을 거치지 않고 바로 createChatRoom을 호출해 이동한다', async () => {
       mockCreateChatRoom.mockResolvedValue({ roomId: 'room-99' });
 
-      const { result } = renderHookWithProviders(() => useChatEntry());
+      const { result } = await renderHookWithProviders(() => useChatEntry());
 
       await act(async () => {
         await result.current.rejoinChat(10);
@@ -224,7 +224,7 @@ describe('useChatEntry', () => {
     it('createChatRoom 실패 시 이동하지 않고 에러 토스트를 한 번 띄운다(#739)', async () => {
       mockCreateChatRoom.mockRejectedValue(new Error('채팅방 생성 실패'));
 
-      const { result } = renderHookWithProviders(() => useChatEntry());
+      const { result } = await renderHookWithProviders(() => useChatEntry());
 
       await act(async () => {
         await result.current.rejoinChat(11);
@@ -242,9 +242,9 @@ describe('useChatEntry', () => {
       let resolveCreate!: (value: any) => void;
       mockCreateChatRoom.mockReturnValue(new Promise((res) => (resolveCreate = res)));
 
-      const { result } = renderHookWithProviders(() => useChatEntry());
+      const { result } = await renderHookWithProviders(() => useChatEntry());
 
-      act(() => {
+      await act(() => {
         result.current.rejoinChat(12);
       });
 
@@ -275,9 +275,9 @@ describe('useChatEntry', () => {
         messages: [message(1, '2026-01-01T00:00:00')],
       });
       const queryClient = createQueryClient();
-      const { result } = renderHookWithProviders(() => useChatEntry(), { queryClient });
+      const { result } = await renderHookWithProviders(() => useChatEntry(), { queryClient });
 
-      act(() => result.current.prefetchRoom(7));
+      await act(() => result.current.prefetchRoom(7));
 
       await waitFor(() =>
         expect(queryClient.getQueryData(chatMessageKeys.room(7))).toEqual({
@@ -298,7 +298,7 @@ describe('useChatEntry', () => {
         pageParams: [null],
       };
       queryClient.setQueryData(chatMessageKeys.room(7), fresh);
-      const { result } = renderHookWithProviders(() => useChatEntry(), { queryClient });
+      const { result } = await renderHookWithProviders(() => useChatEntry(), { queryClient });
 
       await act(async () => {
         result.current.prefetchRoom(7);
@@ -310,9 +310,9 @@ describe('useChatEntry', () => {
 
     it('조회가 실패해도 예외를 던지지 않는다', async () => {
       mockGetChatRoomData.mockRejectedValue(new Error('network'));
-      const { result } = renderHookWithProviders(() => useChatEntry());
+      const { result } = await renderHookWithProviders(() => useChatEntry());
 
-      expect(() => act(() => result.current.prefetchRoom(7))).not.toThrow();
+      await act(() => result.current.prefetchRoom(7));
       await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalled());
     });
   });

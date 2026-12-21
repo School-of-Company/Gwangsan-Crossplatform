@@ -46,9 +46,9 @@ const makeRoom = (overrides: Partial<ChatRoomListItem> = {}): ChatRoomListItem =
 });
 
 describe('useChatRooms', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
-    act(() => {
+    await act(() => {
       useReadRoomsStore.getState().reset();
     });
   });
@@ -58,32 +58,32 @@ describe('useChatRooms', () => {
       queryClient.getQueryCache().find({ queryKey: chatRoomKeys.list() })?.observers[0]?.options
         .refetchInterval;
 
-    it('소켓이 끊겨 있으면 주기적으로 목록을 다시 받는다', () => {
+    it('소켓이 끊겨 있으면 주기적으로 목록을 다시 받는다', async () => {
       mockGetChatRooms.mockResolvedValue([]);
       mockUseChatSocketConnected.mockReturnValue(false);
       const queryClient = createQueryClient();
 
-      renderHookWithProviders(() => useChatRooms(), { queryClient });
+      await renderHookWithProviders(() => useChatRooms(), { queryClient });
 
       expect(getRefetchInterval(queryClient)).toBe(CHAT_ROOMS_POLL_INTERVAL);
     });
 
-    it('소켓이 연결돼 있으면 폴링하지 않는다', () => {
+    it('소켓이 연결돼 있으면 폴링하지 않는다', async () => {
       mockGetChatRooms.mockResolvedValue([]);
       mockUseChatSocketConnected.mockReturnValue(true);
       const queryClient = createQueryClient();
 
-      renderHookWithProviders(() => useChatRooms(), { queryClient });
+      await renderHookWithProviders(() => useChatRooms(), { queryClient });
 
       expect(getRefetchInterval(queryClient)).toBe(false);
     });
 
-    it('refetchInterval을 직접 넘기면 소켓 상태와 관계없이 그 값을 쓴다', () => {
+    it('refetchInterval을 직접 넘기면 소켓 상태와 관계없이 그 값을 쓴다', async () => {
       mockGetChatRooms.mockResolvedValue([]);
       mockUseChatSocketConnected.mockReturnValue(true);
       const queryClient = createQueryClient();
 
-      renderHookWithProviders(() => useChatRooms({ refetchInterval: 5000 }), { queryClient });
+      await renderHookWithProviders(() => useChatRooms({ refetchInterval: 5000 }), { queryClient });
 
       expect(getRefetchInterval(queryClient)).toBe(5000);
     });
@@ -93,7 +93,7 @@ describe('useChatRooms', () => {
     it('getChatRooms를 호출하고 데이터를 반환한다', async () => {
       mockGetChatRooms.mockResolvedValue([makeRoom()]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -101,10 +101,10 @@ describe('useChatRooms', () => {
       expect(result.current.data).toHaveLength(1);
     });
 
-    it('enabled가 false이면 요청하지 않는다', () => {
+    it('enabled가 false이면 요청하지 않는다', async () => {
       mockGetChatRooms.mockResolvedValue([]);
 
-      renderHookWithProviders(() => useChatRooms({ enabled: false }));
+      await renderHookWithProviders(() => useChatRooms({ enabled: false }));
 
       expect(mockGetChatRooms).not.toHaveBeenCalled();
     });
@@ -115,7 +115,7 @@ describe('useChatRooms', () => {
         makeRoom({ roomId: 2, unreadMessageCount: 3, lastMessageTime: '2024-01-01T00:00:00Z' }),
       ]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -128,7 +128,7 @@ describe('useChatRooms', () => {
         makeRoom({ roomId: 2, unreadMessageCount: 0, lastMessageTime: '2024-01-02T00:00:00Z' }),
       ]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -143,7 +143,7 @@ describe('useChatRooms', () => {
         makeRoom({ roomId: 2, lastMessageTime: '2026-08-30T12:04:28.000Z' }), // 소켓, UTC 12:04:28 (KST 21:04:28, 더 최신)
       ]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -160,7 +160,7 @@ describe('useChatRooms', () => {
         }),
       ]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -174,7 +174,7 @@ describe('useChatRooms', () => {
         makeRoom({ roomId: 2, unreadMessageCount: 0, lastMessageTime: 'not-a-date' }),
       ]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -184,14 +184,14 @@ describe('useChatRooms', () => {
     });
 
     it('읽음 처리된 방(isRead)은 unreadMessageCount를 0으로 덮어쓴다', async () => {
-      act(() => {
+      await act(() => {
         useReadRoomsStore.getState().markRead(1, 5);
       });
       mockGetChatRooms.mockResolvedValue([
         makeRoom({ roomId: 1, messageId: 5, unreadMessageCount: 4 }),
       ]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -204,7 +204,7 @@ describe('useChatRooms', () => {
       mockGetChatRooms.mockRejectedValue(error);
       const onError = jest.fn();
 
-      renderHookWithProviders(() => useChatRooms({ onError }));
+      await renderHookWithProviders(() => useChatRooms({ onError }));
 
       await waitFor(() => {
         expect(onError).toHaveBeenCalled();
@@ -219,15 +219,15 @@ describe('useChatRooms', () => {
         makeRoom({ roomId: 2, unreadMessageCount: 3 }),
       ]);
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       await waitFor(() => expect(result.current.totalUnreadCount).toBe(5));
     });
 
-    it('데이터가 없으면 0을 반환한다', () => {
+    it('데이터가 없으면 0을 반환한다', async () => {
       mockGetChatRooms.mockReturnValue(new Promise(() => {}));
 
-      const { result } = renderHookWithProviders(() => useChatRooms());
+      const { result } = await renderHookWithProviders(() => useChatRooms());
 
       expect(result.current.totalUnreadCount).toBe(0);
     });
@@ -237,12 +237,12 @@ describe('useChatRooms', () => {
     it('chatRooms 쿼리를 무효화한다', async () => {
       mockGetChatRooms.mockResolvedValue([makeRoom()]);
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatRooms());
+      const { result, queryClient } = await renderHookWithProviders(() => useChatRooms());
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.invalidateChatRooms();
       });
 
@@ -254,10 +254,10 @@ describe('useChatRooms', () => {
     it('일치하는 roomId의 방을 updater로 갱신한다', async () => {
       mockGetChatRooms.mockResolvedValue([makeRoom({ roomId: 1, lastMessage: '이전' })]);
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatRooms());
+      const { result, queryClient } = await renderHookWithProviders(() => useChatRooms());
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-      act(() => {
+      await act(() => {
         result.current.updateChatRoom(1, (room) => ({ ...room, lastMessage: '변경됨' }));
       });
 
@@ -265,12 +265,12 @@ describe('useChatRooms', () => {
       expect(rooms?.[0].lastMessage).toBe('변경됨');
     });
 
-    it('캐시 데이터가 없으면 아무 것도 하지 않는다', () => {
+    it('캐시 데이터가 없으면 아무 것도 하지 않는다', async () => {
       mockGetChatRooms.mockReturnValue(new Promise(() => {}));
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatRooms());
+      const { result, queryClient } = await renderHookWithProviders(() => useChatRooms());
 
-      act(() => {
+      await act(() => {
         result.current.updateChatRoom(1, (room) => ({ ...room, lastMessage: '변경됨' }));
       });
 
@@ -283,7 +283,7 @@ describe('useChatRooms', () => {
       mockMarkChatAsRead.mockResolvedValue(undefined);
       mockGetChatRooms.mockResolvedValue([makeRoom({ roomId: 1, unreadMessageCount: 3 })]);
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatRooms());
+      const { result, queryClient } = await renderHookWithProviders(() => useChatRooms());
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       queryClient.setQueryData(
@@ -303,7 +303,7 @@ describe('useChatRooms', () => {
     it('캐시된 메시지가 없으면 API를 호출하지 않고 unreadMessageCount를 0으로 만든다', async () => {
       mockGetChatRooms.mockResolvedValue([makeRoom({ roomId: 1, unreadMessageCount: 3 })]);
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatRooms());
+      const { result, queryClient } = await renderHookWithProviders(() => useChatRooms());
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       await act(async () => {
@@ -320,7 +320,7 @@ describe('useChatRooms', () => {
       mockMarkChatAsRead.mockRejectedValue(new Error('실패'));
       mockGetChatRooms.mockResolvedValue([makeRoom({ roomId: 1, unreadMessageCount: 3 })]);
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatRooms());
+      const { result, queryClient } = await renderHookWithProviders(() => useChatRooms());
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       queryClient.setQueryData(['chatMessages', 1], asPages([{ messageId: 10 }]));

@@ -21,14 +21,14 @@ jest.mock('~/widget/chat', () => ({
 }));
 
 describe('ChatRoomListPage', () => {
-  it('헤더에 "채팅" 타이틀과 뒤로가기 버튼 숨김을 전달한다', () => {
-    const { getByTestId } = render(<ChatRoomListPage />);
+  it('헤더에 "채팅" 타이틀과 뒤로가기 버튼 숨김을 전달한다', async () => {
+    const { getByTestId } = await render(<ChatRoomListPage />);
 
     expect(getByTestId('header').props.children).toBe('채팅:false');
   });
 
-  it('ChatRoomList를 렌더링한다', () => {
-    const { getByTestId } = render(<ChatRoomListPage />);
+  it('ChatRoomList를 렌더링한다', async () => {
+    const { getByTestId } = await render(<ChatRoomListPage />);
 
     expect(getByTestId('chat-room-list')).toBeTruthy();
   });

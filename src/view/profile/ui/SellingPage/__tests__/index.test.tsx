@@ -134,8 +134,8 @@ beforeEach(() => {
 });
 
 describe('SellingPageView', () => {
-  it('본인 프로필일 때 "판매관리" 타이틀을 표시한다', () => {
-    const { getByTestId } = renderWithProviders(<SellingPageView />);
+  it('본인 프로필일 때 "판매관리" 타이틀을 표시한다', async () => {
+    const { getByTestId } = await renderWithProviders(<SellingPageView />);
 
     expect(mockUseGetSellingPosts).toHaveBeenCalledWith({ memberId: undefined, completed: false });
     expect(mockUseGetSellingPosts).toHaveBeenCalledWith({ memberId: undefined, completed: true });
@@ -144,7 +144,7 @@ describe('SellingPageView', () => {
     expect(header.headerTitle).toBe('판매관리');
   });
 
-  it('상대방 프로필일 때 "{닉네임}님의 판매 목록" 타이틀을 표시한다', () => {
+  it('상대방 프로필일 때 "{닉네임}님의 판매 목록" 타이틀을 표시한다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ id: '5' });
     mockUseGetProfile.mockReturnValue({
       data: { nickname: '상대방' },
@@ -152,7 +152,7 @@ describe('SellingPageView', () => {
       isError: false,
     });
 
-    const { getByTestId } = renderWithProviders(<SellingPageView />);
+    const { getByTestId } = await renderWithProviders(<SellingPageView />);
 
     expect(mockUseGetSellingPosts).toHaveBeenCalledWith({ memberId: '5', completed: false });
     expect(mockUseGetSellingPosts).toHaveBeenCalledWith({ memberId: '5', completed: true });
@@ -161,24 +161,24 @@ describe('SellingPageView', () => {
     expect(header.headerTitle).toBe('상대방님의 판매 목록');
   });
 
-  it('상대방 프로필을 아직 불러오지 못했으면 닉네임 없이 타이틀을 표시한다', () => {
+  it('상대방 프로필을 아직 불러오지 못했으면 닉네임 없이 타이틀을 표시한다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ id: '5' });
 
-    const { getByTestId } = renderWithProviders(<SellingPageView />);
+    const { getByTestId } = await renderWithProviders(<SellingPageView />);
 
     const header = JSON.parse(getByTestId('header').props.children);
     expect(header.headerTitle).toBe('님의 판매 목록');
   });
 
-  it('기본 탭은 "판매중"이며, 게시물이 없으면 두 패널 모두 안내 문구를 표시한다', () => {
-    const { getByText } = renderWithProviders(<SellingPageView />);
+  it('기본 탭은 "판매중"이며, 게시물이 없으면 두 패널 모두 안내 문구를 표시한다', async () => {
+    const { getByText } = await renderWithProviders(<SellingPageView />);
 
     expect(getByText('판매중(active)')).toBeTruthy();
     expect(getByText('판매 중인 게시물이 없습니다.')).toBeTruthy();
     expect(getByText('판매 완료된 게시물이 없습니다.')).toBeTruthy();
   });
 
-  it('좌우로 나란히 배치된 두 패널에 판매중/판매완료 게시물을 나누어 렌더링한다', () => {
+  it('좌우로 나란히 배치된 두 패널에 판매중/판매완료 게시물을 나누어 렌더링한다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -206,14 +206,14 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByText, queryByText } = renderWithProviders(<SellingPageView />);
+    const { getByText, queryByText } = await renderWithProviders(<SellingPageView />);
 
     expect(getByText('판매중글')).toBeTruthy();
     expect(getByText('판매완료글')).toBeTruthy();
     expect(queryByText('구매글')).toBeNull();
   });
 
-  it('카드에 물품 이름, 물건/서비스·판매/구매 여부 문구, 광산 번호를 표시한다', () => {
+  it('카드에 물품 이름, 물건/서비스·판매/구매 여부 문구, 광산 번호를 표시한다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -225,14 +225,14 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByText } = renderWithProviders(<SellingPageView />);
+    const { getByText } = await renderWithProviders(<SellingPageView />);
 
     expect(getByText('판매중글')).toBeTruthy();
     expect(getByText('물건을 팔아요')).toBeTruthy();
     expect(getByText('3 광산')).toBeTruthy();
   });
 
-  it('서비스 게시물이면 "서비스를 할 수 있어요" 문구를 표시한다', () => {
+  it('서비스 게시물이면 "서비스를 할 수 있어요" 문구를 표시한다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -244,12 +244,12 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByText } = renderWithProviders(<SellingPageView />);
+    const { getByText } = await renderWithProviders(<SellingPageView />);
 
     expect(getByText('서비스를 할 수 있어요')).toBeTruthy();
   });
 
-  it('카드를 누르면 상세 페이지로 이동한다', () => {
+  it('카드를 누르면 상세 페이지로 이동한다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -261,14 +261,14 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByText } = renderWithProviders(<SellingPageView />);
+    const { getByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByText('판매중글'));
+    await fireEvent.press(getByText('판매중글'));
 
     expect(push).toHaveBeenCalledWith('/post/1');
   });
 
-  it('점 3개 버튼을 누르면 게시글 수정/삭제하기/닫기 액션 시트가 뜬다', () => {
+  it('점 3개 버튼을 누르면 게시글 수정/삭제하기/닫기 액션 시트가 뜬다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -280,16 +280,16 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByTestId, getByText } = renderWithProviders(<SellingPageView />);
+    const { getByTestId, getByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-menu-1'));
+    await fireEvent.press(getByTestId('selling-card-menu-1'));
 
     expect(getByText('게시글 수정')).toBeTruthy();
     expect(getByText('삭제하기')).toBeTruthy();
     expect(getByText('닫기')).toBeTruthy();
   });
 
-  it('"게시글 수정"을 누르면 글쓰기 수정 화면으로 이동하고 시트를 닫는다', () => {
+  it('"게시글 수정"을 누르면 글쓰기 수정 화면으로 이동하고 시트를 닫는다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -301,10 +301,10 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByTestId, getByText, queryByText } = renderWithProviders(<SellingPageView />);
+    const { getByTestId, getByText, queryByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-menu-1'));
-    fireEvent.press(getByText('게시글 수정'));
+    await fireEvent.press(getByTestId('selling-card-menu-1'));
+    await fireEvent.press(getByText('게시글 수정'));
 
     expect(push).toHaveBeenCalledWith('/write?id=1');
     expect(queryByText('게시글 수정')).toBeNull();
@@ -323,22 +323,22 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByTestId, getByText } = renderWithProviders(<SellingPageView />);
+    const { getByTestId, getByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-menu-1'));
-    fireEvent.press(getByText('삭제하기'));
+    await fireEvent.press(getByTestId('selling-card-menu-1'));
+    await fireEvent.press(getByText('삭제하기'));
 
     expect(getByText('이 게시글을 삭제하시겠습니까?')).toBeTruthy();
 
-    act(() => {
-      fireEvent.press(getByTestId('delete-alert-confirm'));
+    await act(async () => {
+      await fireEvent.press(getByTestId('delete-alert-confirm'));
     });
 
     await waitFor(() => expect(deletePost).toHaveBeenCalled());
     expect((deletePost as jest.Mock).mock.calls[0][0]).toBe(1);
   });
 
-  it('예약 중인 게시글은 "삭제하기"를 눌러도 확인창이 뜨지 않고 안내 Toast를 표시한다', () => {
+  it('예약 중인 게시글은 "삭제하기"를 눌러도 확인창이 뜨지 않고 안내 Toast를 표시한다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -351,12 +351,12 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByTestId, getByText, queryByText } = renderWithProviders(<SellingPageView />);
+    const { getByTestId, getByText, queryByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-menu-1'));
+    await fireEvent.press(getByTestId('selling-card-menu-1'));
     expect(getByText('예약 중에는 삭제할 수 없어요')).toBeTruthy();
 
-    fireEvent.press(getByText('예약 중에는 삭제할 수 없어요'));
+    await fireEvent.press(getByText('예약 중에는 삭제할 수 없어요'));
 
     expect(queryByText('이 게시글을 삭제하시겠습니까?')).toBeNull();
     expect(deletePost).not.toHaveBeenCalled();
@@ -369,7 +369,7 @@ describe('SellingPageView', () => {
     );
   });
 
-  it('삭제 확인 AlertModal에서 취소를 누르면 deletePost를 호출하지 않는다', () => {
+  it('삭제 확인 AlertModal에서 취소를 누르면 deletePost를 호출하지 않는다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -381,17 +381,17 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByTestId, getByText, queryByText } = renderWithProviders(<SellingPageView />);
+    const { getByTestId, getByText, queryByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-menu-1'));
-    fireEvent.press(getByText('삭제하기'));
-    fireEvent.press(getByTestId('delete-alert-cancel'));
+    await fireEvent.press(getByTestId('selling-card-menu-1'));
+    await fireEvent.press(getByText('삭제하기'));
+    await fireEvent.press(getByTestId('delete-alert-cancel'));
 
     expect(deletePost).not.toHaveBeenCalled();
     expect(queryByText('이 게시글을 삭제하시겠습니까?')).toBeNull();
   });
 
-  it('"닫기"를 누르면 액션 시트가 닫힌다', () => {
+  it('"닫기"를 누르면 액션 시트가 닫힌다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -403,15 +403,15 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByTestId, getByText, queryByText } = renderWithProviders(<SellingPageView />);
+    const { getByTestId, getByText, queryByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-menu-1'));
-    fireEvent.press(getByText('닫기'));
+    await fireEvent.press(getByTestId('selling-card-menu-1'));
+    await fireEvent.press(getByText('닫기'));
 
     expect(queryByText('삭제하기')).toBeNull();
   });
 
-  it('판매완료 카드는 점 3개 메뉴가 없지만, 받은 후기가 없으면 "받은 후기 보기" 버튼도 뜨지 않는다', () => {
+  it('판매완료 카드는 점 3개 메뉴가 없지만, 받은 후기가 없으면 "받은 후기 보기" 버튼도 뜨지 않는다', async () => {
     setSellingPosts([
       {
         id: 3,
@@ -423,14 +423,14 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { queryByTestId, queryByText } = renderWithProviders(<SellingPageView />);
+    const { queryByTestId, queryByText } = await renderWithProviders(<SellingPageView />);
 
     expect(queryByTestId('selling-card-menu-3')).toBeNull();
     expect(queryByTestId('selling-card-reviews-3')).toBeNull();
     expect(queryByText('받은 후기 보기')).toBeNull();
   });
 
-  it('판매완료 카드로 실제 받은 후기가 있으면 "받은 후기 보기" 버튼이 뜬다', () => {
+  it('판매완료 카드로 실제 받은 후기가 있으면 "받은 후기 보기" 버튼이 뜬다', async () => {
     setSellingPosts([
       {
         id: 3,
@@ -447,13 +447,13 @@ describe('SellingPageView', () => {
       isError: false,
     });
 
-    const { getByTestId, getByText } = renderWithProviders(<SellingPageView />);
+    const { getByTestId, getByText } = await renderWithProviders(<SellingPageView />);
 
     expect(getByTestId('selling-card-reviews-3')).toBeTruthy();
     expect(getByText('받은 후기 보기')).toBeTruthy();
   });
 
-  it('판매완료 카드에 구매자 닉네임을 표시한다', () => {
+  it('판매완료 카드에 구매자 닉네임을 표시한다', async () => {
     setSellingPosts([
       {
         id: 3,
@@ -466,12 +466,12 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { getByText } = renderWithProviders(<SellingPageView />);
+    const { getByText } = await renderWithProviders(<SellingPageView />);
 
     expect(getByText('구매자 홍길동')).toBeTruthy();
   });
 
-  it('판매중 카드에는 구매자 닉네임을 표시하지 않는다', () => {
+  it('판매중 카드에는 구매자 닉네임을 표시하지 않는다', async () => {
     setSellingPosts([
       {
         id: 1,
@@ -484,12 +484,12 @@ describe('SellingPageView', () => {
       },
     ]);
 
-    const { queryByText } = renderWithProviders(<SellingPageView />);
+    const { queryByText } = await renderWithProviders(<SellingPageView />);
 
     expect(queryByText('구매자 홍길동')).toBeNull();
   });
 
-  it('"받은 후기 보기"를 누르면 해당 거래의 받은 후기 상세로 이동한다', () => {
+  it('"받은 후기 보기"를 누르면 해당 거래의 받은 후기 상세로 이동한다', async () => {
     setSellingPosts([
       {
         id: 3,
@@ -506,14 +506,14 @@ describe('SellingPageView', () => {
       isError: false,
     });
 
-    const { getByTestId } = renderWithProviders(<SellingPageView />);
+    const { getByTestId } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-reviews-3'));
+    await fireEvent.press(getByTestId('selling-card-reviews-3'));
 
     expect(push).toHaveBeenCalledWith('/cancelTrade/review-3');
   });
 
-  it('상대방 프로필의 판매완료 카드도 매칭되는 받은 후기가 있으면 해당 후기 상세로 이동한다', () => {
+  it('상대방 프로필의 판매완료 카드도 매칭되는 받은 후기가 있으면 해당 후기 상세로 이동한다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ id: '5' });
     mockUseGetProfile.mockReturnValue({
       data: { nickname: '상대방', memberId: 5 },
@@ -536,14 +536,14 @@ describe('SellingPageView', () => {
       isError: false,
     });
 
-    const { getByTestId } = renderWithProviders(<SellingPageView />);
+    const { getByTestId } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-card-reviews-3'));
+    await fireEvent.press(getByTestId('selling-card-reviews-3'));
 
     expect(push).toHaveBeenCalledWith('/cancelTrade/review-3');
   });
 
-  it('받은 후기 목록이 아직 로딩 중이면 버튼 대신 로딩 표시를 보여주고 탭할 수 없다', () => {
+  it('받은 후기 목록이 아직 로딩 중이면 버튼 대신 로딩 표시를 보여주고 탭할 수 없다', async () => {
     setSellingPosts([
       {
         id: 3,
@@ -564,16 +564,16 @@ describe('SellingPageView', () => {
       isPending: true,
     });
 
-    const { queryByTestId, getByTestId } = renderWithProviders(<SellingPageView />);
+    const { queryByTestId, getByTestId } = await renderWithProviders(<SellingPageView />);
 
     expect(queryByTestId('selling-card-reviews-3')).toBeNull();
     expect(getByTestId('selling-card-reviews-loading-3')).toBeTruthy();
   });
 
-  it('"판매완료" 탭을 누르면 해당 탭이 활성화된다', () => {
-    const { getByTestId, getByText } = renderWithProviders(<SellingPageView />);
+  it('"판매완료" 탭을 누르면 해당 탭이 활성화된다', async () => {
+    const { getByTestId, getByText } = await renderWithProviders(<SellingPageView />);
 
-    fireEvent.press(getByTestId('selling-tab-sold'));
+    await fireEvent.press(getByTestId('selling-tab-sold'));
 
     expect(getByText('판매완료(active)')).toBeTruthy();
   });
@@ -588,55 +588,55 @@ describe('SellingPageView', () => {
       isCompleted: false,
     });
 
-    it('목록 끝에 닿으면 다음 페이지를 이어서 요청한다', () => {
+    it('목록 끝에 닿으면 다음 페이지를 이어서 요청한다', async () => {
       setSellingPosts([makePost(1)], { hasNextPage: true });
 
-      const { getByTestId } = renderWithProviders(<SellingPageView />);
+      const { getByTestId } = await renderWithProviders(<SellingPageView />);
 
-      act(() => {
+      await act(() => {
         getByTestId('selling-panel-onSale').props.onEndReached();
       });
 
       expect(loadMore).toHaveBeenCalled();
     });
 
-    it('첫 페이지를 불러오는 중에는 빈 안내 문구 대신 로딩 표시를 보여준다', () => {
+    it('첫 페이지를 불러오는 중에는 빈 안내 문구 대신 로딩 표시를 보여준다', async () => {
       setSellingPosts([], { isPending: true });
 
-      const { getByTestId, queryByText } = renderWithProviders(<SellingPageView />);
+      const { getByTestId, queryByText } = await renderWithProviders(<SellingPageView />);
 
       expect(getByTestId('selling-panel-onSale-loading')).toBeTruthy();
       expect(queryByText('판매 중인 게시물이 없습니다.')).toBeNull();
     });
 
-    it('다음 페이지를 불러오는 중에는 목록 하단에 로딩 표시를 보여준다', () => {
+    it('다음 페이지를 불러오는 중에는 목록 하단에 로딩 표시를 보여준다', async () => {
       setSellingPosts([makePost(1)], { hasNextPage: true, isFetchingNextPage: true });
 
-      const { getByTestId, getByText } = renderWithProviders(<SellingPageView />);
+      const { getByTestId, getByText } = await renderWithProviders(<SellingPageView />);
 
       expect(getByTestId('selling-panel-onSale-loading-more')).toBeTruthy();
       // 이미 받은 목록은 그대로 유지된다
       expect(getByText('판매중글1')).toBeTruthy();
     });
 
-    it('추가 로딩에 실패하면 목록을 유지한 채 재시도 버튼을 보여주고, 누르면 다시 요청한다', () => {
+    it('추가 로딩에 실패하면 목록을 유지한 채 재시도 버튼을 보여주고, 누르면 다시 요청한다', async () => {
       setSellingPosts([makePost(1)], { hasNextPage: true, isFetchNextPageError: true });
 
-      const { getByTestId, getByText } = renderWithProviders(<SellingPageView />);
+      const { getByTestId, getByText } = await renderWithProviders(<SellingPageView />);
 
       expect(getByText('판매중글1')).toBeTruthy();
 
-      fireEvent.press(getByTestId('selling-panel-onSale-retry'));
+      await fireEvent.press(getByTestId('selling-panel-onSale-retry'));
 
       expect(retryNextPage).toHaveBeenCalled();
     });
 
-    it('당겨서 새로고침하면 해당 탭 목록을 처음부터 다시 받는다', () => {
+    it('당겨서 새로고침하면 해당 탭 목록을 처음부터 다시 받는다', async () => {
       setSellingPosts([makePost(1)]);
 
-      const { getByTestId } = renderWithProviders(<SellingPageView />);
+      const { getByTestId } = await renderWithProviders(<SellingPageView />);
 
-      act(() => {
+      await act(() => {
         getByTestId('selling-panel-sold').props.refreshControl.props.onRefresh();
       });
 
@@ -644,21 +644,21 @@ describe('SellingPageView', () => {
     });
   });
 
-  it('게시물 조회 실패 시 에러 Toast를 표시한다', () => {
+  it('게시물 조회 실패 시 에러 Toast를 표시한다', async () => {
     setSellingPosts([], { posts: [], error: new Error('게시물 오류'), isError: true });
 
-    renderWithProviders(<SellingPageView />);
+    await renderWithProviders(<SellingPageView />);
 
     expect(Toast.show).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'error', text1: '글을 불러오는데 실패했습니다.' })
     );
   });
 
-  it('실패 상태로 다시 렌더링되어도 에러 토스트를 반복해서 띄우지 않는다(#740)', () => {
+  it('실패 상태로 다시 렌더링되어도 에러 토스트를 반복해서 띄우지 않는다(#740)', async () => {
     setSellingPosts([], { posts: [], error: new Error('게시물 오류'), isError: true });
 
-    const { rerender } = renderWithProviders(<SellingPageView />);
-    rerender(<SellingPageView />);
+    const { rerender } = await renderWithProviders(<SellingPageView />);
+    await rerender(<SellingPageView />);
 
     expect(
       (Toast.show as jest.Mock).mock.calls.filter(

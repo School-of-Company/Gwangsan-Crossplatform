@@ -35,7 +35,7 @@ describe('useGetReviews', () => {
       const reviews = [makeReview({ reviewId: '9' })];
       mockGetMyReceivedReview.mockResolvedValue(reviews);
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useGetReviews('receive', '99', { myMemberId })
       );
 
@@ -47,10 +47,10 @@ describe('useGetReviews', () => {
       expect(queryClient.getQueryState(['reviews', 'receive', 'current'])).toBeDefined();
     });
 
-    it('내 정보가 아직 없으면 쿼리가 비활성화된다', () => {
+    it('내 정보가 아직 없으면 쿼리가 비활성화된다', async () => {
       myMemberId = undefined;
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useGetReviews('receive', '3', { myMemberId })
       );
 
@@ -63,7 +63,7 @@ describe('useGetReviews', () => {
       const reviews = [makeReview()];
       mockGetReceiveReview.mockResolvedValue(reviews);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useGetReviews('receive', '3', { myMemberId })
       );
 
@@ -74,8 +74,8 @@ describe('useGetReviews', () => {
       expect(result.current.data).toEqual(reviews);
     });
 
-    it('memberId가 없으면 쿼리가 비활성화된다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('memberId가 없으면 쿼리가 비활성화된다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useGetReviews('receive', undefined, { myMemberId })
       );
 
@@ -83,8 +83,8 @@ describe('useGetReviews', () => {
       expect(mockGetReceiveReview).not.toHaveBeenCalled();
     });
 
-    it('memberId가 "undefined" 문자열이면 쿼리가 비활성화된다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('memberId가 "undefined" 문자열이면 쿼리가 비활성화된다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useGetReviews('receive', 'undefined', { myMemberId })
       );
 
@@ -95,7 +95,7 @@ describe('useGetReviews', () => {
     it('API 실패 시 error 상태가 된다', async () => {
       mockGetReceiveReview.mockRejectedValue(new Error('Server error'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useGetReviews('receive', '3', { myMemberId })
       );
 
@@ -106,7 +106,7 @@ describe('useGetReviews', () => {
     it('queryKey가 [reviews, receive, memberId]이다', async () => {
       mockGetReceiveReview.mockResolvedValue([makeReview()]);
 
-      const { queryClient } = renderHookWithProviders(() =>
+      const { queryClient } = await renderHookWithProviders(() =>
         useGetReviews('receive', '7', { myMemberId })
       );
 
@@ -121,7 +121,7 @@ describe('useGetReviews', () => {
       const reviews = [makeReview({ reviewId: '2' })];
       mockGetTossReview.mockResolvedValue(reviews);
 
-      const { result } = renderHookWithProviders(() => useGetReviews('toss'));
+      const { result } = await renderHookWithProviders(() => useGetReviews('toss'));
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -133,7 +133,7 @@ describe('useGetReviews', () => {
     it('API 실패 시 error 상태가 된다', async () => {
       mockGetTossReview.mockRejectedValue(new Error('Network error'));
 
-      const { result } = renderHookWithProviders(() => useGetReviews('toss'));
+      const { result } = await renderHookWithProviders(() => useGetReviews('toss'));
 
       await waitFor(() => expect(result.current.isError).toBe(true));
       expect(result.current.error).toBeTruthy();
@@ -142,13 +142,13 @@ describe('useGetReviews', () => {
     it('queryKey가 채팅방 화면과 같은 [reviews, toss]이다(#741)', async () => {
       mockGetTossReview.mockResolvedValue([]);
 
-      const { queryClient } = renderHookWithProviders(() => useGetReviews('toss', '5'));
+      const { queryClient } = await renderHookWithProviders(() => useGetReviews('toss', '5'));
 
       await waitFor(() => expect(queryClient.getQueryState(['reviews', 'toss'])).toBeDefined());
     });
 
-    it('options.enabled가 false이면 조회하지 않는다(비활성 탭 조회 제한)', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('options.enabled가 false이면 조회하지 않는다(비활성 탭 조회 제한)', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useGetReviews('toss', undefined, { enabled: false })
       );
 
@@ -159,7 +159,7 @@ describe('useGetReviews', () => {
     it('options를 생략하면 기존과 동일하게 조회한다(하위 호환)', async () => {
       mockGetTossReview.mockResolvedValue([]);
 
-      const { result } = renderHookWithProviders(() => useGetReviews('toss'));
+      const { result } = await renderHookWithProviders(() => useGetReviews('toss'));
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
       expect(mockGetTossReview).toHaveBeenCalled();

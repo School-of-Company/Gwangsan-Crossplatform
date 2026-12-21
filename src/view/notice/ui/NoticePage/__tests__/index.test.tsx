@@ -1,6 +1,7 @@
 import React from 'react';
+import { RefreshControl } from 'react-native';
 import { act } from '@testing-library/react-native';
-import { renderWithProviders } from '~/test-utils';
+import { renderWithProviders, getAllByType, getByType } from '~/test-utils';
 import NoticePage from '../index';
 
 import { useGetNoticeList } from '~/entity/notice/model/useGetNoticeList';
@@ -45,7 +46,7 @@ const mockUseGetNoticeList = useGetNoticeList as jest.Mock;
 describe('NoticePage', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('로딩 중일 때 ActivityIndicator를 표시한다', () => {
+  it('로딩 중일 때 ActivityIndicator를 표시한다', async () => {
     mockUseGetNoticeList.mockReturnValue({
       data: undefined,
       isLoading: true,
@@ -53,13 +54,13 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { UNSAFE_getAllByType } = renderWithProviders(<NoticePage />);
+    await renderWithProviders(<NoticePage />);
 
-    const indicators = UNSAFE_getAllByType(require('react-native').ActivityIndicator);
+    const indicators = getAllByType(require('react-native').ActivityIndicator);
     expect(indicators.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('에러 상태일 때 에러 메시지를 표시한다', () => {
+  it('에러 상태일 때 에러 메시지를 표시한다', async () => {
     mockUseGetNoticeList.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -67,12 +68,12 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByText } = renderWithProviders(<NoticePage />);
+    const { getByText } = await renderWithProviders(<NoticePage />);
 
     expect(getByText('공지사항을 불러오는데 실패했습니다.')).toBeTruthy();
   });
 
-  it('데이터가 있으면 공지 목록을 렌더링한다', () => {
+  it('데이터가 있으면 공지 목록을 렌더링한다', async () => {
     const list = [
       { id: 1, title: '공지1', content: '내용1', images: [] },
       { id: 2, title: '공지2', content: '내용2', images: [] },
@@ -84,13 +85,13 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByTestId } = renderWithProviders(<NoticePage />);
+    const { getByTestId } = await renderWithProviders(<NoticePage />);
 
     expect(getByTestId('notice-item-1')).toBeTruthy();
     expect(getByTestId('notice-item-2')).toBeTruthy();
   });
 
-  it('빈 목록이면 공지 아이템을 렌더링하지 않는다', () => {
+  it('빈 목록이면 공지 아이템을 렌더링하지 않는다', async () => {
     mockUseGetNoticeList.mockReturnValue({
       data: [],
       isLoading: false,
@@ -98,13 +99,13 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { queryByTestId, getByText } = renderWithProviders(<NoticePage />);
+    const { queryByTestId, getByText } = await renderWithProviders(<NoticePage />);
 
     expect(queryByTestId('notice-item-1')).toBeNull();
     expect(getByText('등록된 공지사항이 없습니다.')).toBeTruthy();
   });
 
-  it('헤더에 "공지" 타이틀을 표시한다', () => {
+  it('헤더에 "공지" 타이틀을 표시한다', async () => {
     mockUseGetNoticeList.mockReturnValue({
       data: [],
       isLoading: false,
@@ -112,12 +113,12 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByTestId } = renderWithProviders(<NoticePage />);
+    const { getByTestId } = await renderWithProviders(<NoticePage />);
 
     expect(getByTestId('header').props.children).toBe('공지');
   });
 
-  it('로딩 중이지만 캐시 데이터가 있으면 목록을 표시한다 (refetch 중)', () => {
+  it('로딩 중이지만 캐시 데이터가 있으면 목록을 표시한다 (refetch 중)', async () => {
     const list = [{ id: 1, title: '캐시 공지', content: '내용', images: [] }];
     mockUseGetNoticeList.mockReturnValue({
       data: list,
@@ -126,12 +127,12 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByTestId } = renderWithProviders(<NoticePage />);
+    const { getByTestId } = await renderWithProviders(<NoticePage />);
 
     expect(getByTestId('notice-item-1')).toBeTruthy();
   });
 
-  it('에러 상태이지만 캐시 데이터가 있으면 목록을 표시한다', () => {
+  it('에러 상태이지만 캐시 데이터가 있으면 목록을 표시한다', async () => {
     const list = [{ id: 1, title: '캐시 공지', content: '내용', images: [] }];
     mockUseGetNoticeList.mockReturnValue({
       data: list,
@@ -140,12 +141,12 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByTestId } = renderWithProviders(<NoticePage />);
+    const { getByTestId } = await renderWithProviders(<NoticePage />);
 
     expect(getByTestId('notice-item-1')).toBeTruthy();
   });
 
-  it('에러 상태(데이터 없음)에서 RefreshControl이 있는 ScrollView를 렌더링한다', () => {
+  it('에러 상태(데이터 없음)에서 RefreshControl이 있는 ScrollView를 렌더링한다', async () => {
     mockUseGetNoticeList.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -153,9 +154,9 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { UNSAFE_getAllByType } = renderWithProviders(<NoticePage />);
+    await renderWithProviders(<NoticePage />);
 
-    const scrollViews = UNSAFE_getAllByType(require('react-native').ScrollView);
+    const scrollViews = getAllByType(require('react-native').ScrollView);
     expect(scrollViews.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -167,10 +168,8 @@ describe('NoticePage', () => {
       refetch: mockRefetch,
     });
 
-    const { UNSAFE_getByType } = renderWithProviders(<NoticePage />);
-
-    const { RefreshControl } = require('react-native');
-    const refreshControl = UNSAFE_getByType(RefreshControl);
+    await renderWithProviders(<NoticePage />);
+    const refreshControl = getByType(RefreshControl);
 
     await act(async () => {
       refreshControl.props.onRefresh();
@@ -188,10 +187,8 @@ describe('NoticePage', () => {
     });
     mockRefetch.mockRejectedValueOnce(new Error('refetch failed'));
 
-    const { UNSAFE_getByType } = renderWithProviders(<NoticePage />);
-
-    const { RefreshControl } = require('react-native');
-    const refreshControl = UNSAFE_getByType(RefreshControl);
+    await renderWithProviders(<NoticePage />);
+    const refreshControl = getByType(RefreshControl);
 
     await act(async () => {
       await expect(refreshControl.props.onRefresh()).rejects.toThrow('refetch failed');

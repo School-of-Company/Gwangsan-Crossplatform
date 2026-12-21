@@ -3,6 +3,7 @@ import { render, fireEvent } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import NoticeDetailSlideViewer from '../index';
 import { NoticeData } from '~/entity/notice/model/noticeData';
+import { getAllByType } from '~/test-utils';
 
 jest.mock('~/shared/ui', () => ({
   SlideIndicator: ({
@@ -43,78 +44,74 @@ const makeNotice = (imageCount: number): NoticeData => ({
 });
 
 describe('NoticeDetailSlideViewer', () => {
-  it('이미지를 모두 렌더링한다', () => {
+  it('이미지를 모두 렌더링한다', async () => {
     const notice = makeNotice(3);
-    const { UNSAFE_getAllByType } = render(<NoticeDetailSlideViewer notice={notice} />);
+    await render(<NoticeDetailSlideViewer notice={notice} />);
 
-    const images = UNSAFE_getAllByType(require('expo-image').Image);
+    const images = getAllByType(require('expo-image').Image);
     expect(images).toHaveLength(3);
   });
 
-  it('이미지가 1개면 SlideIndicator를 렌더링하지 않는다', () => {
+  it('이미지가 1개면 SlideIndicator를 렌더링하지 않는다', async () => {
     const notice = makeNotice(1);
-    const { queryByTestId } = render(<NoticeDetailSlideViewer notice={notice} />);
+    const { queryByTestId } = await render(<NoticeDetailSlideViewer notice={notice} />);
 
     expect(queryByTestId('slide-indicator')).toBeNull();
   });
 
-  it('이미지가 2개 이상이면 SlideIndicator를 렌더링한다', () => {
+  it('이미지가 2개 이상이면 SlideIndicator를 렌더링한다', async () => {
     const notice = makeNotice(2);
-    const { getByTestId } = render(<NoticeDetailSlideViewer notice={notice} />);
+    const { getByTestId } = await render(<NoticeDetailSlideViewer notice={notice} />);
 
     expect(getByTestId('slide-indicator')).toBeTruthy();
     expect(getByTestId('indicator-total').props.children).toBe(2);
     expect(getByTestId('indicator-current').props.children).toBe(0);
   });
 
-  it('스크롤 종료 시 현재 인덱스가 업데이트된다', () => {
+  it('스크롤 종료 시 현재 인덱스가 업데이트된다', async () => {
     const notice = makeNotice(3);
-    const { UNSAFE_getAllByType, getByTestId } = render(
-      <NoticeDetailSlideViewer notice={notice} />
-    );
+    const { getByTestId } = await render(<NoticeDetailSlideViewer notice={notice} />);
 
-    const scrollViews = UNSAFE_getAllByType(require('react-native').ScrollView);
+    const scrollViews = getAllByType(require('react-native').ScrollView);
     const horizontalScrollView = scrollViews.find(
       (sv: { props: { horizontal?: boolean } }) => sv.props.horizontal
     );
 
-    fireEvent(horizontalScrollView!, 'momentumScrollEnd', {
+    await fireEvent(horizontalScrollView!, 'momentumScrollEnd', {
       nativeEvent: { contentOffset: { x: SCREEN_WIDTH * 2 } },
     });
 
     expect(getByTestId('indicator-current').props.children).toBe(2);
   });
 
-  it('인디케이터 클릭 시 해당 인덱스로 이동한다', () => {
+  it('인디케이터 클릭 시 해당 인덱스로 이동한다', async () => {
     const notice = makeNotice(3);
-    const { getByTestId } = render(<NoticeDetailSlideViewer notice={notice} />);
+    const { getByTestId } = await render(<NoticeDetailSlideViewer notice={notice} />);
 
-    fireEvent.press(getByTestId('indicator-dot-1'));
+    await fireEvent.press(getByTestId('indicator-dot-1'));
 
     expect(getByTestId('indicator-current').props.children).toBe(1);
   });
 
-  it('이미지 너비가 화면 너비와 같다', () => {
+  it('이미지 너비가 화면 너비와 같다', async () => {
     const notice = makeNotice(1);
-    const { UNSAFE_getAllByType } = render(<NoticeDetailSlideViewer notice={notice} />);
+    await render(<NoticeDetailSlideViewer notice={notice} />);
 
-    const images = UNSAFE_getAllByType(require('expo-image').Image);
+    const images = getAllByType(require('expo-image').Image);
     expect(images[0].props.style.width).toBe(SCREEN_WIDTH);
   });
 
-  it('스크롤 위치가 반올림되어 인덱스를 계산한다', () => {
+  it('스크롤 위치가 반올림되어 인덱스를 계산한다', async () => {
     const notice = makeNotice(3);
-    const { UNSAFE_getAllByType, getByTestId } = render(
-      <NoticeDetailSlideViewer notice={notice} />
-    );
+    const { getByTestId } = await render(<NoticeDetailSlideViewer notice={notice} />);
 
-    const scrollViews = UNSAFE_getAllByType(require('react-native').ScrollView);
+    const scrollViews = getAllByType(require('react-native').ScrollView);
     const horizontalScrollView = scrollViews.find(
       (sv: { props: { horizontal?: boolean } }) => sv.props.horizontal
     );
 
     // 두 번째 페이지 근처 (약간 오프셋)
-    fireEvent(horizontalScrollView!, 'momentumScrollEnd', {
+    await fireEvent(horizontalScrollView!, 'momentumScrollEnd', {
       nativeEvent: { contentOffset: { x: SCREEN_WIDTH * 1.4 } },
     });
 

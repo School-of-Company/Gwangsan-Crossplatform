@@ -14,15 +14,15 @@ describe('useGetMemberPosts', () => {
     const posts = [{ id: 2, title: '상대방 글' }];
     mockGetMemberPosts.mockResolvedValue(posts);
 
-    const { result } = renderHookWithProviders(() => useGetMemberPosts('5'));
+    const { result } = await renderHookWithProviders(() => useGetMemberPosts('5'));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockGetMemberPosts).toHaveBeenCalledWith('5');
     expect(result.current.data).toEqual(posts);
   });
 
-  it('id가 null이면 쿼리가 비활성화된다', () => {
-    const { result } = renderHookWithProviders(() => useGetMemberPosts(null));
+  it('id가 null이면 쿼리가 비활성화된다', async () => {
+    const { result } = await renderHookWithProviders(() => useGetMemberPosts(null));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetMemberPosts).not.toHaveBeenCalled();
@@ -31,7 +31,7 @@ describe('useGetMemberPosts', () => {
   it('queryKey가 [memberPosts, id]이다', async () => {
     mockGetMemberPosts.mockResolvedValue([]);
 
-    const { queryClient } = renderHookWithProviders(() => useGetMemberPosts('5'));
+    const { queryClient } = await renderHookWithProviders(() => useGetMemberPosts('5'));
 
     await waitFor(() => expect(queryClient.getQueryState(['memberPosts', '5'])).toBeDefined());
   });
@@ -39,7 +39,7 @@ describe('useGetMemberPosts', () => {
   it('API 실패 시 에러 상태가 된다', async () => {
     mockGetMemberPosts.mockRejectedValue(new Error('Not found'));
 
-    const { result } = renderHookWithProviders(() => useGetMemberPosts('999'));
+    const { result } = await renderHookWithProviders(() => useGetMemberPosts('999'));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe('Not found');

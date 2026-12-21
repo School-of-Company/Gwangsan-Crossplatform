@@ -82,7 +82,7 @@ beforeEach(() => {
 
 describe('NicknameStep — 진입', () => {
   it('마운트만으로는 로그인 처리를 하지 않고 별칭 입력을 기다린다', async () => {
-    const { getByTestId } = render(<NicknameStep />);
+    const { getByTestId } = await render(<NicknameStep />);
 
     await waitFor(() => expect(getByTestId('NicknameStep-nickname-input')).toBeTruthy());
     expect(mockRouterReplace).not.toHaveBeenCalled();
@@ -92,19 +92,19 @@ describe('NicknameStep — 진입', () => {
 
 describe('NicknameStep — 닉네임 입력 및 유효성 검사', () => {
   it('유효한 닉네임 입력 시 다음 단계로 이동한다', async () => {
-    const { getByTestId } = render(<NicknameStep />);
+    const { getByTestId } = await render(<NicknameStep />);
 
-    fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockUpdateField).toHaveBeenCalledWith('홍길동');
     expect(mockRouterPush).toHaveBeenCalledWith('/signin/password');
   });
 
   it('빈 닉네임으로 다음 버튼 클릭 시 에러 메시지를 표시한다', async () => {
-    const { getByTestId } = render(<NicknameStep />);
+    const { getByTestId } = await render(<NicknameStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByTestId('error-message')).toBeTruthy();
@@ -113,10 +113,10 @@ describe('NicknameStep — 닉네임 입력 및 유효성 검사', () => {
   });
 
   it('특수문자 포함 닉네임은 에러 메시지를 표시한다', async () => {
-    const { getByTestId } = render(<NicknameStep />);
+    const { getByTestId } = await render(<NicknameStep />);
 
-    fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), 'user@!#');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), 'user@!#');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByTestId('error-message')).toBeTruthy();
@@ -125,12 +125,12 @@ describe('NicknameStep — 닉네임 입력 및 유효성 검사', () => {
   });
 
   it('닉네임 변경 시 기존 에러가 초기화된다', async () => {
-    const { getByTestId, queryByTestId } = render(<NicknameStep />);
+    const { getByTestId, queryByTestId } = await render(<NicknameStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
     await waitFor(() => expect(getByTestId('error-message')).toBeTruthy());
 
-    fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
+    await fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
     expect(queryByTestId('error-message')).toBeNull();
   });
 
@@ -139,10 +139,10 @@ describe('NicknameStep — 닉네임 입력 및 유효성 검사', () => {
       throw new Error('일반 에러 메시지');
     });
 
-    const { getByTestId, getByText } = render(<NicknameStep />);
+    const { getByTestId, getByText } = await render(<NicknameStep />);
 
-    fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(getByText('일반 에러 메시지')).toBeTruthy());
     expect(mockRouterPush).not.toHaveBeenCalled();
@@ -155,10 +155,10 @@ describe('NicknameStep — 닉네임 입력 및 유효성 검사', () => {
       throw '문자열 예외';
     });
 
-    const { getByTestId, getByText } = render(<NicknameStep />);
+    const { getByTestId, getByText } = await render(<NicknameStep />);
 
-    fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(getByText('유효하지 않은 별칭입니다')).toBeTruthy());
     expect(mockRouterPush).not.toHaveBeenCalled();
@@ -166,20 +166,20 @@ describe('NicknameStep — 닉네임 입력 및 유효성 검사', () => {
     parseSpy.mockRestore();
   });
 
-  it('닉네임 입력 후 키보드에서 제출하면 다음 단계로 이동한다', () => {
-    const { getByTestId } = render(<NicknameStep />);
+  it('닉네임 입력 후 키보드에서 제출하면 다음 단계로 이동한다', async () => {
+    const { getByTestId } = await render(<NicknameStep />);
 
-    fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
-    fireEvent(getByTestId('NicknameStep-nickname-input'), 'submitEditing');
+    await fireEvent.changeText(getByTestId('NicknameStep-nickname-input'), '홍길동');
+    await fireEvent(getByTestId('NicknameStep-nickname-input'), 'submitEditing');
 
     expect(mockUpdateField).toHaveBeenCalledWith('홍길동');
     expect(mockRouterPush).toHaveBeenCalledWith('/signin/password');
   });
 
-  it('빈 닉네임으로 키보드 제출 시 다음 단계로 이동하지 않는다', () => {
-    const { getByTestId } = render(<NicknameStep />);
+  it('빈 닉네임으로 키보드 제출 시 다음 단계로 이동하지 않는다', async () => {
+    const { getByTestId } = await render(<NicknameStep />);
 
-    fireEvent(getByTestId('NicknameStep-nickname-input'), 'submitEditing');
+    await fireEvent(getByTestId('NicknameStep-nickname-input'), 'submitEditing');
 
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
@@ -187,9 +187,9 @@ describe('NicknameStep — 닉네임 입력 및 유효성 검사', () => {
 
 describe('NicknameStep — 뒤로 버튼', () => {
   it('뒤로 버튼 클릭 시 resetStore를 호출하고 dismissTo로 /onboarding까지 되돌아간다(뒤로가기 pop 애니메이션 유지)', async () => {
-    const { getByTestId } = render(<NicknameStep />);
+    const { getByTestId } = await render(<NicknameStep />);
 
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(mockResetStore).toHaveBeenCalled();
     expect(mockRouterDismissTo).toHaveBeenCalledWith('/onboarding');

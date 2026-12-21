@@ -19,10 +19,10 @@ afterEach(() => {
 describe('useKakaoPlaceSearch', () => {
   it('입력이 멈춘 뒤 한 번만 검색한다', async () => {
     mockSearchPlaces.mockResolvedValue([{ id: '1', place_name: '광산구청' }]);
-    const { result } = renderHook(() => useKakaoPlaceSearch());
+    const { result } = await renderHook(() => useKakaoPlaceSearch());
 
-    act(() => result.current.changeSearchQuery('광'));
-    act(() => result.current.changeSearchQuery('광산'));
+    await act(() => result.current.changeSearchQuery('광'));
+    await act(() => result.current.changeSearchQuery('광산'));
     expect(mockSearchPlaces).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -35,11 +35,11 @@ describe('useKakaoPlaceSearch', () => {
     expect(result.current.isSearching).toBe(false);
   });
 
-  it('입력을 지우면 검색하지 않고 결과를 비운다', () => {
-    const { result } = renderHook(() => useKakaoPlaceSearch());
+  it('입력을 지우면 검색하지 않고 결과를 비운다', async () => {
+    const { result } = await renderHook(() => useKakaoPlaceSearch());
 
-    act(() => result.current.changeSearchQuery('   '));
-    act(() => {
+    await act(() => result.current.changeSearchQuery('   '));
+    await act(() => {
       jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
     });
 
@@ -49,9 +49,9 @@ describe('useKakaoPlaceSearch', () => {
 
   it('검색이 실패하면 결과를 비운다', async () => {
     mockSearchPlaces.mockRejectedValue(new Error('network'));
-    const { result } = renderHook(() => useKakaoPlaceSearch());
+    const { result } = await renderHook(() => useKakaoPlaceSearch());
 
-    act(() => result.current.changeSearchQuery('광산'));
+    await act(() => result.current.changeSearchQuery('광산'));
     await act(async () => {
       jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
     });
@@ -62,13 +62,13 @@ describe('useKakaoPlaceSearch', () => {
 
   it('clearSearch는 입력과 결과를 함께 비운다', async () => {
     mockSearchPlaces.mockResolvedValue([{ id: '1' }]);
-    const { result } = renderHook(() => useKakaoPlaceSearch());
-    act(() => result.current.changeSearchQuery('광산'));
+    const { result } = await renderHook(() => useKakaoPlaceSearch());
+    await act(() => result.current.changeSearchQuery('광산'));
     await act(async () => {
       jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
     });
 
-    act(() => result.current.clearSearch());
+    await act(() => result.current.clearSearch());
 
     expect(result.current.searchQuery).toBe('');
     expect(result.current.suggestions).toEqual([]);

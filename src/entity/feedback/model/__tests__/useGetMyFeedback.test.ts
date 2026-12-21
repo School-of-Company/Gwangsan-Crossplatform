@@ -25,8 +25,8 @@ const makeFeedback = (feedbackId: number, overrides: Record<string, unknown> = {
 beforeEach(() => jest.clearAllMocks());
 
 describe('useGetMyFeedback', () => {
-  it('id가 없으면 조회하지 않는다', () => {
-    renderHookWithProviders(() => useGetMyFeedback(undefined));
+  it('id가 없으면 조회하지 않는다', async () => {
+    await renderHookWithProviders(() => useGetMyFeedback(undefined));
 
     expect(mockGetMyFeedback).not.toHaveBeenCalled();
   });
@@ -34,7 +34,7 @@ describe('useGetMyFeedback', () => {
   it('목록 캐시가 없으면 서버에서 한 건을 받아온다', async () => {
     mockGetMyFeedback.mockResolvedValue(makeFeedback(5));
 
-    const { result } = renderHookWithProviders(() => useGetMyFeedback(5));
+    const { result } = await renderHookWithProviders(() => useGetMyFeedback(5));
 
     await waitFor(() => expect(result.current.data).toEqual(makeFeedback(5)));
     expect(mockGetMyFeedback).toHaveBeenCalledWith(5);
@@ -50,7 +50,7 @@ describe('useGetMyFeedback', () => {
     let resolve: (value: unknown) => void = () => {};
     mockGetMyFeedback.mockReturnValue(new Promise((r) => (resolve = r)));
 
-    const { result } = renderHookWithProviders(() => useGetMyFeedback(5), { queryClient });
+    const { result } = await renderHookWithProviders(() => useGetMyFeedback(5), { queryClient });
 
     expect(result.current.data).toEqual(makeFeedback(5));
 
@@ -67,7 +67,7 @@ describe('useGetMyFeedback', () => {
     queryClient.setQueryData(feedbackQueryKeys.myList(), pages);
     mockGetMyFeedback.mockResolvedValue(null);
 
-    const { result } = renderHookWithProviders(() => useGetMyFeedback(5), { queryClient });
+    const { result } = await renderHookWithProviders(() => useGetMyFeedback(5), { queryClient });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toBeNull();

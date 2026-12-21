@@ -54,14 +54,14 @@ beforeEach(() => {
 afterAll(() => setPlatform(originalOS as 'ios' | 'android'));
 
 describe('ReservationLocationPage', () => {
-  it('iOS에서는 Apple 지도에 약속 장소 마커를 표시한다', () => {
+  it('iOS에서는 Apple 지도에 약속 장소 마커를 표시한다', async () => {
     mockUseLocalSearchParams.mockReturnValue({
       latitude: '35.1',
       longitude: '126.8',
       placeName: '상무역 2번 출구',
     });
 
-    const { getByTestId, getAllByText } = render(<ReservationLocationPage />);
+    const { getByTestId, getAllByText } = await render(<ReservationLocationPage />);
 
     expect(getByTestId('apple-maps-view')).toBeTruthy();
     const center = { latitude: 35.1, longitude: 126.8 };
@@ -73,7 +73,7 @@ describe('ReservationLocationPage', () => {
     expect(getAllByText('상무역 2번 출구')).toHaveLength(2);
   });
 
-  it('Android에서는 카카오 지도 WebView에 좌표와 장소명을 넘긴다', () => {
+  it('Android에서는 카카오 지도 WebView에 좌표와 장소명을 넘긴다', async () => {
     setPlatform('android');
     mockUseLocalSearchParams.mockReturnValue({
       latitude: '35.1',
@@ -81,7 +81,7 @@ describe('ReservationLocationPage', () => {
       placeName: '광산구청',
     });
 
-    const { getByTestId, queryByTestId } = render(<ReservationLocationPage />);
+    const { getByTestId, queryByTestId } = await render(<ReservationLocationPage />);
 
     expect(getByTestId('kakao-marker-webview')).toBeTruthy();
     expect(queryByTestId('apple-maps-view')).toBeNull();
@@ -91,19 +91,19 @@ describe('ReservationLocationPage', () => {
     });
   });
 
-  it('장소명이 없으면 기본 제목을 쓰고 하단 장소명 영역을 숨긴다', () => {
+  it('장소명이 없으면 기본 제목을 쓰고 하단 장소명 영역을 숨긴다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ latitude: '35.1', longitude: '126.8' });
 
-    const { getByText, queryAllByText } = render(<ReservationLocationPage />);
+    const { getByText, queryAllByText } = await render(<ReservationLocationPage />);
 
     expect(getByText('약속 장소')).toBeTruthy();
     expect(queryAllByText('약속 장소')).toHaveLength(1);
   });
 
-  it('좌표가 숫자가 아니면 지도 대신 안내 문구를 보여준다', () => {
+  it('좌표가 숫자가 아니면 지도 대신 안내 문구를 보여준다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ latitude: 'abc', longitude: '126.8' });
 
-    const { getByText, queryByTestId } = render(<ReservationLocationPage />);
+    const { getByText, queryByTestId } = await render(<ReservationLocationPage />);
 
     expect(getByText('위치 정보를 불러올 수 없습니다.')).toBeTruthy();
     expect(queryByTestId('apple-maps-view')).toBeNull();

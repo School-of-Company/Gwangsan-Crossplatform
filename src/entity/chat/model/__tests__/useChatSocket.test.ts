@@ -74,71 +74,71 @@ describe('useChatSocket', () => {
     useChatQueueStore.setState({ pendingMessages: [] });
   });
 
-  it('socketManager와 chatSocketService를 생성한다', () => {
-    renderHook(() => useChatSocket());
+  it('socketManager와 chatSocketService를 생성한다', async () => {
+    await renderHook(() => useChatSocket());
 
     expect(getChatSocketManager).toHaveBeenCalledTimes(1);
     expect(createChatSocketService).toHaveBeenCalledTimes(1);
   });
 
-  it('연결된 상태에서 currentRoomId가 있으면 마운트 시 해당 방에 join한다', () => {
+  it('연결된 상태에서 currentRoomId가 있으면 마운트 시 해당 방에 join한다', async () => {
     mockChatSocketService.isConnected = true;
 
-    renderHook(() => useChatSocket({ currentRoomId: 7 }));
+    await renderHook(() => useChatSocket({ currentRoomId: 7 }));
 
     expect(mockChatSocketService.joinRoom).toHaveBeenCalledWith(7);
   });
 
-  it('연결되지 않은 상태면 join하지 않는다', () => {
+  it('연결되지 않은 상태면 join하지 않는다', async () => {
     mockChatSocketService.isConnected = false;
 
-    renderHook(() => useChatSocket({ currentRoomId: 7 }));
+    await renderHook(() => useChatSocket({ currentRoomId: 7 }));
 
     expect(mockChatSocketService.joinRoom).not.toHaveBeenCalled();
   });
 
-  it('currentRoomId가 없으면 join하지 않는다', () => {
+  it('currentRoomId가 없으면 join하지 않는다', async () => {
     mockChatSocketService.isConnected = true;
 
-    renderHook(() => useChatSocket());
+    await renderHook(() => useChatSocket());
 
     expect(mockChatSocketService.joinRoom).not.toHaveBeenCalled();
   });
 
-  it('언마운트해도 공유 소켓에서 방을 나가지 않는다', () => {
+  it('언마운트해도 공유 소켓에서 방을 나가지 않는다', async () => {
     mockChatSocketService.isConnected = true;
 
-    const { unmount } = renderHook(() => useChatSocket({ currentRoomId: 7 }));
-    unmount();
+    const { unmount } = await renderHook(() => useChatSocket({ currentRoomId: 7 }));
+    await unmount();
 
     expect(mockChatSocketService.disconnect).not.toHaveBeenCalled();
     expect(mockChatSocketService.destroy).toHaveBeenCalledTimes(1);
   });
 
-  it('currentRoomId가 바뀌면 새 방을 join한다', () => {
+  it('currentRoomId가 바뀌면 새 방을 join한다', async () => {
     mockChatSocketService.isConnected = true;
 
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ roomId }: { roomId: number }) => useChatSocket({ currentRoomId: roomId }),
       { initialProps: { roomId: 1 } }
     );
 
     expect(mockChatSocketService.joinRoom).toHaveBeenCalledWith(1);
 
-    rerender({ roomId: 2 });
+    await rerender({ roomId: 2 });
 
     expect(mockChatSocketService.joinRoom).toHaveBeenCalledWith(2);
   });
 
-  it('useSocketEventHandlers에 onConnect로 전달된 콜백은 messageSync의 handleConnect와 joinCurrentRoom을 모두 호출한다', () => {
+  it('useSocketEventHandlers에 onConnect로 전달된 콜백은 messageSync의 handleConnect와 joinCurrentRoom을 모두 호출한다', async () => {
     mockChatSocketService.isConnected = true;
 
-    renderHook(() => useChatSocket({ currentRoomId: 3 }));
+    await renderHook(() => useChatSocket({ currentRoomId: 3 }));
 
     const call = mockUseSocketEventHandlers.mock.calls[0][0];
     (mockChatSocketService.joinRoom as jest.Mock).mockClear();
 
-    act(() => {
+    await act(() => {
       call.onConnect();
     });
 
@@ -146,8 +146,8 @@ describe('useChatSocket', () => {
     expect(mockChatSocketService.joinRoom).toHaveBeenCalledWith(3);
   });
 
-  it('useSocketEventHandlers에 messageSync의 핸들러들을 그대로 전달한다', () => {
-    renderHook(() => useChatSocket());
+  it('useSocketEventHandlers에 messageSync의 핸들러들을 그대로 전달한다', async () => {
+    await renderHook(() => useChatSocket());
 
     const call = mockUseSocketEventHandlers.mock.calls[0][0];
     expect(call.onReceiveMessage).toBe(mockMessageSyncHandlers.handleReceiveMessage);
@@ -157,10 +157,10 @@ describe('useChatSocket', () => {
     );
   });
 
-  it('sendMessage는 chatSocketService.sendMessage에 기본값을 채워 위임한다', () => {
-    const { result } = renderHook(() => useChatSocket());
+  it('sendMessage는 chatSocketService.sendMessage에 기본값을 채워 위임한다', async () => {
+    const { result } = await renderHook(() => useChatSocket());
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage(5, 'hello');
     });
 
@@ -172,10 +172,10 @@ describe('useChatSocket', () => {
     });
   });
 
-  it('sendMessage는 messageType/imageIds를 지정한 값 그대로 전달한다', () => {
-    const { result } = renderHook(() => useChatSocket());
+  it('sendMessage는 messageType/imageIds를 지정한 값 그대로 전달한다', async () => {
+    const { result } = await renderHook(() => useChatSocket());
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage(5, '', 'IMAGE', [1, 2]);
     });
 
@@ -187,38 +187,38 @@ describe('useChatSocket', () => {
     });
   });
 
-  it('joinRoom은 연결된 상태에서 chatSocketService.joinRoom에 위임한다', () => {
+  it('joinRoom은 연결된 상태에서 chatSocketService.joinRoom에 위임한다', async () => {
     mockChatSocketService.isConnected = true;
 
-    const { result } = renderHook(() => useChatSocket());
+    const { result } = await renderHook(() => useChatSocket());
 
-    act(() => {
+    await act(() => {
       result.current.joinRoom(9);
     });
 
     expect(mockChatSocketService.joinRoom).toHaveBeenCalledWith(9);
   });
 
-  it('joinRoom은 연결되지 않은 상태면 아무것도 하지 않는다', () => {
+  it('joinRoom은 연결되지 않은 상태면 아무것도 하지 않는다', async () => {
     mockChatSocketService.isConnected = false;
 
-    const { result } = renderHook(() => useChatSocket());
+    const { result } = await renderHook(() => useChatSocket());
 
-    act(() => {
+    await act(() => {
       result.current.joinRoom(9);
     });
 
     expect(mockChatSocketService.joinRoom).not.toHaveBeenCalled();
   });
 
-  it('connection/messageSync의 값들을 그대로 반환한다', () => {
+  it('connection/messageSync의 값들을 그대로 반환한다', async () => {
     mockUseSocketConnection.mockReturnValue({
       ...mockConnection,
       isConnected: true,
       connectionState: 'connected',
     });
 
-    const { result } = renderHook(() => useChatSocket());
+    const { result } = await renderHook(() => useChatSocket());
 
     expect(result.current.isConnected).toBe(true);
     expect(result.current.connectionState).toBe('connected');
@@ -228,42 +228,42 @@ describe('useChatSocket', () => {
   });
 
   describe('차단으로 인한 소켓 error 이벤트 처리', () => {
-    it('초기값은 isBlockedByOtherUser: false 이다', () => {
-      const { result } = renderHook(() => useChatSocket());
+    it('초기값은 isBlockedByOtherUser: false 이다', async () => {
+      const { result } = await renderHook(() => useChatSocket());
 
       expect(result.current.isBlockedByOtherUser).toBe(false);
     });
 
-    it('currentRoomId가 없으면(채팅 목록 화면 등) error 이벤트를 구독하지 않는다', () => {
-      renderHook(() => useChatSocket());
+    it('currentRoomId가 없으면(채팅 목록 화면 등) error 이벤트를 구독하지 않는다', async () => {
+      await renderHook(() => useChatSocket());
 
       const call = mockUseSocketEventHandlers.mock.calls[0][0];
       expect(call.onError).toBeUndefined();
     });
 
-    it('차단 관련 error 이벤트를 받으면 isBlockedByOtherUser를 true로 바꾼다', () => {
-      const { result } = renderHook(() => useChatSocket({ currentRoomId: 1 }));
+    it('차단 관련 error 이벤트를 받으면 isBlockedByOtherUser를 true로 바꾼다', async () => {
+      const { result } = await renderHook(() => useChatSocket({ currentRoomId: 1 }));
       const call = mockUseSocketEventHandlers.mock.calls[0][0];
 
-      act(() => {
+      await act(() => {
         call.onError({ message: '차단한 사용자입니다.' });
       });
 
       expect(result.current.isBlockedByOtherUser).toBe(true);
     });
 
-    it('차단과 무관한 error 이벤트는 무시한다', () => {
-      const { result } = renderHook(() => useChatSocket({ currentRoomId: 1 }));
+    it('차단과 무관한 error 이벤트는 무시한다', async () => {
+      const { result } = await renderHook(() => useChatSocket({ currentRoomId: 1 }));
       const call = mockUseSocketEventHandlers.mock.calls[0][0];
 
-      act(() => {
+      await act(() => {
         call.onError({ message: '알 수 없는 오류입니다.' });
       });
 
       expect(result.current.isBlockedByOtherUser).toBe(false);
     });
 
-    it('차단 에러를 받으면 현재 방에서 전송 중이던 메시지를 실패로 전환하고 안내 토스트를 띄운다', () => {
+    it('차단 에러를 받으면 현재 방에서 전송 중이던 메시지를 실패로 전환하고 안내 토스트를 띄운다', async () => {
       useChatQueueStore.setState({
         pendingMessages: [
           {
@@ -289,10 +289,10 @@ describe('useChatSocket', () => {
         ],
       });
 
-      renderHook(() => useChatSocket({ currentRoomId: 1 }));
+      await renderHook(() => useChatSocket({ currentRoomId: 1 }));
       const call = mockUseSocketEventHandlers.mock.calls[0][0];
 
-      act(() => {
+      await act(() => {
         call.onError({ message: '차단한 사용자입니다.' });
       });
 
@@ -304,30 +304,28 @@ describe('useChatSocket', () => {
       );
     });
 
-    it('currentRoomId가 바뀌면 isBlockedByOtherUser가 초기화된다', () => {
-      const { result, rerender } = renderHook(
+    it('currentRoomId가 바뀌면 isBlockedByOtherUser가 초기화된다', async () => {
+      const { result, rerender } = await renderHook(
         ({ roomId }: { roomId: number }) => useChatSocket({ currentRoomId: roomId }),
         { initialProps: { roomId: 1 } }
       );
       const call = mockUseSocketEventHandlers.mock.calls[0][0];
 
-      act(() => {
+      await act(() => {
         call.onError({ message: '차단한 사용자입니다.' });
       });
       expect(result.current.isBlockedByOtherUser).toBe(true);
 
-      rerender({ roomId: 2 });
+      await rerender({ roomId: 2 });
 
       expect(result.current.isBlockedByOtherUser).toBe(false);
     });
 
-    it('currentRoomId가 NaN이어도 무한 렌더 없이 렌더링된다', () => {
+    it('currentRoomId가 NaN이어도 무한 렌더 없이 렌더링된다', async () => {
       // roomId가 없는 라우트 파라미터에서 Number(id)로 NaN이 나올 수 있다. NaN !== NaN은
       // 항상 true라 일반 비교로 초기화 로직을 만들면 렌더 중 상태 업데이트가 멈추지 않아
       // "Too many re-renders" 크래시로 이어진다.
-      expect(() => {
-        renderHook(() => useChatSocket({ currentRoomId: NaN as unknown as RoomId }));
-      }).not.toThrow();
+      await renderHook(() => useChatSocket({ currentRoomId: NaN as unknown as RoomId }));
     });
   });
 });

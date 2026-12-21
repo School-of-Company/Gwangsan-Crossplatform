@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { Dimensions, ScrollView, Text } from 'react-native';
 import { TabPager } from '../index';
+import { getAllByType } from '~/test-utils';
 
 const TABS = [
   { value: 'a' as const, label: '첫째' },
@@ -8,21 +9,21 @@ const TABS = [
 ];
 
 describe('TabPager', () => {
-  it('탭을 누르면 onChange를 호출하고 패널을 width와 함께 그린다', () => {
+  it('탭을 누르면 onChange를 호출하고 패널을 width와 함께 그린다', async () => {
     const onChange = jest.fn();
-    const { getByTestId, getByText } = render(
+    const { getByTestId, getByText } = await render(
       <TabPager tabs={TABS} value="a" onChange={onChange} testIDPrefix="t">
         {(width) => <Text>{`panel-${width > 0}`}</Text>}
       </TabPager>
     );
 
     expect(getByText('panel-true')).toBeTruthy();
-    fireEvent.press(getByTestId('t-b'));
+    await fireEvent.press(getByTestId('t-b'));
     expect(onChange).toHaveBeenCalledWith('b');
   });
 
-  it('fallback이 있으면 탭은 두고 패널 대신 fallback을 그린다', () => {
-    const { getByText, queryByText, getByTestId } = render(
+  it('fallback이 있으면 탭은 두고 패널 대신 fallback을 그린다', async () => {
+    const { getByText, queryByText, getByTestId } = await render(
       <TabPager
         tabs={TABS}
         value="a"
@@ -40,56 +41,55 @@ describe('TabPager', () => {
 });
 
 describe('TabPager 스크롤 동작', () => {
-  const getPager = (utils: ReturnType<typeof render>) =>
-    utils.UNSAFE_getAllByType(ScrollView).find((sv) => sv.props.horizontal)!;
+  const getPager = () => getAllByType(ScrollView).find((sv) => sv.props.horizontal)!;
 
-  it('탭을 누르면 해당 위치로 scrollTo 한다', () => {
-    const utils = render(
+  it('탭을 누르면 해당 위치로 scrollTo 한다', async () => {
+    const utils = await render(
       <TabPager tabs={TABS} value="a" onChange={jest.fn()} testIDPrefix="t">
         {() => <Text>panel</Text>}
       </TabPager>
     );
-    const scrollTo = jest.spyOn(getPager(utils).instance, 'scrollTo');
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
     const { width } = Dimensions.get('window');
 
-    fireEvent.press(utils.getByTestId('t-b'));
+    await fireEvent.press(utils.getByTestId('t-b'));
 
     expect(scrollTo).toHaveBeenCalledWith({ x: width, animated: true });
   });
 
-  it('스와이프가 끝나면 해당 탭으로 onChange 하고, 같은 탭이면 호출하지 않는다', () => {
+  it('스와이프가 끝나면 해당 탭으로 onChange 하고, 같은 탭이면 호출하지 않는다', async () => {
     const onChange = jest.fn();
-    const utils = render(
+    await render(
       <TabPager tabs={TABS} value="a" onChange={onChange} testIDPrefix="t">
         {() => <Text>panel</Text>}
       </TabPager>
     );
     const { width } = Dimensions.get('window');
 
-    fireEvent(getPager(utils), 'momentumScrollEnd', {
+    await fireEvent(getPager(), 'momentumScrollEnd', {
       nativeEvent: { contentOffset: { x: 0 } },
     });
     expect(onChange).not.toHaveBeenCalled();
 
-    fireEvent(getPager(utils), 'momentumScrollEnd', {
+    await fireEvent(getPager(), 'momentumScrollEnd', {
       nativeEvent: { contentOffset: { x: width } },
     });
     expect(onChange).toHaveBeenCalledWith('b');
   });
 
-  it('contentOffset은 처음 마운트할 때만 잡고 탭이 바뀌어도 다시 넣지 않는다', () => {
-    const utils = render(
+  it('contentOffset은 처음 마운트할 때만 잡고 탭이 바뀌어도 다시 넣지 않는다', async () => {
+    const utils = await render(
       <TabPager tabs={TABS} value="a" onChange={jest.fn()} testIDPrefix="t">
         {() => <Text>panel</Text>}
       </TabPager>
     );
-    expect(getPager(utils).props.contentOffset).toEqual({ x: 0, y: 0 });
+    expect(getPager().props.contentOffset).toEqual({ x: 0, y: 0 });
 
-    utils.rerender(
+    await utils.rerender(
       <TabPager tabs={TABS} value="b" onChange={jest.fn()} testIDPrefix="t">
         {() => <Text>panel</Text>}
       </TabPager>
     );
-    expect(getPager(utils).props.contentOffset).toEqual({ x: 0, y: 0 });
+    expect(getPager().props.contentOffset).toEqual({ x: 0, y: 0 });
   });
 });

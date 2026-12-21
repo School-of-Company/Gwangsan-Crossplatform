@@ -16,7 +16,7 @@ describe('useGetNoticeList', () => {
     const list = [{ id: 1, title: '공지1', content: '내용1', images: [] }];
     mockGetNoticeList.mockResolvedValue(list);
 
-    const { result } = renderHookWithProviders(() => useGetNoticeList());
+    const { result } = await renderHookWithProviders(() => useGetNoticeList());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -26,7 +26,7 @@ describe('useGetNoticeList', () => {
   it('빈 목록을 정상적으로 처리한다', async () => {
     mockGetNoticeList.mockResolvedValue([]);
 
-    const { result } = renderHookWithProviders(() => useGetNoticeList());
+    const { result } = await renderHookWithProviders(() => useGetNoticeList());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -36,7 +36,7 @@ describe('useGetNoticeList', () => {
   it('API 실패 시 error 상태가 된다', async () => {
     mockGetNoticeList.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHookWithProviders(() => useGetNoticeList());
+    const { result } = await renderHookWithProviders(() => useGetNoticeList());
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
@@ -46,7 +46,7 @@ describe('useGetNoticeList', () => {
   it('queryKey가 ["noticeList"]이다', async () => {
     mockGetNoticeList.mockResolvedValue([]);
 
-    const { result, queryClient } = renderHookWithProviders(() => useGetNoticeList());
+    const { result, queryClient } = await renderHookWithProviders(() => useGetNoticeList());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

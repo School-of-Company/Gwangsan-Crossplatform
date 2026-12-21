@@ -37,7 +37,7 @@ describe('useGetReceivedReviewsInfinite', () => {
   it('내 memberId면 getMyReceivedReview를 size와 함께 호출한다(첫 요청은 cursor를 생략한다)', async () => {
     mockGetMyReceivedReview.mockResolvedValue(makePage(5, 100));
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('99', true, myMemberId)
     );
 
@@ -50,7 +50,7 @@ describe('useGetReceivedReviewsInfinite', () => {
   it('다른 사람 memberId면 getReceiveReview를 호출한다', async () => {
     mockGetReceiveReview.mockResolvedValue(makePage(5, 100));
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('3', true, myMemberId)
     );
 
@@ -62,7 +62,7 @@ describe('useGetReceivedReviewsInfinite', () => {
   it('정확히 size개를 받으면 다음 페이지가 있다고 판단하고, 다음 요청에는 마지막 reviewId를 cursor로 보낸다', async () => {
     mockGetReceiveReview.mockResolvedValueOnce(makePage(RECEIVED_REVIEWS_PAGE_SIZE, 100));
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('3', true, myMemberId)
     );
 
@@ -85,7 +85,7 @@ describe('useGetReceivedReviewsInfinite', () => {
   it('length가 size보다 작으면 다음 페이지가 없다고 판단한다', async () => {
     mockGetReceiveReview.mockResolvedValue(makePage(3, 100));
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('3', true, myMemberId)
     );
 
@@ -97,7 +97,7 @@ describe('useGetReceivedReviewsInfinite', () => {
   it('빈 배열을 받으면 다음 페이지가 없다고 판단한다', async () => {
     mockGetReceiveReview.mockResolvedValue([]);
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('3', true, myMemberId)
     );
 
@@ -106,8 +106,8 @@ describe('useGetReceivedReviewsInfinite', () => {
     expect(result.current.hasNextPage).toBe(false);
   });
 
-  it('enabled=false로 넘기면 조회하지 않는다', () => {
-    const { result } = renderHookWithProviders(() =>
+  it('enabled=false로 넘기면 조회하지 않는다', async () => {
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('3', false, myMemberId)
     );
 
@@ -115,8 +115,8 @@ describe('useGetReceivedReviewsInfinite', () => {
     expect(mockGetReceiveReview).not.toHaveBeenCalled();
   });
 
-  it('memberId가 없으면 조회하지 않는다', () => {
-    const { result } = renderHookWithProviders(() =>
+  it('memberId가 없으면 조회하지 않는다', async () => {
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite(undefined, true, myMemberId)
     );
 
@@ -124,10 +124,10 @@ describe('useGetReceivedReviewsInfinite', () => {
     expect(mockGetReceiveReview).not.toHaveBeenCalled();
   });
 
-  it('내 정보가 아직 없으면 조회하지 않는다', () => {
+  it('내 정보가 아직 없으면 조회하지 않는다', async () => {
     myMemberId = undefined;
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('3', true, myMemberId)
     );
 
@@ -138,7 +138,7 @@ describe('useGetReceivedReviewsInfinite', () => {
   it('판매 목록에서 쓰는 전체 조회 쿼리(reviews/receive/current)와 다른 쿼리키를 사용한다', async () => {
     mockGetMyReceivedReview.mockResolvedValue(makePage(2, 100));
 
-    const { queryClient } = renderHookWithProviders(() =>
+    const { queryClient } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('99', true, myMemberId)
     );
 
@@ -159,7 +159,7 @@ describe('useGetReceivedReviewsInfinite', () => {
   it('API 실패 시 error 상태가 된다', async () => {
     mockGetReceiveReview.mockRejectedValue(new Error('Server error'));
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetReceivedReviewsInfinite('3', true, myMemberId)
     );
 

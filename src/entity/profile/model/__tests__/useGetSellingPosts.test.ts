@@ -19,7 +19,7 @@ describe('useGetSellingPosts', () => {
   it('첫 페이지는 last_id 없이 조회한다', async () => {
     mockGetSellingPosts.mockResolvedValue(makePosts([3, 2, 1]));
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useGetSellingPosts({ completed: false, size: 3 })
     );
 
@@ -36,7 +36,7 @@ describe('useGetSellingPosts', () => {
   it('회원·completed·size별로 쿼리 키가 분리된다', async () => {
     mockGetSellingPosts.mockResolvedValue([]);
 
-    const { queryClient } = renderHookWithProviders(() =>
+    const { queryClient } = await renderHookWithProviders(() =>
       useGetSellingPosts({ memberId: '5', completed: true, size: 20 })
     );
 
@@ -56,7 +56,7 @@ describe('useGetSellingPosts', () => {
       .mockResolvedValueOnce(makePosts([5, 4]))
       .mockResolvedValueOnce(makePosts([3]));
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
 
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
 
@@ -70,7 +70,7 @@ describe('useGetSellingPosts', () => {
   it('size보다 적게 오면 더 불러오지 않는다', async () => {
     mockGetSellingPosts.mockResolvedValue(makePosts([2, 1]));
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
 
     await waitFor(() => expect(result.current.posts).toHaveLength(2));
     expect(result.current.hasNextPage).toBe(false);
@@ -79,7 +79,7 @@ describe('useGetSellingPosts', () => {
   it('빈 배열이 오면 목록이 비고 더 불러오지 않는다', async () => {
     mockGetSellingPosts.mockResolvedValue([]);
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
 
     await waitFor(() => expect(result.current.isPending).toBe(false));
     expect(result.current.posts).toEqual([]);
@@ -90,7 +90,7 @@ describe('useGetSellingPosts', () => {
     // 대상 환경에 아직 서버 변경이 반영되지 않은 경우 — 무한히 같은 페이지를 받지 않는다.
     mockGetSellingPosts.mockResolvedValue(makePosts([5, 4]));
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
 
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
 
@@ -108,7 +108,7 @@ describe('useGetSellingPosts', () => {
       { id: 1, mode: 'RECEIVER' },
     ]);
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
 
     await waitFor(() => expect(result.current.posts).toHaveLength(1));
     expect(result.current.posts[0].id).toBe(2);
@@ -117,7 +117,7 @@ describe('useGetSellingPosts', () => {
   it('이미 다음 페이지를 불러오는 중이면 loadMore가 중복 요청하지 않는다', async () => {
     mockGetSellingPosts.mockResolvedValue(makePosts([5, 4]));
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
 
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
 
@@ -131,7 +131,7 @@ describe('useGetSellingPosts', () => {
   it('더 받을 페이지가 없으면 loadMore가 아무 요청도 하지 않는다', async () => {
     mockGetSellingPosts.mockResolvedValue(makePosts([1]));
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
 
     await waitFor(() => expect(result.current.posts).toHaveLength(1));
 
@@ -140,8 +140,8 @@ describe('useGetSellingPosts', () => {
     expect(mockGetSellingPosts).toHaveBeenCalledTimes(1);
   });
 
-  it('enabled=false이면 조회하지 않는다', () => {
-    renderHookWithProviders(() => useGetSellingPosts({ enabled: false }));
+  it('enabled=false이면 조회하지 않는다', async () => {
+    await renderHookWithProviders(() => useGetSellingPosts({ enabled: false }));
 
     expect(mockGetSellingPosts).not.toHaveBeenCalled();
   });
@@ -149,7 +149,7 @@ describe('useGetSellingPosts', () => {
   it('첫 페이지 실패는 에러 상태로 전달한다', async () => {
     mockGetSellingPosts.mockRejectedValue(new Error('불러오기 실패'));
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 20 }));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe('불러오기 실패');
@@ -160,7 +160,7 @@ describe('useGetSellingPosts', () => {
       .mockResolvedValueOnce(makePosts([5, 4]))
       .mockRejectedValueOnce(new Error('추가 로딩 실패'));
 
-    const { result } = renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
+    const { result } = await renderHookWithProviders(() => useGetSellingPosts({ size: 2 }));
 
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
 

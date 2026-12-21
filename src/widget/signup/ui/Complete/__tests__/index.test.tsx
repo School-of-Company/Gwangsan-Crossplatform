@@ -34,8 +34,8 @@ afterEach(() => {
 });
 
 describe('Complete — 렌더링', () => {
-  it('signup을 호출하지 않고 완료 화면을 바로 보여준다', () => {
-    const { getByText } = render(<Complete />);
+  it('signup을 호출하지 않고 완료 화면을 바로 보여준다', async () => {
+    const { getByText } = await render(<Complete />);
 
     expect(getByText(/회원가입이/)).toBeTruthy();
     expect(getByText('로그인 페이지로 돌아가기')).toBeTruthy();
@@ -43,10 +43,10 @@ describe('Complete — 렌더링', () => {
 });
 
 describe('Complete — 다음 이동', () => {
-  it('"로그인 페이지로 돌아가기" 클릭 시 /signin으로 이동하고 스토어를 초기화한다', () => {
-    const { getByText } = render(<Complete />);
+  it('"로그인 페이지로 돌아가기" 클릭 시 /signin으로 이동하고 스토어를 초기화한다', async () => {
+    const { getByText } = await render(<Complete />);
 
-    fireEvent.press(getByText('로그인 페이지로 돌아가기'));
+    await fireEvent.press(getByText('로그인 페이지로 돌아가기'));
 
     expect(mockRouterNavigate).toHaveBeenCalledWith('/signin/nickname');
     expect(useSignupStore.getState().formData.name).toBe('');

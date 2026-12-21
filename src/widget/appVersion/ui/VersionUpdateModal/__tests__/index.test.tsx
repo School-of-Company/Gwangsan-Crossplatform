@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
 import { VersionUpdateModal } from '../index';
 import { useAppVersion } from '~/entity/appVersion';
+import { getByType, getByProps } from '~/test-utils';
 
 jest.mock('~/entity/appVersion', () => ({
   useAppVersion: jest.fn(),
@@ -46,7 +47,7 @@ describe('VersionUpdateModal', () => {
   it('현재 버전이 최신 버전보다 낮으면 모달을 보여준다', async () => {
     mockVersion('1.1.5');
 
-    const { findByText } = render(<VersionUpdateModal />);
+    const { findByText } = await render(<VersionUpdateModal />);
 
     expect(await findByText('새로운 버전이 출시되었습니다')).toBeTruthy();
   });
@@ -54,7 +55,7 @@ describe('VersionUpdateModal', () => {
   it('현재 버전이 최신 버전과 같거나 높으면 모달을 보여주지 않는다', async () => {
     mockVersion('1.1.4');
 
-    const { queryByText } = render(<VersionUpdateModal />);
+    const { queryByText } = await render(<VersionUpdateModal />);
     await waitFor(() => expect(mockUseAppVersion).toHaveBeenCalled());
 
     expect(queryByText('새로운 버전이 출시되었습니다')).toBeNull();
@@ -66,7 +67,7 @@ describe('VersionUpdateModal', () => {
       JSON.stringify({ dismissedAt: new Date().toISOString(), dismissedVersion: '1.1.5' })
     );
 
-    const { queryByText } = render(<VersionUpdateModal />);
+    const { queryByText } = await render(<VersionUpdateModal />);
     await waitFor(() => expect(mockAsyncStorage.getItem).toHaveBeenCalled());
 
     expect(queryByText('새로운 버전이 출시되었습니다')).toBeNull();
@@ -79,7 +80,7 @@ describe('VersionUpdateModal', () => {
       JSON.stringify({ dismissedAt: eightDaysAgo, dismissedVersion: '1.1.5' })
     );
 
-    const { findByText } = render(<VersionUpdateModal />);
+    const { findByText } = await render(<VersionUpdateModal />);
 
     expect(await findByText('새로운 버전이 출시되었습니다')).toBeTruthy();
   });
@@ -90,7 +91,7 @@ describe('VersionUpdateModal', () => {
       JSON.stringify({ dismissedAt: new Date().toISOString(), dismissedVersion: '1.1.5' })
     );
 
-    const { findByText } = render(<VersionUpdateModal />);
+    const { findByText } = await render(<VersionUpdateModal />);
 
     expect(await findByText('새로운 버전이 출시되었습니다')).toBeTruthy();
   });
@@ -98,8 +99,8 @@ describe('VersionUpdateModal', () => {
   it('"나중에"를 누르면 dismissedAt/dismissedVersion을 AsyncStorage에 저장한다', async () => {
     mockVersion('1.1.5');
 
-    const { findByText } = render(<VersionUpdateModal />);
-    fireEvent.press(await findByText('나중에'));
+    const { findByText } = await render(<VersionUpdateModal />);
+    await fireEvent.press(await findByText('나중에'));
 
     await waitFor(() => expect(mockAsyncStorage.setItem).toHaveBeenCalled());
     const [key, value] = mockAsyncStorage.setItem.mock.calls[0];
@@ -111,8 +112,8 @@ describe('VersionUpdateModal', () => {
     Platform.OS = 'ios';
     mockVersion('1.1.5');
 
-    const { findByText } = render(<VersionUpdateModal />);
-    fireEvent.press(await findByText('업데이트'));
+    const { findByText } = await render(<VersionUpdateModal />);
+    await fireEvent.press(await findByText('업데이트'));
 
     expect(Linking.openURL).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6758655368');
   });
@@ -122,8 +123,8 @@ describe('VersionUpdateModal', () => {
     (Linking.openURL as jest.Mock).mockRejectedValueOnce(new Error('no market app'));
     mockVersion('1.1.5');
 
-    const { findByText } = render(<VersionUpdateModal />);
-    fireEvent.press(await findByText('업데이트'));
+    const { findByText } = await render(<VersionUpdateModal />);
+    await fireEvent.press(await findByText('업데이트'));
 
     expect(Linking.openURL).toHaveBeenCalledWith('market://details?id=gwangsan.io.kr');
     await waitFor(() =>
@@ -137,7 +138,7 @@ describe('VersionUpdateModal', () => {
     it('현재 버전이 minimumVersion보다 낮으면 "나중에" 없이 업데이트 버튼만 있는 모달을 보여준다', async () => {
       mockVersion('1.2.0', '1.1.5');
 
-      const { findByText, queryByText } = render(<VersionUpdateModal />);
+      const { findByText, queryByText } = await render(<VersionUpdateModal />);
 
       expect(await findByText(FORCE_MESSAGE)).toBeTruthy();
       expect(queryByText('업데이트')).toBeTruthy();
@@ -151,7 +152,7 @@ describe('VersionUpdateModal', () => {
         JSON.stringify({ dismissedAt: new Date().toISOString(), dismissedVersion: '1.2.0' })
       );
 
-      const { findByText } = render(<VersionUpdateModal />);
+      const { findByText } = await render(<VersionUpdateModal />);
 
       expect(await findByText(FORCE_MESSAGE)).toBeTruthy();
     });
@@ -160,8 +161,8 @@ describe('VersionUpdateModal', () => {
       Platform.OS = 'ios';
       mockVersion('1.2.0', '1.1.5');
 
-      const { findByText, getByText } = render(<VersionUpdateModal />);
-      fireEvent.press(await findByText('업데이트'));
+      const { findByText, getByText } = await render(<VersionUpdateModal />);
+      await fireEvent.press(await findByText('업데이트'));
 
       expect(Linking.openURL).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6758655368');
       expect(getByText(FORCE_MESSAGE)).toBeTruthy();
@@ -171,13 +172,11 @@ describe('VersionUpdateModal', () => {
       Platform.OS = 'android';
       mockVersion('1.2.0', '1.1.5');
 
-      const { findByText, getByText, UNSAFE_getByType, UNSAFE_getByProps } = render(
-        <VersionUpdateModal />
-      );
+      const { findByText, getByText } = await render(<VersionUpdateModal />);
       await findByText(FORCE_MESSAGE);
 
-      act(() => UNSAFE_getByType(Modal).props.onRequestClose());
-      fireEvent.press(UNSAFE_getByProps({ className: 'flex-1' }));
+      await act(() => getByType(Modal).props.onRequestClose());
+      await fireEvent.press(getByProps({ className: 'flex-1' }));
 
       expect(getByText(FORCE_MESSAGE)).toBeTruthy();
       expect(Linking.openURL).not.toHaveBeenCalled();
@@ -186,7 +185,7 @@ describe('VersionUpdateModal', () => {
     it('현재 버전이 minimumVersion과 같으면 선택 업데이트만 보여준다', async () => {
       mockVersion('1.2.0', '1.1.4');
 
-      const { findByText, queryByText } = render(<VersionUpdateModal />);
+      const { findByText, queryByText } = await render(<VersionUpdateModal />);
 
       expect(await findByText(OPTIONAL_MESSAGE)).toBeTruthy();
       expect(queryByText('나중에')).toBeTruthy();
@@ -201,7 +200,7 @@ describe('VersionUpdateModal', () => {
     ])('minimumVersion이 %s이면 강제하지 않고 선택 업데이트로 동작한다', async (_, minimum) => {
       mockVersion('1.2.0', minimum);
 
-      const { findByText, queryByText } = render(<VersionUpdateModal />);
+      const { findByText, queryByText } = await render(<VersionUpdateModal />);
 
       expect(await findByText(OPTIONAL_MESSAGE)).toBeTruthy();
       expect(queryByText(FORCE_MESSAGE)).toBeNull();
@@ -210,7 +209,7 @@ describe('VersionUpdateModal', () => {
     it('버전 조회에 실패하면(data 없음) 아무것도 띄우지 않는다', async () => {
       mockUseAppVersion.mockReturnValue({ data: undefined, isError: true });
 
-      const { queryByText } = render(<VersionUpdateModal />);
+      const { queryByText } = await render(<VersionUpdateModal />);
       await waitFor(() => expect(mockUseAppVersion).toHaveBeenCalled());
 
       expect(queryByText(FORCE_MESSAGE)).toBeNull();

@@ -42,8 +42,8 @@ describe('useWithdrawal', () => {
     mockClearAuthTokens.mockResolvedValue(undefined);
   });
 
-  it('초기 상태가 올바르다', () => {
-    const { result } = renderHookWithProviders(() => useWithdrawal());
+  it('초기 상태가 올바르다', async () => {
+    const { result } = await renderHookWithProviders(() => useWithdrawal());
 
     expect(typeof result.current.withdrawal).toBe('function');
     expect(result.current.isLoading).toBe(false);
@@ -53,9 +53,9 @@ describe('useWithdrawal', () => {
   it('회원탈퇴 성공 시 토큰 삭제 후 온보딩으로 이동한다', async () => {
     mockWithdrawal.mockResolvedValue({ message: 'success' });
 
-    const { result } = renderHookWithProviders(() => useWithdrawal());
+    const { result } = await renderHookWithProviders(() => useWithdrawal());
 
-    act(() => {
+    await act(() => {
       result.current.withdrawal();
     });
 
@@ -80,9 +80,9 @@ describe('useWithdrawal', () => {
       callOrder.push('replace');
     });
 
-    const { result } = renderHookWithProviders(() => useWithdrawal());
+    const { result } = await renderHookWithProviders(() => useWithdrawal());
 
-    act(() => {
+    await act(() => {
       result.current.withdrawal();
     });
 
@@ -103,9 +103,9 @@ describe('useWithdrawal', () => {
         })
     );
 
-    const { result } = renderHookWithProviders(() => useWithdrawal());
+    const { result } = await renderHookWithProviders(() => useWithdrawal());
 
-    act(() => {
+    await act(() => {
       result.current.withdrawal();
     });
 
@@ -113,7 +113,7 @@ describe('useWithdrawal', () => {
       expect(result.current.isLoading).toBe(true);
     });
 
-    act(() => {
+    await act(() => {
       resolveWithdrawal({ message: 'done' });
     });
 
@@ -126,9 +126,9 @@ describe('useWithdrawal', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     mockWithdrawal.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHookWithProviders(() => useWithdrawal());
+    const { result } = await renderHookWithProviders(() => useWithdrawal());
 
-    act(() => {
+    await act(() => {
       result.current.withdrawal();
     });
 
@@ -144,9 +144,9 @@ describe('useWithdrawal', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     mockWithdrawal.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHookWithProviders(() => useWithdrawal());
+    const { result } = await renderHookWithProviders(() => useWithdrawal());
 
-    act(() => {
+    await act(() => {
       result.current.withdrawal();
     });
 

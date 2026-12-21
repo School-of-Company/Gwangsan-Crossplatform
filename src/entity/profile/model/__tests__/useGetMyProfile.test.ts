@@ -13,15 +13,15 @@ describe('useGetMyProfile', () => {
   it('isMe=true이면 쿼리가 활성화되고 데이터를 반환한다', async () => {
     mockGetMyProfile.mockResolvedValue({ memberId: 1, nickname: '나' });
 
-    const { result } = renderHookWithProviders(() => useGetMyProfile(true));
+    const { result } = await renderHookWithProviders(() => useGetMyProfile(true));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockGetMyProfile).toHaveBeenCalled();
     expect(result.current.data).toEqual({ memberId: 1, nickname: '나' });
   });
 
-  it('isMe=false이면 쿼리가 비활성화된다', () => {
-    const { result } = renderHookWithProviders(() => useGetMyProfile(false));
+  it('isMe=false이면 쿼리가 비활성화된다', async () => {
+    const { result } = await renderHookWithProviders(() => useGetMyProfile(false));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetMyProfile).not.toHaveBeenCalled();
@@ -30,7 +30,7 @@ describe('useGetMyProfile', () => {
   it('queryKey가 [myProfile, current]이다', async () => {
     mockGetMyProfile.mockResolvedValue({});
 
-    const { queryClient } = renderHookWithProviders(() => useGetMyProfile(true));
+    const { queryClient } = await renderHookWithProviders(() => useGetMyProfile(true));
 
     await waitFor(() => expect(queryClient.getQueryState(['myProfile', 'current'])).toBeDefined());
   });
@@ -38,7 +38,7 @@ describe('useGetMyProfile', () => {
   it('API 실패 시 에러 상태가 된다', async () => {
     mockGetMyProfile.mockRejectedValue(new Error('실패'));
 
-    const { result } = renderHookWithProviders(() => useGetMyProfile(true));
+    const { result } = await renderHookWithProviders(() => useGetMyProfile(true));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe('실패');

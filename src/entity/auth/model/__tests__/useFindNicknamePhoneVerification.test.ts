@@ -27,8 +27,8 @@ afterEach(() => {
 });
 
 describe('useFindNicknamePhoneVerification', () => {
-  it('기본값으로 초기화된다', () => {
-    const { result } = renderHook(() => useFindNicknamePhoneVerification());
+  it('기본값으로 초기화된다', async () => {
+    const { result } = await renderHook(() => useFindNicknamePhoneVerification());
 
     expect(result.current.phoneNumber).toBe('');
     expect(result.current.verificationCode).toBe('');
@@ -39,9 +39,9 @@ describe('useFindNicknamePhoneVerification', () => {
   it('requestVerification 호출 시 sendFindNicknameSms를 실행한다', async () => {
     mockSend.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useFindNicknamePhoneVerification());
+    const { result } = await renderHook(() => useFindNicknamePhoneVerification());
 
-    act(() => {
+    await act(() => {
       result.current.handlePhoneChange('01012345678');
     });
 
@@ -56,9 +56,9 @@ describe('useFindNicknamePhoneVerification', () => {
     mockSend.mockResolvedValue(undefined);
     mockVerify.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useFindNicknamePhoneVerification());
+    const { result } = await renderHook(() => useFindNicknamePhoneVerification());
 
-    act(() => {
+    await act(() => {
       result.current.handlePhoneChange('01012345678');
     });
 
@@ -66,7 +66,7 @@ describe('useFindNicknamePhoneVerification', () => {
       await result.current.requestVerification();
     });
 
-    act(() => {
+    await act(() => {
       result.current.handleVerificationChange('123456');
     });
 

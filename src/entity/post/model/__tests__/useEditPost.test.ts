@@ -29,8 +29,8 @@ beforeEach(() => jest.clearAllMocks());
 
 describe('useEditPost', () => {
   describe('초기 상태', () => {
-    it('mutate 함수를 제공한다', () => {
-      const { result } = renderHookWithProviders(() => useEditPost());
+    it('mutate 함수를 제공한다', async () => {
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
       expect(typeof result.current.mutate).toBe('function');
       expect(result.current.isPending).toBe(false);
@@ -42,9 +42,9 @@ describe('useEditPost', () => {
       mockEditPost.mockResolvedValue({});
       const data = makeEditData();
 
-      const { result } = renderHookWithProviders(() => useEditPost());
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '1', data });
       });
 
@@ -54,9 +54,9 @@ describe('useEditPost', () => {
     it('성공 Toast를 표시한다', async () => {
       mockEditPost.mockResolvedValue({});
 
-      const { result } = renderHookWithProviders(() => useEditPost());
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '1', data: makeEditData() });
       });
 
@@ -72,9 +72,9 @@ describe('useEditPost', () => {
       const queryClient = createQueryClient();
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      const { result } = renderHookWithProviders(() => useEditPost(), { queryClient });
+      const { result } = await renderHookWithProviders(() => useEditPost(), { queryClient });
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '5', data: makeEditData() });
       });
 
@@ -93,9 +93,9 @@ describe('useEditPost', () => {
       const queryClient = createQueryClient();
       queryClient.setQueryData(['post', '5'], { id: 5 });
 
-      const { result } = renderHookWithProviders(() => useEditPost(), { queryClient });
+      const { result } = await renderHookWithProviders(() => useEditPost(), { queryClient });
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '5', data: makeEditData() });
       });
 
@@ -107,9 +107,9 @@ describe('useEditPost', () => {
     it('수정 완료 후 isSuccess가 true이다', async () => {
       mockEditPost.mockResolvedValue({});
 
-      const { result } = renderHookWithProviders(() => useEditPost());
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '1', data: makeEditData() });
       });
 
@@ -121,9 +121,9 @@ describe('useEditPost', () => {
     it('실패 시 에러 Toast를 표시한다', async () => {
       mockEditPost.mockRejectedValue(new Error('수정 중 문제가 발생했습니다'));
 
-      const { result } = renderHookWithProviders(() => useEditPost());
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '1', data: makeEditData() });
       });
 
@@ -141,9 +141,9 @@ describe('useEditPost', () => {
     it('실패 시 기본 에러 메시지를 표시한다 (Error 인스턴스가 아닌 경우)', async () => {
       mockEditPost.mockRejectedValue('알 수 없는 에러');
 
-      const { result } = renderHookWithProviders(() => useEditPost());
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '1', data: makeEditData() });
       });
 
@@ -160,9 +160,9 @@ describe('useEditPost', () => {
     it('실패 시 isError가 true가 된다', async () => {
       mockEditPost.mockRejectedValue(new Error('실패'));
 
-      const { result } = renderHookWithProviders(() => useEditPost());
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '1', data: makeEditData() });
       });
 
@@ -180,9 +180,9 @@ describe('useEditPost', () => {
           })
       );
 
-      const { result } = renderHookWithProviders(() => useEditPost());
+      const { result } = await renderHookWithProviders(() => useEditPost());
 
-      act(() => {
+      await act(() => {
         result.current.mutate({ id: '1', data: makeEditData() });
       });
 

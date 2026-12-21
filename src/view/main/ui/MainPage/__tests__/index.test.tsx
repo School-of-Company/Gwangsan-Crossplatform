@@ -57,74 +57,74 @@ beforeEach(() => {
 });
 
 describe('MainPageView', () => {
-  it('내 정보가 있으면 수정 버튼으로 내 정보 수정 화면에 이동한다', () => {
+  it('내 정보가 있으면 수정 버튼으로 내 정보 수정 화면에 이동한다', async () => {
     mockUseGetMyInformation.mockReturnValue({
       data: { memberId: 7, headName: '광산점', dongName: '수완동', placeName: '지점1' },
       isError: false,
       refetch: jest.fn(),
     });
-    const { getByTestId } = render(<MainPageView />);
+    const { getByTestId } = await render(<MainPageView />);
 
-    fireEvent.press(getByTestId('inform-edit'));
+    await fireEvent.press(getByTestId('inform-edit'));
 
     expect(router.push).toHaveBeenCalledWith('/profile/7/edit');
   });
 
-  it('내 정보가 아직 없으면 수정 버튼을 보여주지 않는다', () => {
+  it('내 정보가 아직 없으면 수정 버튼을 보여주지 않는다', async () => {
     mockUseGetMyInformation.mockReturnValue({
       data: undefined,
       isError: false,
       refetch: jest.fn(),
     });
-    const { queryByTestId } = render(<MainPageView />);
+    const { queryByTestId } = await render(<MainPageView />);
 
     expect(queryByTestId('inform-edit')).toBeNull();
   });
 
-  it('데이터가 있으면 Inform에 head/dong/place를 전달한다', () => {
+  it('데이터가 있으면 Inform에 head/dong/place를 전달한다', async () => {
     mockUseGetMyInformation.mockReturnValue({
       data: { headName: '광산점', dongName: '수완동', placeName: '지점1' },
       isError: false,
       error: null,
     });
 
-    const { getByTestId } = render(<MainPageView />);
+    const { getByTestId } = await render(<MainPageView />);
 
     expect(getByTestId('inform-head').props.children).toBe('광산점');
     expect(getByTestId('inform-dong').props.children).toBe('수완동');
     expect(getByTestId('inform-place').props.children).toBe('지점1');
   });
 
-  it('보유한 광산 개수를 Gwangsan에 전달한다', () => {
+  it('보유한 광산 개수를 Gwangsan에 전달한다', async () => {
     mockUseGetMyInformation.mockReturnValue({
       data: { headName: '광산점', dongName: '수완동', placeName: '지점1', gwangsan: 42 },
       isError: false,
       error: null,
     });
 
-    const { getByTestId } = render(<MainPageView />);
+    const { getByTestId } = await render(<MainPageView />);
 
     expect(getByTestId('gwangsan').props.children).toBe(42);
   });
 
-  it('data가 없으면 기본값을 Inform에 전달한다', () => {
+  it('data가 없으면 기본값을 Inform에 전달한다', async () => {
     mockUseGetMyInformation.mockReturnValue({
       data: undefined,
       isError: false,
       error: null,
     });
 
-    const { getByTestId } = render(<MainPageView />);
+    const { getByTestId } = await render(<MainPageView />);
 
     expect(getByTestId('inform-head').props.children).toBe('본점');
     expect(getByTestId('inform-dong').props.children).toBe('동');
     expect(getByTestId('inform-place').props.children).toBe('지점');
   });
 
-  it('Header, MainSlideViewer를 렌더링한다', () => {
+  it('Header, MainSlideViewer를 렌더링한다', async () => {
     mockUseGetMyInformation.mockReturnValue({ data: undefined, isError: false, error: null });
 
-    const { getByTestId } = render(<MainPageView />);
+    const { getByTestId } = await render(<MainPageView />);
 
     expect(getByTestId('main-header')).toBeTruthy();
     expect(getByTestId('slide-viewer')).toBeTruthy();
@@ -137,7 +137,7 @@ describe('MainPageView', () => {
       error: new Error('Internal Server Error: NullPointerException'),
     });
 
-    render(<MainPageView />);
+    await render(<MainPageView />);
 
     await waitFor(() =>
       expect(mockToastShow).toHaveBeenCalledWith({
@@ -157,7 +157,7 @@ describe('MainPageView', () => {
       refetch,
     });
 
-    const { getByTestId } = render(<MainPageView />);
+    const { getByTestId } = await render(<MainPageView />);
 
     await act(async () => {
       await getByTestId('main-scroll').props.refreshControl.props.onRefresh();
@@ -167,10 +167,10 @@ describe('MainPageView', () => {
     expect(getByTestId('main-scroll').props.refreshControl.props.refreshing).toBe(false);
   });
 
-  it('isError가 false이면 Toast를 호출하지 않는다', () => {
+  it('isError가 false이면 Toast를 호출하지 않는다', async () => {
     mockUseGetMyInformation.mockReturnValue({ data: undefined, isError: false, error: null });
 
-    render(<MainPageView />);
+    await render(<MainPageView />);
 
     expect(mockToastShow).not.toHaveBeenCalled();
   });
