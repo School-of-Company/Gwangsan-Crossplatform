@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { requestTrade } from '../api/requestTrade';
 import { profileQueryKeys } from '~/shared/model/profileQueryKeys';
+import { invalidatePostChangedQueries } from '~/shared/model/postChangedQueryKeys';
 
 export const useRequestTrade = () => {
   const queryClient = useQueryClient();
@@ -13,6 +14,8 @@ export const useRequestTrade = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileQueryKeys.myProfile() });
       queryClient.invalidateQueries({ queryKey: profileQueryKeys.myInformation() });
+      // 거래가 완료되면 게시글이 목록에서 빠진다
+      invalidatePostChangedQueries(queryClient);
     },
   });
 };

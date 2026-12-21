@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { memo, useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { PostThumbnail } from '~/shared/ui/PostThumbnail';
+import { ReservedBadge } from '~/shared/ui/ReservedBadge';
 import { PostType } from '~/shared/types/postType';
 import { acquireNavigationLock } from '~/shared/lib/navigationGuard';
 
@@ -71,11 +72,7 @@ function Post({
             className={`body2 shrink font-semibold text-foreground ${isTemporary ? 'opacity-70' : ''}`}>
             {title}
           </Text>
-          {isReserved && (
-            <Text testID="post-reserved-tag" className="caption text-gray-500">
-              예약중
-            </Text>
-          )}
+          {isReserved && <ReservedBadge testID="post-reserved-tag" />}
         </View>
         <Text className={`body5 text-gray-600 ${isTemporary ? 'opacity-70' : ''}`}>
           {gwangsan} 광산
