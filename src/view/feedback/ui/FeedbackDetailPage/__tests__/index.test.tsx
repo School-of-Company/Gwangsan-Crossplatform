@@ -53,18 +53,18 @@ beforeEach(() => {
 });
 
 describe('FeedbackDetailPage', () => {
-  it('라우트 id를 숫자로 바꿔 조회한다', () => {
+  it('라우트 id를 숫자로 바꿔 조회한다', async () => {
     mockResult({ data: feedback });
 
-    render(<FeedbackDetailPage />);
+    await render(<FeedbackDetailPage />);
 
     expect(mockUseGetMyFeedback).toHaveBeenCalledWith(3);
   });
 
-  it('내용, 첨부 이미지, 관리자 답변과 답변 시각을 보여준다', () => {
+  it('내용, 첨부 이미지, 관리자 답변과 답변 시각을 보여준다', async () => {
     mockResult({ data: feedback });
 
-    const { getByText, getByTestId } = render(<FeedbackDetailPage />);
+    const { getByText, getByTestId } = await render(<FeedbackDetailPage />);
 
     expect(getByText('오류/버그')).toBeTruthy();
     expect(getByText('완료')).toBeTruthy();
@@ -76,47 +76,47 @@ describe('FeedbackDetailPage', () => {
     expect(getByText('2026.11.02 15:30')).toBeTruthy();
   });
 
-  it('답변이 없으면 대기 문구를 보여준다', () => {
+  it('답변이 없으면 대기 문구를 보여준다', async () => {
     mockResult({
       data: { ...feedback, images: [], status: 'RECEIVED', answer: null, answeredAt: null },
     });
 
-    const { getByText, queryByTestId } = render(<FeedbackDetailPage />);
+    const { getByText, queryByTestId } = await render(<FeedbackDetailPage />);
 
     expect(getByText('아직 답변이 등록되지 않았습니다.')).toBeTruthy();
     expect(getByText('접수')).toBeTruthy();
     expect(queryByTestId('feedback-image-11')).toBeNull();
   });
 
-  it('로딩 중에는 로딩 표시를 보여준다', () => {
+  it('로딩 중에는 로딩 표시를 보여준다', async () => {
     mockResult({ isPending: true });
 
-    const { getByTestId } = render(<FeedbackDetailPage />);
+    const { getByTestId } = await render(<FeedbackDetailPage />);
 
     expect(getByTestId('feedback-detail-loading')).toBeTruthy();
   });
 
-  it('조회에 실패하면 오류 문구를 보여준다', () => {
+  it('조회에 실패하면 오류 문구를 보여준다', async () => {
     mockResult({ isError: true });
 
-    const { getByText } = render(<FeedbackDetailPage />);
+    const { getByText } = await render(<FeedbackDetailPage />);
 
     expect(getByText('문의를 불러오지 못했습니다.')).toBeTruthy();
   });
 
-  it('내 문의가 아니거나 없으면 찾을 수 없다고 보여준다', () => {
+  it('내 문의가 아니거나 없으면 찾을 수 없다고 보여준다', async () => {
     mockResult({ data: null });
 
-    const { getByText } = render(<FeedbackDetailPage />);
+    const { getByText } = await render(<FeedbackDetailPage />);
 
     expect(getByText('문의를 찾을 수 없습니다.')).toBeTruthy();
   });
 
-  it('잘못된 id면 조회하지 않고 찾을 수 없다고 보여준다', () => {
+  it('잘못된 id면 조회하지 않고 찾을 수 없다고 보여준다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ id: 'abc' });
     mockResult({ isPending: true });
 
-    const { getByText } = render(<FeedbackDetailPage />);
+    const { getByText } = await render(<FeedbackDetailPage />);
 
     expect(mockUseGetMyFeedback).toHaveBeenCalledWith(undefined);
     expect(getByText('문의를 찾을 수 없습니다.')).toBeTruthy();

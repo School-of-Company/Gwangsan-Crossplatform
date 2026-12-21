@@ -43,9 +43,9 @@ describe('useDeleteChatRoom', () => {
   it('mutate 호출 시 deleteChatRoom API를 roomId와 함께 호출한다', async () => {
     mockDeleteChatRoom.mockResolvedValue(undefined);
 
-    const { result } = renderHookWithProviders(() => useDeleteChatRoom());
+    const { result } = await renderHookWithProviders(() => useDeleteChatRoom());
 
-    act(() => {
+    await act(() => {
       result.current.mutate(7);
     });
 
@@ -57,10 +57,10 @@ describe('useDeleteChatRoom', () => {
   it('성공 시 채팅방 목록 캐시에서 해당 방을 제거한다', async () => {
     mockDeleteChatRoom.mockResolvedValue(undefined);
 
-    const { result, queryClient } = renderHookWithProviders(() => useDeleteChatRoom());
+    const { result, queryClient } = await renderHookWithProviders(() => useDeleteChatRoom());
     queryClient.setQueryData(chatRoomKeys.list(), [room(1), room(2)]);
 
-    act(() => {
+    await act(() => {
       result.current.mutate(1);
     });
 
@@ -72,9 +72,9 @@ describe('useDeleteChatRoom', () => {
   it('성공 시 성공 토스트를 보여준다', async () => {
     mockDeleteChatRoom.mockResolvedValue(undefined);
 
-    const { result } = renderHookWithProviders(() => useDeleteChatRoom());
+    const { result } = await renderHookWithProviders(() => useDeleteChatRoom());
 
-    act(() => {
+    await act(() => {
       result.current.mutate(1);
     });
 
@@ -89,9 +89,9 @@ describe('useDeleteChatRoom', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     mockDeleteChatRoom.mockRejectedValue(new Error('삭제 실패'));
 
-    const { result } = renderHookWithProviders(() => useDeleteChatRoom());
+    const { result } = await renderHookWithProviders(() => useDeleteChatRoom());
 
-    act(() => {
+    await act(() => {
       result.current.mutate(1);
     });
 

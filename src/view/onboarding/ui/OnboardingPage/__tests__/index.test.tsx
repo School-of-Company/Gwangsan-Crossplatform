@@ -21,14 +21,14 @@ jest.mock('~/widget/onboarding', () => ({
 }));
 
 describe('OnboardingPage', () => {
-  it('OnboardingSlideViewer를 렌더링한다', () => {
-    const { getByTestId } = render(<OnboardingPage />);
+  it('OnboardingSlideViewer를 렌더링한다', async () => {
+    const { getByTestId } = await render(<OnboardingPage />);
 
     expect(getByTestId('onboarding-slide-viewer')).toBeTruthy();
   });
 
-  it('AuthButtonContainer를 렌더링한다', () => {
-    const { getByTestId } = render(<OnboardingPage />);
+  it('AuthButtonContainer를 렌더링한다', async () => {
+    const { getByTestId } = await render(<OnboardingPage />);
 
     expect(getByTestId('auth-button-container')).toBeTruthy();
   });

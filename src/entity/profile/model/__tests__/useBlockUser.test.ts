@@ -19,7 +19,7 @@ describe('useBlockUser', () => {
   it('block 성공 시 blockList를 invalidate하고 성공 Toast를 표시한다', async () => {
     mockBlockUser.mockResolvedValue({});
 
-    const { result, queryClient } = renderHookWithProviders(() => useBlockUser(7));
+    const { result, queryClient } = await renderHookWithProviders(() => useBlockUser(7));
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     await act(async () => {
@@ -37,7 +37,7 @@ describe('useBlockUser', () => {
   it('block 실패 시 에러 Toast를 표시한다', async () => {
     mockBlockUser.mockRejectedValue(new Error('실패'));
 
-    const { result } = renderHookWithProviders(() => useBlockUser(7));
+    const { result } = await renderHookWithProviders(() => useBlockUser(7));
 
     await act(async () => {
       result.current.block.mutate();
@@ -50,7 +50,7 @@ describe('useBlockUser', () => {
   });
 
   it('targetMemberId가 undefined이면 block mutation이 에러를 던진다', async () => {
-    const { result } = renderHookWithProviders(() => useBlockUser(undefined));
+    const { result } = await renderHookWithProviders(() => useBlockUser(undefined));
 
     await act(async () => {
       result.current.block.mutate();
@@ -63,7 +63,7 @@ describe('useBlockUser', () => {
   it('unblock 성공 시 blockList를 invalidate하고 성공 Toast를 표시한다', async () => {
     mockUnblockUser.mockResolvedValue({});
 
-    const { result, queryClient } = renderHookWithProviders(() => useBlockUser(7));
+    const { result, queryClient } = await renderHookWithProviders(() => useBlockUser(7));
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     await act(async () => {
@@ -81,7 +81,7 @@ describe('useBlockUser', () => {
   it('unblock 실패 시 에러 Toast를 표시한다', async () => {
     mockUnblockUser.mockRejectedValue(new Error('실패'));
 
-    const { result } = renderHookWithProviders(() => useBlockUser(7));
+    const { result } = await renderHookWithProviders(() => useBlockUser(7));
 
     await act(async () => {
       result.current.unblock.mutate();
@@ -94,7 +94,7 @@ describe('useBlockUser', () => {
   });
 
   it('targetMemberId가 undefined이면 unblock mutation이 에러를 던진다', async () => {
-    const { result } = renderHookWithProviders(() => useBlockUser(undefined));
+    const { result } = await renderHookWithProviders(() => useBlockUser(undefined));
 
     await act(async () => {
       result.current.unblock.mutate();

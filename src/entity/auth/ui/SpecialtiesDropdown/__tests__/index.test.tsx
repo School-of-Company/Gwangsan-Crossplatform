@@ -40,8 +40,8 @@ beforeEach(() => {
 
 // CustomInputCard는 포털 스토어에 등록만 하고 직접 렌더링하지 않으므로,
 // 실제 출력을 확인하려면 Outlet을 같은 트리에 함께 렌더링해야 한다.
-function renderDropdown(ui: React.ReactElement) {
-  return render(
+async function renderDropdown(ui: React.ReactElement) {
+  return await render(
     <>
       {ui}
       <BottomSheetPortalOutlet />
@@ -50,65 +50,65 @@ function renderDropdown(ui: React.ReactElement) {
 }
 
 describe('SpecialtiesDropdown', () => {
-  it('label이 있으면 label을 렌더링한다', () => {
-    const { getByText } = renderDropdown(
+  it('label이 있으면 label을 렌더링한다', async () => {
+    const { getByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} label="특기 선택" />
     );
 
     expect(getByText('특기 선택')).toBeTruthy();
   });
 
-  it('별도 클릭 없이 항목들이 바로(칩 형태로) 표시된다', () => {
-    const { getByText } = renderDropdown(<SpecialtiesDropdown items={defaultItems} />);
+  it('별도 클릭 없이 항목들이 바로(칩 형태로) 표시된다', async () => {
+    const { getByText } = await renderDropdown(<SpecialtiesDropdown items={defaultItems} />);
 
     expect(getByText('수영')).toBeTruthy();
     expect(getByText('요가')).toBeTruthy();
     expect(getByText('필라테스')).toBeTruthy();
   });
 
-  it('아무것도 선택하지 않았으면 placeholder 안내 문구를 표시한다', () => {
-    const { getByText } = renderDropdown(
+  it('아무것도 선택하지 않았으면 placeholder 안내 문구를 표시한다', async () => {
+    const { getByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} placeholder="특기를 선택해주세요" />
     );
 
     expect(getByText('특기를 선택해주세요')).toBeTruthy();
   });
 
-  it('하나라도 선택하면 placeholder 안내 문구가 사라진다', () => {
-    const { getByText, queryByText } = renderDropdown(
+  it('하나라도 선택하면 placeholder 안내 문구가 사라진다', async () => {
+    const { getByText, queryByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} placeholder="특기를 선택해주세요" />
     );
 
-    fireEvent.press(getByText('수영'));
+    await fireEvent.press(getByText('수영'));
 
     expect(queryByText('특기를 선택해주세요')).toBeNull();
   });
 
-  it('칩을 누르면 onSelect가 선택된 항목 배열과 함께 호출된다', () => {
+  it('칩을 누르면 onSelect가 선택된 항목 배열과 함께 호출된다', async () => {
     const mockOnSelect = jest.fn();
-    const { getByText } = renderDropdown(
+    const { getByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} onSelect={mockOnSelect} />
     );
 
-    fireEvent.press(getByText('수영'));
+    await fireEvent.press(getByText('수영'));
 
     expect(mockOnSelect).toHaveBeenCalledWith(['수영']);
   });
 
-  it('선택된 칩을 다시 누르면 선택이 해제된다', () => {
+  it('선택된 칩을 다시 누르면 선택이 해제된다', async () => {
     const mockOnSelect = jest.fn();
-    const { getByText } = renderDropdown(
+    const { getByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} onSelect={mockOnSelect} />
     );
 
-    fireEvent.press(getByText('수영'));
-    fireEvent.press(getByText('수영'));
+    await fireEvent.press(getByText('수영'));
+    await fireEvent.press(getByText('수영'));
 
     expect(mockOnSelect).toHaveBeenLastCalledWith([]);
   });
 
-  it('selectedItems prop으로 초기 선택 항목을 표시하고, 선택된 칩만 selected 상태로 표시된다', () => {
-    const { getByText, getByTestId } = renderDropdown(
+  it('selectedItems prop으로 초기 선택 항목을 표시하고, 선택된 칩만 selected 상태로 표시된다', async () => {
+    const { getByText, getByTestId } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} selectedItems={['요가']} onSelect={jest.fn()} />
     );
 
@@ -117,44 +117,44 @@ describe('SpecialtiesDropdown', () => {
     expect(getByTestId('specialty-chip-수영').props.accessibilityState.selected).toBe(false);
   });
 
-  it('allowCustomInput이 true이면 "직접 입력" 칩이 표시된다', () => {
-    const { getByText } = renderDropdown(
+  it('allowCustomInput이 true이면 "직접 입력" 칩이 표시된다', async () => {
+    const { getByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} allowCustomInput />
     );
 
     expect(getByText('직접 입력')).toBeTruthy();
   });
 
-  it('allowCustomInput이 false이면 "직접 입력" 칩이 표시되지 않는다', () => {
-    const { queryByText } = renderDropdown(<SpecialtiesDropdown items={defaultItems} />);
+  it('allowCustomInput이 false이면 "직접 입력" 칩이 표시되지 않는다', async () => {
+    const { queryByText } = await renderDropdown(<SpecialtiesDropdown items={defaultItems} />);
 
     expect(queryByText('직접 입력')).toBeNull();
   });
 
-  it('"직접 입력" 클릭 전에는 커스텀 입력 카드가 보이지 않는다', () => {
-    const { queryByPlaceholderText } = renderDropdown(
+  it('"직접 입력" 클릭 전에는 커스텀 입력 카드가 보이지 않는다', async () => {
+    const { queryByPlaceholderText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} allowCustomInput />
     );
 
     expect(queryByPlaceholderText('예: 목공, 사진 촬영')).toBeNull();
   });
 
-  it('"직접 입력" 클릭 시 커스텀 입력 카드(입력창)가 열린다', () => {
-    const { getByPlaceholderText, getByText } = renderDropdown(
+  it('"직접 입력" 클릭 시 커스텀 입력 카드(입력창)가 열린다', async () => {
+    const { getByPlaceholderText, getByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} allowCustomInput />
     );
 
-    fireEvent.press(getByText('직접 입력'));
+    await fireEvent.press(getByText('직접 입력'));
 
     expect(getByPlaceholderText('예: 목공, 사진 촬영')).toBeTruthy();
   });
 
-  it('입력값이 없으면 추가하기 버튼이 비활성화된다', () => {
-    const { getByText } = renderDropdown(
+  it('입력값이 없으면 추가하기 버튼이 비활성화된다', async () => {
+    const { getByText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} allowCustomInput />
     );
 
-    fireEvent.press(getByText('직접 입력'));
+    await fireEvent.press(getByText('직접 입력'));
 
     expect(getByText('추가하기').parent?.parent?.props.accessibilityState?.disabled).toBe(true);
   });
@@ -178,13 +178,13 @@ describe('SpecialtiesDropdown', () => {
 
     try {
       const mockOnSelect = jest.fn();
-      const { getByText, getByPlaceholderText, queryByPlaceholderText } = renderDropdown(
+      const { getByText, getByPlaceholderText, queryByPlaceholderText } = await renderDropdown(
         <SpecialtiesDropdown items={defaultItems} allowCustomInput onSelect={mockOnSelect} />
       );
 
-      fireEvent.press(getByText('직접 입력'));
-      fireEvent.changeText(getByPlaceholderText('예: 목공, 사진 촬영'), '독서');
-      fireEvent.press(getByText('추가하기'));
+      await fireEvent.press(getByText('직접 입력'));
+      await fireEvent.changeText(getByPlaceholderText('예: 목공, 사진 촬영'), '독서');
+      await fireEvent.press(getByText('추가하기'));
 
       expect(mockOnSelect).toHaveBeenCalledWith(['독서']);
       expect(getByText('독서')).toBeTruthy();
@@ -194,15 +194,15 @@ describe('SpecialtiesDropdown', () => {
     }
   });
 
-  it('입력창에서 제출(엔터)해도 새 칩으로 추가된다', () => {
+  it('입력창에서 제출(엔터)해도 새 칩으로 추가된다', async () => {
     const mockOnSelect = jest.fn();
-    const { getByText, getByPlaceholderText } = renderDropdown(
+    const { getByText, getByPlaceholderText } = await renderDropdown(
       <SpecialtiesDropdown items={defaultItems} allowCustomInput onSelect={mockOnSelect} />
     );
 
-    fireEvent.press(getByText('직접 입력'));
-    fireEvent.changeText(getByPlaceholderText('예: 목공, 사진 촬영'), '독서');
-    fireEvent(getByPlaceholderText('예: 목공, 사진 촬영'), 'onSubmitEditing');
+    await fireEvent.press(getByText('직접 입력'));
+    await fireEvent.changeText(getByPlaceholderText('예: 목공, 사진 촬영'), '독서');
+    await fireEvent(getByPlaceholderText('예: 목공, 사진 촬영'), 'onSubmitEditing');
 
     expect(mockOnSelect).toHaveBeenCalledWith(['독서']);
     expect(getByText('독서')).toBeTruthy();

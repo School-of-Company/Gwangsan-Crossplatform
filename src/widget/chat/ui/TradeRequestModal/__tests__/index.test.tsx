@@ -2,6 +2,7 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { TouchableOpacity } from 'react-native';
 import { TradeRequestModal } from '../index';
+import { getAllByType } from '~/test-utils';
 
 jest.mock('~/shared/ui', () => ({
   BottomSheetModalWrapper: ({ isVisible, children, title, onClose }: any) => {
@@ -39,48 +40,46 @@ beforeEach(() => {
 });
 
 describe('TradeRequestModal', () => {
-  it('isVisible=false이면 렌더링하지 않는다', () => {
-    const { queryByText } = render(<TradeRequestModal {...defaultProps} isVisible={false} />);
+  it('isVisible=false이면 렌더링하지 않는다', async () => {
+    const { queryByText } = await render(<TradeRequestModal {...defaultProps} isVisible={false} />);
 
     expect(queryByText('거래 요청')).toBeNull();
   });
 
-  it('isVisible=true이면 거래 요청/닫기 버튼을 표시한다', () => {
-    const { getByText } = render(<TradeRequestModal {...defaultProps} />);
+  it('isVisible=true이면 거래 요청/닫기 버튼을 표시한다', async () => {
+    const { getByText } = await render(<TradeRequestModal {...defaultProps} />);
 
     expect(getByText('거래 요청')).toBeTruthy();
     expect(getByText('닫기')).toBeTruthy();
   });
 
-  it('닫기 버튼을 누르면 onClose가 호출된다', () => {
+  it('닫기 버튼을 누르면 onClose가 호출된다', async () => {
     const onClose = jest.fn();
-    const { getByText } = render(<TradeRequestModal {...defaultProps} onClose={onClose} />);
+    const { getByText } = await render(<TradeRequestModal {...defaultProps} onClose={onClose} />);
 
-    fireEvent.press(getByText('닫기'));
+    await fireEvent.press(getByText('닫기'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('거래 요청 버튼을 누르면 onTradeRequest만 호출되고 모달은 닫히지 않는다', () => {
+  it('거래 요청 버튼을 누르면 onTradeRequest만 호출되고 모달은 닫히지 않는다', async () => {
     const onTradeRequest = jest.fn();
     const onClose = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <TradeRequestModal {...defaultProps} onTradeRequest={onTradeRequest} onClose={onClose} />
     );
 
-    fireEvent.press(getByText('거래 요청'));
+    await fireEvent.press(getByText('거래 요청'));
 
     expect(onTradeRequest).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('isLoading=true이면 "요청 중..." 텍스트를 표시하고 버튼들이 비활성화된다', () => {
-    const { getByText, UNSAFE_getAllByType } = render(
-      <TradeRequestModal {...defaultProps} isLoading />
-    );
+  it('isLoading=true이면 "요청 중..." 텍스트를 표시하고 버튼들이 비활성화된다', async () => {
+    const { getByText } = await render(<TradeRequestModal {...defaultProps} isLoading />);
 
     expect(getByText('요청 중...')).toBeTruthy();
-    const actionButtons = UNSAFE_getAllByType(TouchableOpacity).filter(
+    const actionButtons = getAllByType(TouchableOpacity).filter(
       (button) => button.props.accessibilityState !== undefined
     );
     expect(actionButtons.length).toBeGreaterThan(0);
@@ -89,17 +88,17 @@ describe('TradeRequestModal', () => {
     });
   });
 
-  it('isLoading=false(기본값)이면 "거래 요청" 텍스트를 표시한다', () => {
-    const { getByText } = render(<TradeRequestModal {...defaultProps} />);
+  it('isLoading=false(기본값)이면 "거래 요청" 텍스트를 표시한다', async () => {
+    const { getByText } = await render(<TradeRequestModal {...defaultProps} />);
 
     expect(getByText('거래 요청')).toBeTruthy();
   });
 
-  it('모달 닫기(오버레이)로 닫히면 onClose가 호출된다', () => {
+  it('모달 닫기(오버레이)로 닫히면 onClose가 호출된다', async () => {
     const onClose = jest.fn();
-    const { getByTestId } = render(<TradeRequestModal {...defaultProps} onClose={onClose} />);
+    const { getByTestId } = await render(<TradeRequestModal {...defaultProps} onClose={onClose} />);
 
-    fireEvent.press(getByTestId('modal-close-button'));
+    await fireEvent.press(getByTestId('modal-close-button'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });

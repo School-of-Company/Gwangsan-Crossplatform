@@ -51,21 +51,21 @@ beforeEach(() => {
 });
 
 describe('DescriptionStep — 렌더링', () => {
-  it('타이틀, 설명, 입력 필드를 렌더링한다', () => {
-    const { getByText, getByPlaceholderText } = render(<DescriptionStep />);
+  it('타이틀, 설명, 입력 필드를 렌더링한다', async () => {
+    const { getByText, getByPlaceholderText } = await render(<DescriptionStep />);
 
     expect(getByText('회원가입')).toBeTruthy();
     expect(getByText('자신을 소개하는 글을 작성해주세요')).toBeTruthy();
     expect(getByPlaceholderText('자신을 소개하는 글을 작성해주세요.')).toBeTruthy();
   });
 
-  it('초기값이 있으면 입력 필드에 표시한다', () => {
+  it('초기값이 있으면 입력 필드에 표시한다', async () => {
     mockUseSignupFormField.mockReturnValue({
       value: '기존 자기소개',
       updateField: mockUpdateField,
     });
 
-    const { getByDisplayValue } = render(<DescriptionStep />);
+    const { getByDisplayValue } = await render(<DescriptionStep />);
 
     expect(getByDisplayValue('기존 자기소개')).toBeTruthy();
   });
@@ -73,9 +73,9 @@ describe('DescriptionStep — 렌더링', () => {
 
 describe('DescriptionStep — 유효성 검사', () => {
   it('빈 값으로 다음 클릭 시 에러 메시지를 표시하고 다음 단계로 이동하지 않는다', async () => {
-    const { getByTestId, getByText } = render(<DescriptionStep />);
+    const { getByTestId, getByText } = await render(<DescriptionStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('자기소개는 최소 1자 이상 작성해주세요')).toBeTruthy();
@@ -85,16 +85,16 @@ describe('DescriptionStep — 유효성 검사', () => {
   });
 
   it('입력 시 기존 에러가 초기화된다', async () => {
-    const { getByTestId, getByText, queryByText, getByPlaceholderText } = render(
+    const { getByTestId, getByText, queryByText, getByPlaceholderText } = await render(
       <DescriptionStep />
     );
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
     await waitFor(() => {
       expect(getByText('자기소개는 최소 1자 이상 작성해주세요')).toBeTruthy();
     });
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText('자신을 소개하는 글을 작성해주세요.'),
       '안녕하세요 반갑습니다'
     );
@@ -104,35 +104,35 @@ describe('DescriptionStep — 유효성 검사', () => {
 });
 
 describe('DescriptionStep — 다음 단계로 이동', () => {
-  it('유효한 자기소개 입력 시 updateField와 nextStep이 호출된다', () => {
-    const { getByTestId, getByPlaceholderText } = render(<DescriptionStep />);
+  it('유효한 자기소개 입력 시 updateField와 nextStep이 호출된다', async () => {
+    const { getByTestId, getByPlaceholderText } = await render(<DescriptionStep />);
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText('자신을 소개하는 글을 작성해주세요.'),
       '안녕하세요 반갑습니다'
     );
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockUpdateField).toHaveBeenCalledWith('안녕하세요 반갑습니다');
     expect(mockRouterPush).toHaveBeenCalledWith('/signup/recommender');
   });
 
-  it('키보드 제출(onSubmitEditing) 시 유효한 값이면 다음 단계로 이동한다', () => {
-    const { getByPlaceholderText } = render(<DescriptionStep />);
+  it('키보드 제출(onSubmitEditing) 시 유효한 값이면 다음 단계로 이동한다', async () => {
+    const { getByPlaceholderText } = await render(<DescriptionStep />);
 
     const input = getByPlaceholderText('자신을 소개하는 글을 작성해주세요.');
-    fireEvent.changeText(input, '안녕하세요 반갑습니다');
-    fireEvent(input, 'onSubmitEditing');
+    await fireEvent.changeText(input, '안녕하세요 반갑습니다');
+    await fireEvent(input, 'onSubmitEditing');
 
     expect(mockUpdateField).toHaveBeenCalledWith('안녕하세요 반갑습니다');
     expect(mockRouterPush).toHaveBeenCalledWith('/signup/recommender');
   });
 
-  it('키보드 제출(onSubmitEditing) 시 빈 값이면 다음 단계로 이동하지 않는다', () => {
-    const { getByPlaceholderText } = render(<DescriptionStep />);
+  it('키보드 제출(onSubmitEditing) 시 빈 값이면 다음 단계로 이동하지 않는다', async () => {
+    const { getByPlaceholderText } = await render(<DescriptionStep />);
 
     const input = getByPlaceholderText('자신을 소개하는 글을 작성해주세요.');
-    fireEvent(input, 'onSubmitEditing');
+    await fireEvent(input, 'onSubmitEditing');
 
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
@@ -143,13 +143,13 @@ describe('DescriptionStep — 예외 처리', () => {
     mockUpdateField.mockImplementation(() => {
       throw new Error('일반 에러 메시지');
     });
-    const { getByTestId, getByText, getByPlaceholderText } = render(<DescriptionStep />);
+    const { getByTestId, getByText, getByPlaceholderText } = await render(<DescriptionStep />);
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText('자신을 소개하는 글을 작성해주세요.'),
       '안녕하세요 반갑습니다'
     );
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('일반 에러 메시지')).toBeTruthy();
@@ -161,13 +161,13 @@ describe('DescriptionStep — 예외 처리', () => {
     mockUpdateField.mockImplementation(() => {
       throw 'string error';
     });
-    const { getByTestId, getByText, getByPlaceholderText } = render(<DescriptionStep />);
+    const { getByTestId, getByText, getByPlaceholderText } = await render(<DescriptionStep />);
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       getByPlaceholderText('자신을 소개하는 글을 작성해주세요.'),
       '안녕하세요 반갑습니다'
     );
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('유효하지 않은 자기소개입니다')).toBeTruthy();

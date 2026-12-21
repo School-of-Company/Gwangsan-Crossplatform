@@ -36,8 +36,8 @@ const makeAxiosError = (status: number) =>
 
 // useGetPosts는 useQuery에 넘기는 throwOnError를 직접 호출할 방법이 없으므로,
 // 목으로 감싼 useQuery가 받은 옵션에서 throwOnError만 꺼내 직접 호출한다.
-const getThrowOnError = () => {
-  renderHookWithProviders(() => useGetPosts());
+const getThrowOnError = async () => {
+  await renderHookWithProviders(() => useGetPosts());
   const options = mockUseQuery.mock.calls[mockUseQuery.mock.calls.length - 1][0] as {
     throwOnError: (error: unknown) => boolean;
   };
@@ -54,7 +54,7 @@ describe('useGetPosts', () => {
   it('getPosts를 호출하고 데이터를 반환한다', async () => {
     mockGetPosts.mockResolvedValue(makePosts());
 
-    const { result } = renderHookWithProviders(() => useGetPosts());
+    const { result } = await renderHookWithProviders(() => useGetPosts());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -64,7 +64,7 @@ describe('useGetPosts', () => {
   it('queryKey에 mode와 type을 포함한다', async () => {
     mockGetPosts.mockResolvedValue([]);
 
-    const { queryClient } = renderHookWithProviders(() => useGetPosts('GIVER', 'OBJECT'));
+    const { queryClient } = await renderHookWithProviders(() => useGetPosts('GIVER', 'OBJECT'));
 
     await waitFor(() =>
       expect(queryClient.getQueryState(['posts', 'GIVER', 'OBJECT'])).toBeDefined()
@@ -74,7 +74,7 @@ describe('useGetPosts', () => {
   it('params 없이 호출하면 queryKey가 [posts, undefined, undefined]이다', async () => {
     mockGetPosts.mockResolvedValue([]);
 
-    const { queryClient } = renderHookWithProviders(() => useGetPosts());
+    const { queryClient } = await renderHookWithProviders(() => useGetPosts());
 
     await waitFor(() =>
       expect(queryClient.getQueryState(['posts', undefined, undefined])).toBeDefined()
@@ -84,40 +84,40 @@ describe('useGetPosts', () => {
   it('getPosts에 type과 mode 순서대로 전달한다', async () => {
     mockGetPosts.mockResolvedValue([]);
 
-    renderHookWithProviders(() => useGetPosts('GIVER', 'OBJECT'));
+    await renderHookWithProviders(() => useGetPosts('GIVER', 'OBJECT'));
 
     await waitFor(() => expect(mockGetPosts).toHaveBeenCalledWith('OBJECT', 'GIVER'));
   });
 
   describe('throwOnError', () => {
-    it('5xx 응답이면 토스트 없이 true를 반환해 ErrorBoundary로 던진다', () => {
+    it('5xx 응답이면 토스트 없이 true를 반환해 ErrorBoundary로 던진다', async () => {
       mockGetPosts.mockResolvedValue([]);
-      const throwOnError = getThrowOnError();
+      const throwOnError = await getThrowOnError();
 
       expect(throwOnError(makeAxiosError(500))).toBe(true);
       expect(mockToastShow).not.toHaveBeenCalled();
     });
 
-    it('4xx 응답이면 토스트 없이 false를 반환한다', () => {
+    it('4xx 응답이면 토스트 없이 false를 반환한다', async () => {
       mockGetPosts.mockResolvedValue([]);
-      const throwOnError = getThrowOnError();
+      const throwOnError = await getThrowOnError();
 
       expect(throwOnError(makeAxiosError(404))).toBe(false);
       expect(mockToastShow).not.toHaveBeenCalled();
     });
 
-    it('AxiosError가 아니면 토스트 없이 false를 반환한다', () => {
+    it('AxiosError가 아니면 토스트 없이 false를 반환한다', async () => {
       mockGetPosts.mockResolvedValue([]);
-      const throwOnError = getThrowOnError();
+      const throwOnError = await getThrowOnError();
       const error = new Error('network down');
 
       expect(throwOnError(error)).toBe(false);
       expect(mockToastShow).not.toHaveBeenCalled();
     });
 
-    it('status가 없는 AxiosError면 토스트 없이 false를 반환한다', () => {
+    it('status가 없는 AxiosError면 토스트 없이 false를 반환한다', async () => {
       mockGetPosts.mockResolvedValue([]);
-      const throwOnError = getThrowOnError();
+      const throwOnError = await getThrowOnError();
       const error = new AxiosError('no response', 'ERR_NETWORK');
 
       expect(throwOnError(error)).toBe(false);

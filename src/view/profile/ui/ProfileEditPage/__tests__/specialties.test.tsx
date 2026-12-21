@@ -80,50 +80,50 @@ beforeEach(() => {
 });
 
 describe('ProfileEditPageView 특기 선택 상태', () => {
-  it('캐시에 프로필이 있으면 기존 특기(직접 입력 포함)가 선택된 상태로 보인다', () => {
+  it('캐시에 프로필이 있으면 기존 특기(직접 입력 포함)가 선택된 상태로 보인다', async () => {
     mockUseGetMyProfile.mockReturnValue({ data: profileData, isLoading: false });
 
-    const { getByTestId } = render(<ProfileEditPageView />);
+    const { getByTestId } = await render(<ProfileEditPageView />);
 
     expect(isChipSelected(getByTestId, '빨래하기')).toBe(true);
     expect(isChipSelected(getByTestId, '목공')).toBe(true);
     expect(isChipSelected(getByTestId, '벌레잡기')).toBe(false);
   });
 
-  it('로딩이 끝난 뒤 프로필이 들어와도 기존 특기가 선택된 상태로 보인다', () => {
+  it('로딩이 끝난 뒤 프로필이 들어와도 기존 특기가 선택된 상태로 보인다', async () => {
     mockUseGetMyProfile.mockReturnValue({ data: undefined, isLoading: true });
-    const { getByTestId, rerender } = render(<ProfileEditPageView />);
+    const { getByTestId, rerender } = await render(<ProfileEditPageView />);
 
     mockUseGetMyProfile.mockReturnValue({ data: profileData, isLoading: false });
-    rerender(<ProfileEditPageView />);
+    await rerender(<ProfileEditPageView />);
 
     expect(isChipSelected(getByTestId, '빨래하기')).toBe(true);
     expect(isChipSelected(getByTestId, '목공')).toBe(true);
   });
 
-  it('칩을 추가로 선택하면 기존 특기를 유지한 채로 저장한다', () => {
+  it('칩을 추가로 선택하면 기존 특기를 유지한 채로 저장한다', async () => {
     mockUseGetMyProfile.mockReturnValue({ data: profileData, isLoading: false });
-    const { getByTestId } = render(<ProfileEditPageView />);
+    const { getByTestId } = await render(<ProfileEditPageView />);
 
-    fireEvent.press(getByTestId('specialty-chip-벌레잡기'));
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('specialty-chip-벌레잡기'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({ specialties: ['빨래하기', '목공', '벌레잡기'] })
     );
   });
 
-  it('기존 특기를 해제하면 화면에 보이는 선택 상태 그대로 저장한다', () => {
+  it('기존 특기를 해제하면 화면에 보이는 선택 상태 그대로 저장한다', async () => {
     mockUseGetMyProfile.mockReturnValue({ data: profileData, isLoading: false });
-    const { getByTestId } = render(<ProfileEditPageView />);
+    const { getByTestId } = await render(<ProfileEditPageView />);
 
-    fireEvent.press(getByTestId('specialty-chip-빨래하기'));
+    await fireEvent.press(getByTestId('specialty-chip-빨래하기'));
 
     expect(isChipSelected(getByTestId, '빨래하기')).toBe(false);
     // 해제한 직접 입력 항목도 칩으로 남아 있어 다시 고를 수 있다
     expect(isChipSelected(getByTestId, '목공')).toBe(true);
 
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(mockMutate).toHaveBeenCalledWith(expect.objectContaining({ specialties: ['목공'] }));
   });

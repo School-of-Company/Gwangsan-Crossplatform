@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import {
   useQuery,
   useMutation,
@@ -37,8 +37,8 @@ function ClientProbe() {
 }
 
 // QueryProvider가 마운트되며 setQueryClientInstance로 넘긴 클라이언트를 그대로 가져다 쓴다.
-const captureClient = (): QueryClient => {
-  render(
+const captureClient = async (): Promise<QueryClient> => {
+  await render(
     <QueryProvider>
       <Text>capture</Text>
     </QueryProvider>
@@ -55,8 +55,8 @@ const makeAxiosError = (status: number) =>
     config: { headers: {} } as any,
   });
 
-const callThrowOnError = (error: unknown, data: unknown) => {
-  const throwOnError = captureClient().getDefaultOptions().queries?.throwOnError as (
+const callThrowOnError = async (error: unknown, data: unknown) => {
+  const throwOnError = (await captureClient()).getDefaultOptions().queries?.throwOnError as (
     error: unknown,
     query: unknown
   ) => boolean;
@@ -81,8 +81,8 @@ afterEach(() => {
 });
 
 describe('QueryProvider', () => {
-  it('provides a working QueryClient to descendants', () => {
-    const { getByTestId } = render(
+  it('provides a working QueryClient to descendants', async () => {
+    const { getByTestId } = await render(
       <QueryProvider>
         <ClientProbe />
       </QueryProvider>
@@ -91,8 +91,8 @@ describe('QueryProvider', () => {
     expect(getByTestId('probe').props.children).toBe('has-client');
   });
 
-  it('renders its children unchanged', () => {
-    const { getByText } = render(
+  it('renders its children unchanged', async () => {
+    const { getByText } = await render(
       <QueryProvider>
         <Text>hello-child</Text>
       </QueryProvider>
@@ -101,8 +101,8 @@ describe('QueryProvider', () => {
     expect(getByText('hello-child')).toBeTruthy();
   });
 
-  it('registers the QueryClient instance with the axios module on mount', () => {
-    render(
+  it('registers the QueryClient instance with the axios module on mount', async () => {
+    await render(
       <QueryProvider>
         <Text>child</Text>
       </QueryProvider>
@@ -113,20 +113,20 @@ describe('QueryProvider', () => {
   });
 
   describe('throwOnError', () => {
-    it('캐시된 데이터가 없는 5xx는 ErrorBoundary로 던진다', () => {
-      expect(callThrowOnError(makeAxiosError(500), undefined)).toBe(true);
+    it('캐시된 데이터가 없는 5xx는 ErrorBoundary로 던진다', async () => {
+      expect(await callThrowOnError(makeAxiosError(500), undefined)).toBe(true);
     });
 
-    it('캐시된 데이터가 있으면 5xx여도 던지지 않는다', () => {
-      expect(callThrowOnError(makeAxiosError(500), [])).toBe(false);
+    it('캐시된 데이터가 있으면 5xx여도 던지지 않는다', async () => {
+      expect(await callThrowOnError(makeAxiosError(500), [])).toBe(false);
     });
 
-    it('4xx는 던지지 않는다', () => {
-      expect(callThrowOnError(makeAxiosError(404), undefined)).toBe(false);
+    it('4xx는 던지지 않는다', async () => {
+      expect(await callThrowOnError(makeAxiosError(404), undefined)).toBe(false);
     });
 
-    it('AxiosError가 아니면 던지지 않는다', () => {
-      expect(callThrowOnError(new Error('boom'), undefined)).toBe(false);
+    it('AxiosError가 아니면 던지지 않는다', async () => {
+      expect(await callThrowOnError(new Error('boom'), undefined)).toBe(false);
     });
 
     it('toAppError로 메시지가 바뀐 AxiosError도 상태 코드로 판단한다', () => {
@@ -139,10 +139,10 @@ describe('QueryProvider', () => {
   });
 
   describe('AppState 연동', () => {
-    it('앱이 백그라운드로 가면 focusManager를 unfocused로 만들어 폴링을 멈춘다', () => {
+    it('앱이 백그라운드로 가면 focusManager를 unfocused로 만들어 폴링을 멈춘다', async () => {
       const setFocused = jest.spyOn(focusManager, 'setFocused');
 
-      render(
+      await render(
         <QueryProvider>
           <Text>child</Text>
         </QueryProvider>
@@ -166,7 +166,7 @@ describe('QueryProvider', () => {
       return <Text>{isError ? 'errored' : 'loading'}</Text>;
     }
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <QueryProvider>
         <FailingQuery />
       </QueryProvider>
@@ -194,7 +194,7 @@ describe('QueryProvider', () => {
       );
     }
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <QueryProvider>
         <FailingMutation />
       </QueryProvider>
@@ -211,7 +211,7 @@ describe('QueryProvider', () => {
     );
   });
 
-  const renderFailingMutation = (error: unknown) => {
+  const renderFailingMutation = async (error: unknown) => {
     function FailingMutation() {
       const { mutate, isError } = useMutation({
         mutationKey: ['signin'],
@@ -225,19 +225,19 @@ describe('QueryProvider', () => {
       );
     }
 
-    const utils = render(
+    const utils = await render(
       <QueryProvider>
         <FailingMutation />
       </QueryProvider>
     );
-    utils.getByText('trigger').props.onPress();
+    await fireEvent.press(utils.getByText('trigger'));
     return utils;
   };
 
   it.each([400, 401, 403, 404])(
     '%i mutation 실패는 Sentry 예외 대신 breadcrumb로만 남긴다',
     async (status) => {
-      const { getByText } = renderFailingMutation(toAppError(makeAxiosError(status)));
+      const { getByText } = await renderFailingMutation(toAppError(makeAxiosError(status)));
 
       await waitFor(() => expect(getByText('errored')).toBeTruthy());
       expect(mockCaptureException).not.toHaveBeenCalled();
@@ -251,7 +251,7 @@ describe('QueryProvider', () => {
   );
 
   it('5xx mutation 실패는 Sentry 예외로 보낸다', async () => {
-    const { getByText } = renderFailingMutation(makeAxiosError(500));
+    const { getByText } = await renderFailingMutation(makeAxiosError(500));
 
     await waitFor(() => expect(getByText('errored')).toBeTruthy());
     expect(mockCaptureException).toHaveBeenCalledWith(
@@ -276,7 +276,7 @@ describe('QueryProvider', () => {
       return <Text>{isError ? 'errored' : 'loading'}</Text>;
     }
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <QueryProvider>
         <FailingQuery />
       </QueryProvider>
@@ -304,7 +304,7 @@ describe('QueryProvider', () => {
       );
     }
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <QueryProvider>
         <FailingMutation />
       </QueryProvider>
@@ -346,8 +346,8 @@ describe('QueryProvider', () => {
       onlineManager.setOnline(true);
     });
 
-    const renderAndGetNetInfoListener = () => {
-      render(
+    const renderAndGetNetInfoListener = async () => {
+      await render(
         <QueryProvider>
           <Text>online</Text>
         </QueryProvider>
@@ -356,8 +356,8 @@ describe('QueryProvider', () => {
       return calls[calls.length - 1][0] as (state: { isConnected: boolean | null }) => void;
     };
 
-    it('NetInfo 연결 상태를 onlineManager에 연결한다', () => {
-      const listener = renderAndGetNetInfoListener();
+    it('NetInfo 연결 상태를 onlineManager에 연결한다', async () => {
+      const listener = await renderAndGetNetInfoListener();
 
       listener({ isConnected: false });
       expect(onlineManager.isOnline()).toBe(false);
@@ -366,8 +366,8 @@ describe('QueryProvider', () => {
       expect(onlineManager.isOnline()).toBe(true);
     });
 
-    it('연결 상태를 아직 모르면(null) 온라인으로 본다', () => {
-      const listener = renderAndGetNetInfoListener();
+    it('연결 상태를 아직 모르면(null) 온라인으로 본다', async () => {
+      const listener = await renderAndGetNetInfoListener();
 
       listener({ isConnected: false });
       listener({ isConnected: null });
@@ -381,9 +381,9 @@ describe('QueryProvider', () => {
     // 격리된 RNTL은 테스트 안에서 정리 훅을 등록할 수 없어 pure 엔트리를 쓰고 직접 unmount한다.
     let devtoolsLoaded = false;
 
-    const renderHostTypes = (os: string): string[] => {
+    const renderHostTypes = async (os: string): Promise<string[]> => {
       let types: string[] = [];
-      jest.isolateModules(() => {
+      await jest.isolateModulesAsync(async () => {
         require('react-native').Platform.OS = os;
         const IsolatedReact = require('react');
         jest.doMock('@tanstack/react-query-devtools', () => {
@@ -392,12 +392,13 @@ describe('QueryProvider', () => {
         });
         const { render: isolatedRender } = require('@testing-library/react-native/pure');
         const IsolatedProvider = require('../QueryProvider').default;
-        const rendered = isolatedRender(
+        const rendered = await isolatedRender(
           IsolatedReact.createElement(IsolatedProvider, null, IsolatedReact.createElement('child'))
         );
-        const json = rendered.toJSON();
-        types = ((Array.isArray(json) ? json : [json]) as { type: string }[]).map((n) => n.type);
-        rendered.unmount();
+        types = rendered.container.children.map((node: { type: string } | string) =>
+          typeof node === 'string' ? node : node.type
+        );
+        await rendered.unmount();
       });
       return types;
     };
@@ -407,13 +408,13 @@ describe('QueryProvider', () => {
       jest.dontMock('@tanstack/react-query-devtools');
     });
 
-    it('웹 개발 환경에서는 devtools를 불러와 렌더링한다', () => {
-      expect(renderHostTypes('web')).toEqual(['child', 'devtools-mock']);
+    it('웹 개발 환경에서는 devtools를 불러와 렌더링한다', async () => {
+      expect(await renderHostTypes('web')).toEqual(['child', 'devtools-mock']);
       expect(devtoolsLoaded).toBe(true);
     });
 
-    it('네이티브에서는 devtools 모듈을 불러오지도 렌더링하지도 않는다', () => {
-      expect(renderHostTypes('ios')).toEqual(['child']);
+    it('네이티브에서는 devtools 모듈을 불러오지도 렌더링하지도 않는다', async () => {
+      expect(await renderHostTypes('ios')).toEqual(['child']);
       expect(devtoolsLoaded).toBe(false);
     });
   });

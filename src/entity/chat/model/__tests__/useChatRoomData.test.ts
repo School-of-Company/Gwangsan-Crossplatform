@@ -26,7 +26,7 @@ describe('useChatRoomData', () => {
   it('roomId로 getChatRoomData를 호출한다', async () => {
     mockGetChatRoomData.mockResolvedValue(makeRoomData());
 
-    const { result } = renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
+    const { result } = await renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -37,25 +37,25 @@ describe('useChatRoomData', () => {
     const data = makeRoomData();
     mockGetChatRoomData.mockResolvedValue(data);
 
-    const { result } = renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
+    const { result } = await renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(result.current.data).toEqual(data);
   });
 
-  it('enabled가 false이면 요청하지 않는다', () => {
+  it('enabled가 false이면 요청하지 않는다', async () => {
     mockGetChatRoomData.mockResolvedValue(makeRoomData());
 
-    renderHookWithProviders(() => useChatRoomData({ roomId: 100, enabled: false }));
+    await renderHookWithProviders(() => useChatRoomData({ roomId: 100, enabled: false }));
 
     expect(mockGetChatRoomData).not.toHaveBeenCalled();
   });
 
-  it('roomId가 없으면(falsy) 요청하지 않는다', () => {
+  it('roomId가 없으면(falsy) 요청하지 않는다', async () => {
     mockGetChatRoomData.mockResolvedValue(makeRoomData());
 
-    renderHookWithProviders(() => useChatRoomData({ roomId: 0 }));
+    await renderHookWithProviders(() => useChatRoomData({ roomId: 0 }));
 
     expect(mockGetChatRoomData).not.toHaveBeenCalled();
   });
@@ -64,7 +64,7 @@ describe('useChatRoomData', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     mockGetChatRoomData.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
+    const { result } = await renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
@@ -77,7 +77,7 @@ describe('useChatRoomData', () => {
       Object.assign(new Error('해당하는 채팅방을 찾을 수 없습니다.'), { status: 404 })
     );
 
-    const { result } = renderHookWithProviders(() =>
+    const { result } = await renderHookWithProviders(() =>
       useChatRoomData({ roomId: 100, polling: true })
     );
 
@@ -110,7 +110,7 @@ describe('useChatRoomData', () => {
     jest.useFakeTimers();
     try {
       mockGetChatRoomData.mockResolvedValue(makeRoomData());
-      const { result } = renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
+      const { result } = await renderHookWithProviders(() => useChatRoomData({ roomId: 100 }));
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       jest.advanceTimersByTime(5 * 60 * 1000);

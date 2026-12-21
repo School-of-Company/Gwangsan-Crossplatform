@@ -46,7 +46,7 @@ describe('useCreateItem', () => {
     const body = makeRequestBody();
     mockCreateItem.mockResolvedValue({ id: 1 });
 
-    const { result, queryClient } = renderHookWithProviders(() => useCreateItem());
+    const { result, queryClient } = await renderHookWithProviders(() => useCreateItem());
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     await act(async () => {
@@ -67,7 +67,7 @@ describe('useCreateItem', () => {
     const body = makeRequestBody();
     mockCreateItem.mockRejectedValue(new Error('등록 실패'));
 
-    const { result, queryClient } = renderHookWithProviders(() => useCreateItem());
+    const { result, queryClient } = await renderHookWithProviders(() => useCreateItem());
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     await act(async () => {
@@ -86,7 +86,7 @@ describe('useCreateItem', () => {
     mockCreateItem.mockResolvedValue({ id: 1 });
     const body = makeRequestBody();
 
-    const { result } = renderHookWithProviders(() => useCreateItem());
+    const { result } = await renderHookWithProviders(() => useCreateItem());
 
     await act(async () => {
       await result.current.mutateAsync(body);
@@ -104,10 +104,10 @@ describe('useCreateItem', () => {
     const body = makeRequestBody();
     const existingPosts = [makePost()];
 
-    const { result, queryClient } = renderHookWithProviders(() => useCreateItem());
+    const { result, queryClient } = await renderHookWithProviders(() => useCreateItem());
     queryClient.setQueryData(['posts', body.mode, body.type], existingPosts);
 
-    act(() => {
+    await act(() => {
       result.current.mutate(body);
     });
 
@@ -123,7 +123,7 @@ describe('useCreateItem', () => {
     const existingPosts = [makePost()];
     mockCreateItem.mockRejectedValue(new Error('등록 실패'));
 
-    const { result, queryClient } = renderHookWithProviders(() => useCreateItem());
+    const { result, queryClient } = await renderHookWithProviders(() => useCreateItem());
     queryClient.setQueryData(['posts', body.mode, body.type], existingPosts);
 
     await act(async () => {
@@ -148,7 +148,7 @@ describe('useCreateItem', () => {
     const body = makeRequestBody();
     mockCreateItem.mockRejectedValue(new Error('서버 오류'));
 
-    const { result } = renderHookWithProviders(() => useCreateItem());
+    const { result } = await renderHookWithProviders(() => useCreateItem());
 
     await act(async () => {
       try {
@@ -167,7 +167,7 @@ describe('useCreateItem', () => {
     const body = makeRequestBody();
     mockCreateItem.mockRejectedValue('문자열 에러');
 
-    const { result } = renderHookWithProviders(() => useCreateItem());
+    const { result } = await renderHookWithProviders(() => useCreateItem());
 
     await act(async () => {
       try {
@@ -190,7 +190,7 @@ describe('useCreateItem', () => {
     const body = makeRequestBody();
     mockCreateItem.mockRejectedValue(new Error('등록 실패'));
 
-    const { result, queryClient } = renderHookWithProviders(() => useCreateItem());
+    const { result, queryClient } = await renderHookWithProviders(() => useCreateItem());
     const setQueryDataSpy = jest.spyOn(queryClient, 'setQueryData');
 
     await act(async () => {

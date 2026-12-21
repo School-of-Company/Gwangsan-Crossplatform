@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useGetReview } from '~/entity/reviews/model/useGetReview';
 import { logger } from '~/shared/lib/logger';
 import CancelTradeView from '../index';
+import { getAllByType } from '~/test-utils';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -53,32 +54,32 @@ beforeEach(() => {
 });
 
 describe('CancelTradeView', () => {
-  it('id 파라미터를 useGetReview에 전달한다', () => {
+  it('id 파라미터를 useGetReview에 전달한다', async () => {
     mockUseGetReview.mockReturnValue({ data: undefined });
 
-    render(<CancelTradeView />);
+    await render(<CancelTradeView />);
 
     expect(mockUseGetReview).toHaveBeenCalledWith('1');
   });
 
-  it('id 파라미터가 없으면 빈 문자열을 전달한다', () => {
+  it('id 파라미터가 없으면 빈 문자열을 전달한다', async () => {
     mockUseLocalSearchParams.mockReturnValue({});
     mockUseGetReview.mockReturnValue({ data: undefined });
 
-    render(<CancelTradeView />);
+    await render(<CancelTradeView />);
 
     expect(mockUseGetReview).toHaveBeenCalledWith('');
   });
 
-  it('data가 없으면 기본 로고 이미지를 표시하고 취소 버튼이 비활성화된다', () => {
+  it('data가 없으면 기본 로고 이미지를 표시하고 취소 버튼이 비활성화된다', async () => {
     mockUseGetReview.mockReturnValue({ data: undefined });
 
-    const { getByText } = render(<CancelTradeView />);
+    const { getByText } = await render(<CancelTradeView />);
 
     expect(getByText('거래 취소')).toBeTruthy();
   });
 
-  it('서버 응답의 imageUrls({ imageId, imageUrl }) 각각을 이미지로 렌더링한다', () => {
+  it('서버 응답의 imageUrls({ imageId, imageUrl }) 각각을 이미지로 렌더링한다', async () => {
     mockUseGetReview.mockReturnValue({
       data: makeReviewData({
         imageUrls: [
@@ -88,15 +89,15 @@ describe('CancelTradeView', () => {
       }),
     });
 
-    const { UNSAFE_getAllByType } = render(<CancelTradeView />);
+    await render(<CancelTradeView />);
     const { Image } = require('expo-image');
 
-    const images = UNSAFE_getAllByType(Image);
+    const images = getAllByType(Image);
     expect(images).toHaveLength(2);
     expect(images[0].props.source).toEqual({ uri: 'https://a.com/1.png' });
   });
 
-  it('imageUrl이 빈 문자열인 이미지는 건너뛴다', () => {
+  it('imageUrl이 빈 문자열인 이미지는 건너뛴다', async () => {
     mockUseGetReview.mockReturnValue({
       data: makeReviewData({
         imageUrls: [
@@ -106,38 +107,38 @@ describe('CancelTradeView', () => {
       }),
     });
 
-    const { UNSAFE_getAllByType } = render(<CancelTradeView />);
+    await render(<CancelTradeView />);
     const { Image } = require('expo-image');
 
-    expect(UNSAFE_getAllByType(Image)).toHaveLength(1);
+    expect(getAllByType(Image)).toHaveLength(1);
   });
 
-  it('imageUrls가 비어있으면 기본 로고 하나만 렌더링한다', () => {
+  it('imageUrls가 비어있으면 기본 로고 하나만 렌더링한다', async () => {
     mockUseGetReview.mockReturnValue({ data: makeReviewData({ imageUrls: [] }) });
 
-    const { UNSAFE_getAllByType } = render(<CancelTradeView />);
+    await render(<CancelTradeView />);
     const { Image } = require('expo-image');
 
-    expect(UNSAFE_getAllByType(Image)).toHaveLength(1);
+    expect(getAllByType(Image)).toHaveLength(1);
   });
 
-  it('title과 content를 렌더링한다', () => {
+  it('title과 content를 렌더링한다', async () => {
     mockUseGetReview.mockReturnValue({
       data: makeReviewData({ title: '제목입니다', content: '내용입니다' }),
     });
 
-    const { getByText } = render(<CancelTradeView />);
+    const { getByText } = await render(<CancelTradeView />);
 
     expect(getByText('제목입니다')).toBeTruthy();
     expect(getByText('내용입니다')).toBeTruthy();
   });
 
-  it('productId가 없으면 logger.warn을 호출한다', () => {
+  it('productId가 없으면 logger.warn을 호출한다', async () => {
     mockUseGetReview.mockReturnValue({
       data: makeReviewData({ productId: undefined, reviewId: 5 }),
     });
 
-    render(<CancelTradeView />);
+    await render(<CancelTradeView />);
 
     expect(mockLoggerWarn).toHaveBeenCalledWith(
       '리뷰 상세 응답에 productId가 없어 거래취소를 진행할 수 없습니다',
@@ -145,59 +146,59 @@ describe('CancelTradeView', () => {
     );
   });
 
-  it('productId가 있으면 logger.warn을 호출하지 않는다', () => {
+  it('productId가 있으면 logger.warn을 호출하지 않는다', async () => {
     mockUseGetReview.mockReturnValue({ data: makeReviewData({ productId: 10 }) });
 
-    render(<CancelTradeView />);
+    await render(<CancelTradeView />);
 
     expect(mockLoggerWarn).not.toHaveBeenCalled();
   });
 
-  it('data가 없으면 logger.warn을 호출하지 않는다', () => {
+  it('data가 없으면 logger.warn을 호출하지 않는다', async () => {
     mockUseGetReview.mockReturnValue({ data: undefined });
 
-    render(<CancelTradeView />);
+    await render(<CancelTradeView />);
 
     expect(mockLoggerWarn).not.toHaveBeenCalled();
   });
 
-  it('거래 취소 버튼을 누르면 거래취소 사유 페이지로 이동한다', () => {
+  it('거래 취소 버튼을 누르면 거래취소 사유 페이지로 이동한다', async () => {
     mockUseGetReview.mockReturnValue({ data: makeReviewData({ productId: 10 }) });
 
-    const { getByText } = render(<CancelTradeView />);
+    const { getByText } = await render(<CancelTradeView />);
 
-    fireEvent.press(getByText('거래 취소'));
+    await fireEvent.press(getByText('거래 취소'));
 
     expect(mockPush).toHaveBeenCalledWith('/cancelTrade/1/reason');
   });
 
-  it('productId가 없으면 거래 취소 버튼이 disabled 상태다', () => {
+  it('productId가 없으면 거래 취소 버튼이 disabled 상태다', async () => {
     mockUseGetReview.mockReturnValue({ data: makeReviewData({ productId: undefined }) });
 
-    const { getByText } = render(<CancelTradeView />);
+    const { getByText } = await render(<CancelTradeView />);
 
-    fireEvent.press(getByText('거래 취소'));
+    await fireEvent.press(getByText('거래 취소'));
 
     // disabled 버튼은 onPress가 무시되어 바텀시트가 열리지 않아야 한다
     expect(getByText('거래 취소')).toBeTruthy();
   });
 
   describe('후기 조회 로딩·실패(#740)', () => {
-    it('후기를 불러오는 중이면 로딩 표시를 보여준다', () => {
+    it('후기를 불러오는 중이면 로딩 표시를 보여준다', async () => {
       mockUseGetReview.mockReturnValue({ data: undefined, isLoading: true, refetch: jest.fn() });
 
-      const { getByTestId } = render(<CancelTradeView />);
+      const { getByTestId } = await render(<CancelTradeView />);
 
       expect(getByTestId('cancel-trade-loading')).toBeTruthy();
     });
 
-    it('후기 조회에 실패하면 다시 시도 화면을 보여주고, 누르면 다시 조회한다', () => {
+    it('후기 조회에 실패하면 다시 시도 화면을 보여주고, 누르면 다시 조회한다', async () => {
       const refetch = jest.fn();
       mockUseGetReview.mockReturnValue({ data: undefined, isError: true, refetch });
 
-      const { getByText } = render(<CancelTradeView />);
+      const { getByText } = await render(<CancelTradeView />);
 
-      fireEvent.press(getByText('다시 시도'));
+      await fireEvent.press(getByText('다시 시도'));
       expect(refetch).toHaveBeenCalled();
     });
   });

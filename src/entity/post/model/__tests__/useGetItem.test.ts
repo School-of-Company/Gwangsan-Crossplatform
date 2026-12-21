@@ -36,7 +36,7 @@ describe('useGetItem', () => {
       const detail = makePostDetail();
       mockGetItem.mockResolvedValue(detail);
 
-      const { result } = renderHookWithProviders(() => useGetItem('1'));
+      const { result } = await renderHookWithProviders(() => useGetItem('1'));
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -44,15 +44,15 @@ describe('useGetItem', () => {
       expect(result.current.data).toEqual(detail);
     });
 
-    it('postId가 undefined이면 쿼리가 비활성화된다', () => {
-      const { result } = renderHookWithProviders(() => useGetItem(undefined));
+    it('postId가 undefined이면 쿼리가 비활성화된다', async () => {
+      const { result } = await renderHookWithProviders(() => useGetItem(undefined));
 
       expect(result.current.fetchStatus).toBe('idle');
       expect(mockGetItem).not.toHaveBeenCalled();
     });
 
-    it('postId가 빈 문자열이면 쿼리가 비활성화된다', () => {
-      const { result } = renderHookWithProviders(() => useGetItem(''));
+    it('postId가 빈 문자열이면 쿼리가 비활성화된다', async () => {
+      const { result } = await renderHookWithProviders(() => useGetItem(''));
 
       expect(result.current.fetchStatus).toBe('idle');
       expect(mockGetItem).not.toHaveBeenCalled();
@@ -63,7 +63,7 @@ describe('useGetItem', () => {
     it('queryKey가 [post, postId] 형태이다', async () => {
       mockGetItem.mockResolvedValue(makePostDetail());
 
-      const { queryClient } = renderHookWithProviders(() => useGetItem('5'));
+      const { queryClient } = await renderHookWithProviders(() => useGetItem('5'));
 
       await waitFor(() => expect(queryClient.getQueryState(['post', '5'])).toBeDefined());
     });
@@ -71,7 +71,7 @@ describe('useGetItem', () => {
     it('다른 postId에 대해 별도 캐시 항목을 생성한다', async () => {
       mockGetItem.mockResolvedValue(makePostDetail());
 
-      const { queryClient } = renderHookWithProviders(() => useGetItem('10'));
+      const { queryClient } = await renderHookWithProviders(() => useGetItem('10'));
 
       await waitFor(() => expect(queryClient.getQueryState(['post', '10'])).toBeDefined());
       expect(queryClient.getQueryState(['post', '5'])).toBeUndefined();
@@ -82,7 +82,7 @@ describe('useGetItem', () => {
     it('API 실패 시 error 상태가 된다', async () => {
       mockGetItem.mockRejectedValue(new Error('Not found'));
 
-      const { result } = renderHookWithProviders(() => useGetItem('999'));
+      const { result } = await renderHookWithProviders(() => useGetItem('999'));
 
       await waitFor(() => expect(result.current.isError).toBe(true));
 
@@ -91,10 +91,10 @@ describe('useGetItem', () => {
   });
 
   describe('로딩 상태', () => {
-    it('초기에 isLoading이 true이다', () => {
+    it('초기에 isLoading이 true이다', async () => {
       mockGetItem.mockReturnValue(new Promise(() => {})); // never resolves
 
-      const { result } = renderHookWithProviders(() => useGetItem('1'));
+      const { result } = await renderHookWithProviders(() => useGetItem('1'));
 
       expect(result.current.isLoading).toBe(true);
     });
@@ -102,7 +102,7 @@ describe('useGetItem', () => {
 
   describe('비활성화 상태에서 강제 refetch', () => {
     it('postId가 없을 때 refetch를 호출하면 need ID 에러가 발생한다', async () => {
-      const { result } = renderHookWithProviders(() => useGetItem(undefined));
+      const { result } = await renderHookWithProviders(() => useGetItem(undefined));
 
       // enabled:false인 쿼리를 강제로 refetch하면 queryFn은 실행되어 결과가 나오지만,
       // react-query가 disabled 쿼리 옵저버에는 그 결과를 반영해 리렌더하지 않으므로

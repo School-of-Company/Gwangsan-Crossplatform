@@ -1,6 +1,7 @@
 import React from 'react';
+import { TouchableOpacity } from 'react-native';
 import { fireEvent, waitFor, act } from '@testing-library/react-native';
-import { renderWithProviders as render } from '~/test-utils';
+import { renderWithProviders as render, getClosestByType, getPressHandler } from '~/test-utils';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useChatRoomData } from '~/entity/chat/model/useChatRoomData';
 import { useChatOtherUser } from '~/entity/chat/model/useChatOtherUser';
@@ -88,63 +89,55 @@ beforeEach(() => {
 });
 
 describe('ReviewWritePage', () => {
-  it('거래 품목 정보를 표시한다', () => {
-    const { getByTestId } = render(<ReviewWritePage />);
+  it('거래 품목 정보를 표시한다', async () => {
+    const { getByTestId } = await render(<ReviewWritePage />);
 
     expect(getByTestId('chat-room-product-info-title').props.children).toBe('상품');
   });
 
-  it('useGetItem으로 받아온 상세 정보(제목/광산)가 있으면 그것을 우선한다', () => {
+  it('useGetItem으로 받아온 상세 정보(제목/광산)가 있으면 그것을 우선한다', async () => {
     mockUseGetItem.mockReturnValue({ data: { title: '상세 제목', gwangsan: 5000, images: [] } });
 
-    const { getByTestId } = render(<ReviewWritePage />);
+    const { getByTestId } = await render(<ReviewWritePage />);
 
     expect(getByTestId('chat-room-product-info-title').props.children).toBe('상세 제목');
     expect(getByTestId('chat-room-product-info-gwangsan').props.children).toBe(5000);
   });
 
-  it('후기 내용이 비어있으면 작성완료 버튼이 비활성화된다', () => {
-    const { getByText } = render(<ReviewWritePage />);
+  it('후기 내용이 비어있으면 작성완료 버튼이 비활성화된다', async () => {
+    const { getByText } = await render(<ReviewWritePage />);
 
-    let node: any = getByText('작성완료');
-    while (node && node.props.disabled === undefined) {
-      node = node.parent;
-    }
-    expect(node?.props.disabled).toBe(true);
+    expect(getClosestByType(getByText('작성완료'), TouchableOpacity).props.disabled).toBe(true);
   });
 
-  it('후기 내용이 비어있으면 비활성 사유를 표시하고, 입력하면 사라진다', () => {
-    const { getByTestId, getByPlaceholderText, queryByTestId } = render(<ReviewWritePage />);
+  it('후기 내용이 비어있으면 비활성 사유를 표시하고, 입력하면 사라진다', async () => {
+    const { getByTestId, getByPlaceholderText, queryByTestId } = await render(<ReviewWritePage />);
 
     expect(getByTestId('review-write-disabled-reason').props.children).toBe(
       '후기 내용을 입력해 주세요.'
     );
 
-    fireEvent.changeText(getByPlaceholderText('거래의 후기를 입력해주세요'), '좋았어요');
+    await fireEvent.changeText(getByPlaceholderText('거래의 후기를 입력해주세요'), '좋았어요');
 
     expect(queryByTestId('review-write-disabled-reason')).toBeNull();
   });
 
-  it('거래 정보(상품·상대방)가 없으면 내용을 입력해도 버튼을 비활성화하고 사유를 표시한다', () => {
+  it('거래 정보(상품·상대방)가 없으면 내용을 입력해도 버튼을 비활성화하고 사유를 표시한다', async () => {
     mockUseChatRoomData.mockReturnValue({ data: undefined, isError: false });
 
-    const { getByTestId, getByPlaceholderText, getByText } = render(<ReviewWritePage />);
-    fireEvent.changeText(getByPlaceholderText('거래의 후기를 입력해주세요'), '좋았어요');
+    const { getByTestId, getByPlaceholderText, getByText } = await render(<ReviewWritePage />);
+    await fireEvent.changeText(getByPlaceholderText('거래의 후기를 입력해주세요'), '좋았어요');
 
     expect(getByTestId('review-write-disabled-reason').props.children).toBe(
       '거래 정보를 불러오는 중이에요.'
     );
-    let node: any = getByText('작성완료');
-    while (node && node.props.disabled === undefined) {
-      node = node.parent;
-    }
-    expect(node?.props.disabled).toBe(true);
+    expect(getClosestByType(getByText('작성완료'), TouchableOpacity).props.disabled).toBe(true);
   });
 
-  it('거래 정보 조회에 실패하면 실패 사유를 표시한다', () => {
+  it('거래 정보 조회에 실패하면 실패 사유를 표시한다', async () => {
     mockUseChatRoomData.mockReturnValue({ data: undefined, isError: true });
 
-    const { getByTestId } = render(<ReviewWritePage />);
+    const { getByTestId } = await render(<ReviewWritePage />);
 
     expect(getByTestId('review-write-disabled-reason').props.children).toBe(
       '거래 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
@@ -152,10 +145,13 @@ describe('ReviewWritePage', () => {
   });
 
   it('후기 내용을 입력하고 작성완료를 누르면 createReview가 호출되고 뒤로 이동한다', async () => {
-    const { getByPlaceholderText, getByText } = render(<ReviewWritePage />);
+    const { getByPlaceholderText, getByText } = await render(<ReviewWritePage />);
 
-    fireEvent.changeText(getByPlaceholderText('거래의 후기를 입력해주세요'), '좋은 거래였어요');
-    fireEvent.press(getByText('작성완료'));
+    await fireEvent.changeText(
+      getByPlaceholderText('거래의 후기를 입력해주세요'),
+      '좋은 거래였어요'
+    );
+    await fireEvent.press(getByText('작성완료'));
 
     await waitFor(() =>
       expect(mockCreateReview).toHaveBeenCalledWith(
@@ -184,10 +180,14 @@ describe('ReviewWritePage', () => {
       })
     );
 
-    const { getByPlaceholderText, getByText } = render(<ReviewWritePage />);
+    const { getByPlaceholderText, getByText } = await render(<ReviewWritePage />);
 
-    fireEvent.changeText(getByPlaceholderText('거래의 후기를 입력해주세요'), '좋은 거래였어요');
-    fireEvent.press(getByText('작성완료'));
+    await fireEvent.changeText(
+      getByPlaceholderText('거래의 후기를 입력해주세요'),
+      '좋은 거래였어요'
+    );
+    const press = getPressHandler(getByText('작성완료'));
+    await act(() => press());
 
     await waitFor(() => expect(getByText('작성 중...')).toBeTruthy());
 
@@ -200,10 +200,13 @@ describe('ReviewWritePage', () => {
   it('제출 실패 시 에러를 로깅하고 에러 토스트를 표시한다 (뒤로 이동하지 않음)', async () => {
     mockCreateReview.mockRejectedValue(new Error('작성 실패'));
 
-    const { getByPlaceholderText, getByText } = render(<ReviewWritePage />);
+    const { getByPlaceholderText, getByText } = await render(<ReviewWritePage />);
 
-    fireEvent.changeText(getByPlaceholderText('거래의 후기를 입력해주세요'), '좋은 거래였어요');
-    fireEvent.press(getByText('작성완료'));
+    await fireEvent.changeText(
+      getByPlaceholderText('거래의 후기를 입력해주세요'),
+      '좋은 거래였어요'
+    );
+    await fireEvent.press(getByText('작성완료'));
 
     await waitFor(() =>
       expect(mockLoggerError).toHaveBeenCalledWith('리뷰 작성 실패', expect.any(Error))

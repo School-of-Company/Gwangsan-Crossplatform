@@ -56,48 +56,48 @@ const defaultProps = {
 beforeEach(() => jest.clearAllMocks());
 
 describe('ReviewsModal', () => {
-  it('isVisible=false이면 렌더링하지 않는다', () => {
-    const { queryByText } = render(<ReviewsModal {...defaultProps} isVisible={false} />);
+  it('isVisible=false이면 렌더링하지 않는다', async () => {
+    const { queryByText } = await render(<ReviewsModal {...defaultProps} isVisible={false} />);
 
     expect(queryByText('후기 작성')).toBeNull();
   });
 
-  it('isVisible=true이면 "후기 작성" 타이틀을 표시한다', () => {
-    const { getByText } = render(<ReviewsModal {...defaultProps} />);
+  it('isVisible=true이면 "후기 작성" 타이틀을 표시한다', async () => {
+    const { getByText } = await render(<ReviewsModal {...defaultProps} />);
 
     expect(getByText('후기 작성')).toBeTruthy();
   });
 
-  it('닫기(X) 버튼을 표시하지 않는다', () => {
-    const { getByTestId } = render(<ReviewsModal {...defaultProps} />);
+  it('닫기(X) 버튼을 표시하지 않는다', async () => {
+    const { getByTestId } = await render(<ReviewsModal {...defaultProps} />);
 
     expect(getByTestId('show-close-button').props.children).toBe('false');
   });
 
-  it('"작성완료" 버튼을 표시한다', () => {
-    const { getByText } = render(<ReviewsModal {...defaultProps} />);
+  it('"작성완료" 버튼을 표시한다', async () => {
+    const { getByText } = await render(<ReviewsModal {...defaultProps} />);
 
     expect(getByText('작성완료')).toBeTruthy();
   });
 
-  it('내용이 비어있으면 "작성완료" 눌러도 onSubmit이 호출되지 않는다', () => {
+  it('내용이 비어있으면 "작성완료" 눌러도 onSubmit이 호출되지 않는다', async () => {
     const onSubmit = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ReviewsModal {...defaultProps} contents="" onSubmit={onSubmit} />
     );
 
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('내용이 있으면 "작성완료" 누를 때 onSubmit이 light와 내용으로 호출된다', () => {
+  it('내용이 있으면 "작성완료" 누를 때 onSubmit이 light와 내용으로 호출된다', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ReviewsModal {...defaultProps} contents="좋은 거래였어요" light={70} onSubmit={onSubmit} />
     );
 
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(onSubmit).toHaveBeenCalledWith(70, '좋은 거래였어요');
   });
@@ -105,23 +105,23 @@ describe('ReviewsModal', () => {
   it('제출이 끝나기 전에 "작성완료"를 연타해도 onSubmit은 한 번만 호출된다', async () => {
     let resolveSubmit: () => void = () => {};
     const onSubmit = jest.fn(() => new Promise<void>((resolve) => (resolveSubmit = resolve)));
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ReviewsModal {...defaultProps} contents="좋은 거래였어요" onSubmit={onSubmit} />
     );
 
-    fireEvent.press(getByTestId('submit-button'));
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
 
     await act(async () => resolveSubmit());
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
-  it('제출 중이면 버튼을 비활성화하고 "작성 중..."을 표시한다', () => {
-    const { getByTestId, getByText } = render(
+  it('제출 중이면 버튼을 비활성화하고 "작성 중..."을 표시한다', async () => {
+    const { getByTestId, getByText } = await render(
       <ReviewsModal {...defaultProps} contents="좋은 거래였어요" isSubmitting />
     );
 
@@ -129,38 +129,38 @@ describe('ReviewsModal', () => {
     expect(getByText('작성 중...')).toBeTruthy();
   });
 
-  it('내용을 입력하고 제출하면 입력한 내용이 onSubmit에 전달된다', () => {
+  it('내용을 입력하고 제출하면 입력한 내용이 onSubmit에 전달된다', async () => {
     const onSubmit = jest.fn();
     const onClose = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ReviewsModal {...defaultProps} contents="" onSubmit={onSubmit} onClose={onClose} />
     );
 
-    fireEvent.changeText(getByTestId('review-text-field'), '정말 좋았어요');
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.changeText(getByTestId('review-text-field'), '정말 좋았어요');
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(onSubmit).toHaveBeenCalledWith(60, '정말 좋았어요');
   });
 
-  it('내용 앞뒤 공백은 trim 처리된다', () => {
+  it('내용 앞뒤 공백은 trim 처리된다', async () => {
     const onSubmit = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ReviewsModal {...defaultProps} contents="  공백 포함  " onSubmit={onSubmit} />
     );
 
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(onSubmit).toHaveBeenCalledWith(60, '공백 포함');
   });
 
-  it('ProgressBar 값이 변경되면 localLight가 업데이트되고 submit에 반영된다', () => {
+  it('ProgressBar 값이 변경되면 localLight가 업데이트되고 submit에 반영된다', async () => {
     const onSubmit = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ReviewsModal {...defaultProps} contents="후기 내용" light={60} onSubmit={onSubmit} />
     );
 
-    fireEvent.press(getByTestId('progress-bar-increase'));
-    fireEvent.press(getByTestId('submit-button'));
+    await fireEvent.press(getByTestId('progress-bar-increase'));
+    await fireEvent.press(getByTestId('submit-button'));
 
     expect(onSubmit).toHaveBeenCalledWith(70, '후기 내용');
   });

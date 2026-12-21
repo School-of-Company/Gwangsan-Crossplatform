@@ -2,6 +2,7 @@ import React from 'react';
 import { act, render, fireEvent } from '@testing-library/react-native';
 import { TextInput, TouchableOpacity } from 'react-native';
 import { ReservationPlaceNameSheet } from '../index';
+import { getByType } from '~/test-utils';
 
 let lastSheetProps: any = null;
 jest.mock('~/shared/ui/BottomSheetModalWrapper', () => ({
@@ -46,48 +47,44 @@ beforeEach(() => {
 });
 
 describe('ReservationPlaceNameSheet', () => {
-  it('isVisible=false이면 렌더링하지 않는다', () => {
-    const { queryByText } = render(
+  it('isVisible=false이면 렌더링하지 않는다', async () => {
+    const { queryByText } = await render(
       <ReservationPlaceNameSheet {...defaultProps} isVisible={false} />
     );
     expect(queryByText('장소명 입력')).toBeNull();
   });
 
-  it('address 텍스트를 렌더링한다', () => {
-    const { getByText } = render(<ReservationPlaceNameSheet {...defaultProps} />);
+  it('address 텍스트를 렌더링한다', async () => {
+    const { getByText } = await render(<ReservationPlaceNameSheet {...defaultProps} />);
     expect(getByText('광주 광산구 상무대로 100')).toBeTruthy();
   });
 
-  it('입력 시 onChangePlaceName이 호출된다', () => {
+  it('입력 시 onChangePlaceName이 호출된다', async () => {
     const onChangePlaceName = jest.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ReservationPlaceNameSheet {...defaultProps} onChangePlaceName={onChangePlaceName} />
     );
 
-    fireEvent.changeText(getByPlaceholderText('예: 상무역 2번 출구'), '상무역 2번 출구');
+    await fireEvent.changeText(getByPlaceholderText('예: 상무역 2번 출구'), '상무역 2번 출구');
 
     expect(onChangePlaceName).toHaveBeenCalledWith('상무역 2번 출구');
   });
 
-  it('placeName이 비어있으면 확인 버튼이 비활성화된다', () => {
-    const { UNSAFE_getByType } = render(
-      <ReservationPlaceNameSheet {...defaultProps} placeName="" />
-    );
+  it('placeName이 비어있으면 확인 버튼이 비활성화된다', async () => {
+    await render(<ReservationPlaceNameSheet {...defaultProps} placeName="" />);
 
-    expect(UNSAFE_getByType(TouchableOpacity).props.disabled).toBe(true);
+    expect(getByType(TouchableOpacity).props.disabled).toBe(true);
   });
 
-  it('placeName이 공백뿐이면 확인 버튼이 비활성화된다', () => {
-    const { UNSAFE_getByType } = render(
-      <ReservationPlaceNameSheet {...defaultProps} placeName="   " />
-    );
+  it('placeName이 공백뿐이면 확인 버튼이 비활성화된다', async () => {
+    await render(<ReservationPlaceNameSheet {...defaultProps} placeName="   " />);
 
-    expect(UNSAFE_getByType(TouchableOpacity).props.disabled).toBe(true);
+    expect(getByType(TouchableOpacity).props.disabled).toBe(true);
   });
 
-  it('placeName이 있으면 확인 버튼이 활성화되고 눌렀을 때 onConfirm이 호출된다', () => {
+  it('placeName이 있으면 확인 버튼이 활성화되고 눌렀을 때 onConfirm이 호출된다', async () => {
     const onConfirm = jest.fn();
-    const { UNSAFE_getByType } = render(
+    await render(
       <ReservationPlaceNameSheet
         {...defaultProps}
         placeName="상무역 2번 출구"
@@ -95,28 +92,28 @@ describe('ReservationPlaceNameSheet', () => {
       />
     );
 
-    const confirmButton = UNSAFE_getByType(TouchableOpacity);
+    const confirmButton = getByType(TouchableOpacity);
     expect(confirmButton.props.disabled).toBe(false);
 
-    fireEvent.press(confirmButton);
+    await fireEvent.press(confirmButton);
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it('시트 열림 애니메이션이 끝난 뒤에야 장소명 입력칸에 포커스한다', () => {
+  it('시트 열림 애니메이션이 끝난 뒤에야 장소명 입력칸에 포커스한다', async () => {
     const focusSpy = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
-    render(<ReservationPlaceNameSheet {...defaultProps} />);
+    await render(<ReservationPlaceNameSheet {...defaultProps} />);
 
     expect(focusSpy).not.toHaveBeenCalled();
 
-    act(() => lastSheetProps.onOpenAnimationComplete());
+    await act(() => lastSheetProps.onOpenAnimationComplete());
 
     expect(focusSpy).toHaveBeenCalledTimes(1);
     focusSpy.mockRestore();
   });
 
-  it('시트 닫기 요청을 onClose로 전달하고 기존 장소명을 초기값으로 보여준다', () => {
+  it('시트 닫기 요청을 onClose로 전달하고 기존 장소명을 초기값으로 보여준다', async () => {
     const onClose = jest.fn();
-    const { getByDisplayValue } = render(
+    const { getByDisplayValue } = await render(
       <ReservationPlaceNameSheet {...defaultProps} placeName="광산구청" onClose={onClose} />
     );
 

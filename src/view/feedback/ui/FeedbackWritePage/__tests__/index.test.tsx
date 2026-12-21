@@ -47,10 +47,10 @@ const uploadState = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const fillForm = (utils: ReturnType<typeof render>) => {
-  fireEvent.press(utils.getByText('문의유형을 선택해주세요.'));
-  fireEvent.press(utils.getByText('거래 관련'));
-  fireEvent.changeText(
+const fillForm = async (utils: Awaited<ReturnType<typeof render>>) => {
+  await fireEvent.press(utils.getByText('문의유형을 선택해주세요.'));
+  await fireEvent.press(utils.getByText('거래 관련'));
+  await fireEvent.changeText(
     utils.getByPlaceholderText('불편했던 점이나 개선 의견을 자유롭게 적어주세요'),
     '  예약 시간이 안 바뀌어요  '
   );
@@ -63,8 +63,8 @@ beforeEach(() => {
 });
 
 describe('FeedbackWritePage', () => {
-  it('문의유형, 내용, 스크린샷 입력과 보내기 버튼을 그린다', () => {
-    const { getByText, getByPlaceholderText } = render(<FeedbackWritePage />);
+  it('문의유형, 내용, 스크린샷 입력과 보내기 버튼을 그린다', async () => {
+    const { getByText, getByPlaceholderText } = await render(<FeedbackWritePage />);
 
     expect(getByText('문의/의견 보내기')).toBeTruthy();
     expect(getByText('문의유형을 선택해주세요.')).toBeTruthy();
@@ -72,20 +72,20 @@ describe('FeedbackWritePage', () => {
     expect(getByText('보내기')).toBeTruthy();
   });
 
-  it('유형과 내용이 없으면 보내지 않는다', () => {
-    const { getByText } = render(<FeedbackWritePage />);
+  it('유형과 내용이 없으면 보내지 않는다', async () => {
+    const { getByText } = await render(<FeedbackWritePage />);
 
-    fireEvent.press(getByText('보내기'));
+    await fireEvent.press(getByText('보내기'));
 
     expect(mockCreateFeedback).not.toHaveBeenCalled();
   });
 
-  it('유형과 내용을 채우면 앞뒤 공백을 지운 내용과 이미지 id로 전송한다', () => {
-    const utils = render(<FeedbackWritePage />);
-    fillForm(utils);
-    act(() => uploaderProps.onImageIdsChange?.([4, 5]));
+  it('유형과 내용을 채우면 앞뒤 공백을 지운 내용과 이미지 id로 전송한다', async () => {
+    const utils = await render(<FeedbackWritePage />);
+    await fillForm(utils);
+    await act(() => uploaderProps.onImageIdsChange?.([4, 5]));
 
-    fireEvent.press(utils.getByText('보내기'));
+    await fireEvent.press(utils.getByText('보내기'));
 
     expect(mockCreateFeedback).toHaveBeenCalledWith({
       type: 'TRADE',
@@ -94,53 +94,53 @@ describe('FeedbackWritePage', () => {
     });
   });
 
-  it('공백만 입력하면 보내지 않는다', () => {
-    const utils = render(<FeedbackWritePage />);
-    fireEvent.press(utils.getByText('문의유형을 선택해주세요.'));
-    fireEvent.press(utils.getByText('기타'));
-    fireEvent.changeText(
+  it('공백만 입력하면 보내지 않는다', async () => {
+    const utils = await render(<FeedbackWritePage />);
+    await fireEvent.press(utils.getByText('문의유형을 선택해주세요.'));
+    await fireEvent.press(utils.getByText('기타'));
+    await fireEvent.changeText(
       utils.getByPlaceholderText('불편했던 점이나 개선 의견을 자유롭게 적어주세요'),
       '   '
     );
 
-    fireEvent.press(utils.getByText('보내기'));
+    await fireEvent.press(utils.getByText('보내기'));
 
     expect(mockCreateFeedback).not.toHaveBeenCalled();
   });
 
-  it('이미지 업로드 중에는 버튼 문구가 바뀌고 전송되지 않는다', () => {
-    const utils = render(<FeedbackWritePage />);
-    fillForm(utils);
-    act(() => uploaderProps.onUploadStateChange?.(uploadState({ hasUploadingImages: true })));
+  it('이미지 업로드 중에는 버튼 문구가 바뀌고 전송되지 않는다', async () => {
+    const utils = await render(<FeedbackWritePage />);
+    await fillForm(utils);
+    await act(() => uploaderProps.onUploadStateChange?.(uploadState({ hasUploadingImages: true })));
 
-    fireEvent.press(utils.getByText('이미지 업로드 중...'));
-
-    expect(mockCreateFeedback).not.toHaveBeenCalled();
-  });
-
-  it('이미지 업로드가 실패하면 실패 문구를 보여주고 전송되지 않는다', () => {
-    const utils = render(<FeedbackWritePage />);
-    fillForm(utils);
-    act(() => uploaderProps.onUploadStateChange?.(uploadState({ hasFailedImages: true })));
-
-    fireEvent.press(utils.getByText('이미지 업로드 실패'));
+    await fireEvent.press(utils.getByText('이미지 업로드 중...'));
 
     expect(mockCreateFeedback).not.toHaveBeenCalled();
   });
 
-  it('전송 중에는 "전송 중..."을 보여준다', () => {
+  it('이미지 업로드가 실패하면 실패 문구를 보여주고 전송되지 않는다', async () => {
+    const utils = await render(<FeedbackWritePage />);
+    await fillForm(utils);
+    await act(() => uploaderProps.onUploadStateChange?.(uploadState({ hasFailedImages: true })));
+
+    await fireEvent.press(utils.getByText('이미지 업로드 실패'));
+
+    expect(mockCreateFeedback).not.toHaveBeenCalled();
+  });
+
+  it('전송 중에는 "전송 중..."을 보여준다', async () => {
     mockUseCreateFeedback.mockReturnValue({ createFeedback: mockCreateFeedback, isLoading: true });
 
-    const { getByText } = render(<FeedbackWritePage />);
+    const { getByText } = await render(<FeedbackWritePage />);
 
     expect(getByText('전송 중...')).toBeTruthy();
   });
 
-  it('전송에 성공하면 이전 화면(문의 목록)으로 돌아간다', () => {
-    render(<FeedbackWritePage />);
+  it('전송에 성공하면 이전 화면(문의 목록)으로 돌아간다', async () => {
+    await render(<FeedbackWritePage />);
     const onSuccess = mockUseCreateFeedback.mock.calls[0][0] as () => void;
 
-    act(() => onSuccess());
+    await act(() => onSuccess());
 
     expect(mockBack).toHaveBeenCalled();
   });

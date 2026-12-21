@@ -35,7 +35,7 @@ beforeAll(() => {
 
 describe('useAppVersion', () => {
   it('현재 OS의 최신 버전 정보를 ["appVersion", OS] 키로 캐시한다', async () => {
-    const { result, queryClient } = renderHookWithProviders(() => useAppVersion());
+    const { result, queryClient } = await renderHookWithProviders(() => useAppVersion());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(makeAppVersion({ latestVersion: '1.3.0' }));
@@ -51,7 +51,7 @@ describe('useAppVersion', () => {
       })
     );
 
-    const { result } = renderHookWithProviders(() => useAppVersion());
+    const { result } = await renderHookWithProviders(() => useAppVersion());
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toContain('500');
@@ -89,7 +89,7 @@ describe('useAppVersion', () => {
       return null;
     };
 
-    render(
+    await render(
       <QueryClientProvider client={queryClient}>
         <Boundary>
           <Probe />

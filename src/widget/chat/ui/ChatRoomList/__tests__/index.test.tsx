@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { FlatList } from 'react-native';
-import { renderWithProviders as render } from '~/test-utils';
+import { renderWithProviders as render, getByType } from '~/test-utils';
 import Toast from 'react-native-toast-message';
 import { ChatRoomList } from '../index';
 import { resetNavigationLock } from '~/shared/lib/navigationGuard';
@@ -106,57 +106,57 @@ afterEach(() => {
 });
 
 describe('ChatRoomList', () => {
-  it('isError=true이고 캐시된 목록도 없으면 에러 상태를 표시한다', () => {
+  it('isError=true이고 캐시된 목록도 없으면 에러 상태를 표시한다', async () => {
     mockUseChatRooms.mockReturnValue(makeChatRoomsReturn({ isError: true }));
 
-    const { getByText } = render(<ChatRoomList />);
+    const { getByText } = await render(<ChatRoomList />);
 
     expect(getByText('오류가 발생했습니다')).toBeTruthy();
   });
 
-  it('에러 상태에서 다시 시도를 누르면 refetch한다', () => {
+  it('에러 상태에서 다시 시도를 누르면 refetch한다', async () => {
     const refetch = jest.fn();
     mockUseChatRooms.mockReturnValue(makeChatRoomsReturn({ isError: true, refetch }));
 
-    const { getByText } = render(<ChatRoomList />);
-    fireEvent.press(getByText('다시 시도'));
+    const { getByText } = await render(<ChatRoomList />);
+    await fireEvent.press(getByText('다시 시도'));
 
     expect(refetch).toHaveBeenCalled();
   });
 
-  it('isError=true여도 캐시된 목록이 있으면 목록을 계속 보여준다', () => {
+  it('isError=true여도 캐시된 목록이 있으면 목록을 계속 보여준다', async () => {
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({ isError: true, data: [{ roomId: 1, nickname: '방장1' }] })
     );
 
-    const { getByTestId, queryByText } = render(<ChatRoomList />);
+    const { getByTestId, queryByText } = await render(<ChatRoomList />);
 
     expect(getByTestId('room-1')).toBeTruthy();
     expect(queryByText('오류가 발생했습니다')).toBeNull();
   });
 
-  it('로딩 중에는 빈 상태 문구를 표시하지 않는다', () => {
+  it('로딩 중에는 빈 상태 문구를 표시하지 않는다', async () => {
     mockUseChatRooms.mockReturnValue(makeChatRoomsReturn({ data: [], isLoading: true }));
 
-    const { queryByText } = render(<ChatRoomList />);
+    const { queryByText } = await render(<ChatRoomList />);
 
     expect(queryByText('아직 채팅방이 없습니다')).toBeNull();
   });
 
-  it('캐시된 목록 없이 로딩 중이면 가운데에 로딩 표시를 보여준다', () => {
+  it('캐시된 목록 없이 로딩 중이면 가운데에 로딩 표시를 보여준다', async () => {
     mockUseChatRooms.mockReturnValue(makeChatRoomsReturn({ data: [], isLoading: true }));
 
-    const { getByTestId } = render(<ChatRoomList />);
+    const { getByTestId } = await render(<ChatRoomList />);
 
     expect(getByTestId('chat-room-list-loading')).toBeTruthy();
   });
 
-  it('캐시된 목록이 있는 상태에서 조회가 실패하면 목록을 유지하고 토스트로 알린다', () => {
+  it('캐시된 목록이 있는 상태에서 조회가 실패하면 목록을 유지하고 토스트로 알린다', async () => {
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({ isError: true, data: [{ roomId: 1, nickname: '방장1' }] })
     );
 
-    const { getByTestId } = render(<ChatRoomList />);
+    const { getByTestId } = await render(<ChatRoomList />);
 
     expect(getByTestId('room-1')).toBeTruthy();
     expect(Toast.show).toHaveBeenCalledWith(
@@ -164,32 +164,32 @@ describe('ChatRoomList', () => {
     );
   });
 
-  it('실패 상태가 이어지는 동안에는 토스트를 반복해서 띄우지 않는다', () => {
+  it('실패 상태가 이어지는 동안에는 토스트를 반복해서 띄우지 않는다', async () => {
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({ isError: true, data: [{ roomId: 1, nickname: '방장1' }] })
     );
 
-    const { rerender } = render(<ChatRoomList />);
-    rerender(<ChatRoomList />);
+    const { rerender } = await render(<ChatRoomList />);
+    await rerender(<ChatRoomList />);
 
     expect(Toast.show).toHaveBeenCalledTimes(1);
   });
 
-  it('캐시된 목록이 없으면 토스트 대신 에러 화면을 보여준다', () => {
+  it('캐시된 목록이 없으면 토스트 대신 에러 화면을 보여준다', async () => {
     mockUseChatRooms.mockReturnValue(makeChatRoomsReturn({ isError: true }));
 
-    render(<ChatRoomList />);
+    await render(<ChatRoomList />);
 
     expect(Toast.show).not.toHaveBeenCalled();
   });
 
-  it('채팅방이 없으면 빈 상태를 표시한다', () => {
-    const { getByText } = render(<ChatRoomList />);
+  it('채팅방이 없으면 빈 상태를 표시한다', async () => {
+    const { getByText } = await render(<ChatRoomList />);
 
     expect(getByText('아직 채팅방이 없습니다')).toBeTruthy();
   });
 
-  it('채팅방 목록을 렌더링한다', () => {
+  it('채팅방 목록을 렌더링한다', async () => {
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({
         data: [
@@ -199,20 +199,20 @@ describe('ChatRoomList', () => {
       })
     );
 
-    const { getByTestId } = render(<ChatRoomList />);
+    const { getByTestId } = await render(<ChatRoomList />);
 
     expect(getByTestId('room-1')).toBeTruthy();
     expect(getByTestId('room-2')).toBeTruthy();
   });
 
-  it('채팅방을 누르면 해당 채팅방으로 이동한다', () => {
+  it('채팅방을 누르면 해당 채팅방으로 이동한다', async () => {
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({ data: [{ roomId: 7, nickname: '방장' }] })
     );
 
-    const { getByTestId } = render(<ChatRoomList />);
+    const { getByTestId } = await render(<ChatRoomList />);
 
-    fireEvent.press(getByTestId('room-7'));
+    await fireEvent.press(getByTestId('room-7'));
 
     expect(mockPush).toHaveBeenCalledWith('/chatting/7');
   });
@@ -222,24 +222,24 @@ describe('ChatRoomList', () => {
       makeChatRoomsReturn({ data: [{ roomId: 7, nickname: '방장' }] })
     );
 
-    const { getByTestId } = render(<ChatRoomList />);
+    const { getByTestId } = await render(<ChatRoomList />);
 
-    fireEvent.press(getByTestId('room-7'));
+    await fireEvent.press(getByTestId('room-7'));
 
     expect(mockJoinRoom).toHaveBeenCalledWith(7);
     expect(mockGetChatRoomData).toHaveBeenCalledWith(7);
     await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalledTimes(1));
   });
 
-  it('채팅방을 빠르게 두 번 누르면 한 번만 이동한다', () => {
+  it('채팅방을 빠르게 두 번 누르면 한 번만 이동한다', async () => {
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({ data: [{ roomId: 7, nickname: '방장' }] })
     );
 
-    const { getByTestId } = render(<ChatRoomList />);
+    const { getByTestId } = await render(<ChatRoomList />);
 
-    fireEvent.press(getByTestId('room-7'));
-    fireEvent.press(getByTestId('room-7'));
+    await fireEvent.press(getByTestId('room-7'));
+    await fireEvent.press(getByTestId('room-7'));
 
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockJoinRoom).toHaveBeenCalledTimes(1);
@@ -252,9 +252,9 @@ describe('ChatRoomList', () => {
       makeChatRoomsReturn({ data: [{ roomId: 7, nickname: '방장' }] })
     );
 
-    const { getByTestId } = render(<ChatRoomList />);
+    const { getByTestId } = await render(<ChatRoomList />);
 
-    fireEvent.press(getByTestId('room-7'));
+    await fireEvent.press(getByTestId('room-7'));
 
     expect(mockPush).toHaveBeenCalledWith('/chatting/7');
     await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalledTimes(1));
@@ -301,10 +301,10 @@ describe('ChatRoomList', () => {
       ];
       mockGetChatRoomData.mockResolvedValueOnce({ product: null, messages: staleSnapshot });
 
-      const { getByTestId, queryClient } = render(<ChatRoomList />);
+      const { getByTestId, queryClient } = await render(<ChatRoomList />);
       queryClient.setQueryData(chatMessageKeys.room(roomId), asPages(freshCache));
 
-      fireEvent.press(getByTestId(`room-${roomId}`));
+      await fireEvent.press(getByTestId(`room-${roomId}`));
 
       await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalledTimes(1));
 
@@ -318,10 +318,10 @@ describe('ChatRoomList', () => {
       ];
       mockGetChatRoomData.mockResolvedValueOnce({ product: null, messages: freshSnapshot });
 
-      const { getByTestId, queryClient } = render(<ChatRoomList />);
+      const { getByTestId, queryClient } = await render(<ChatRoomList />);
       queryClient.setQueryData(chatMessageKeys.room(roomId), asPages(staleCache));
 
-      fireEvent.press(getByTestId(`room-${roomId}`));
+      await fireEvent.press(getByTestId(`room-${roomId}`));
 
       await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalledTimes(1));
 
@@ -334,9 +334,9 @@ describe('ChatRoomList', () => {
       const snapshot = [makeMessage({ messageId: 1 })];
       mockGetChatRoomData.mockResolvedValueOnce({ product: null, messages: snapshot });
 
-      const { getByTestId, queryClient } = render(<ChatRoomList />);
+      const { getByTestId, queryClient } = await render(<ChatRoomList />);
 
-      fireEvent.press(getByTestId(`room-${roomId}`));
+      await fireEvent.press(getByTestId(`room-${roomId}`));
 
       await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalledTimes(1));
 
@@ -350,10 +350,10 @@ describe('ChatRoomList', () => {
       ];
       mockGetChatRoomData.mockResolvedValueOnce({ product: null, messages: snapshot });
 
-      const { getByTestId, queryClient } = render(<ChatRoomList />);
+      const { getByTestId, queryClient } = await render(<ChatRoomList />);
       queryClient.setQueryData(chatMessageKeys.room(roomId), cache);
 
-      fireEvent.press(getByTestId(`room-${roomId}`));
+      await fireEvent.press(getByTestId(`room-${roomId}`));
 
       await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalledTimes(1));
 
@@ -368,10 +368,10 @@ describe('ChatRoomList', () => {
       ];
       mockGetChatRoomData.mockResolvedValueOnce({ product: null, messages: descendingSnapshot });
 
-      const { getByTestId, queryClient } = render(<ChatRoomList />);
+      const { getByTestId, queryClient } = await render(<ChatRoomList />);
       queryClient.setQueryData(chatMessageKeys.room(roomId), cache);
 
-      fireEvent.press(getByTestId(`room-${roomId}`));
+      await fireEvent.press(getByTestId(`room-${roomId}`));
 
       await waitFor(() => expect(mockGetChatRoomData).toHaveBeenCalledTimes(1));
 
@@ -382,14 +382,14 @@ describe('ChatRoomList', () => {
     });
   });
 
-  it('폴링·첫 로드 중에는 당겨서 새로고침 스피너를 띄우지 않는다', () => {
+  it('폴링·첫 로드 중에는 당겨서 새로고침 스피너를 띄우지 않는다', async () => {
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({ data: [{ roomId: 1, nickname: '방장' }], isLoading: true })
     );
 
-    const { UNSAFE_getByType } = render(<ChatRoomList />);
+    await render(<ChatRoomList />);
 
-    const refreshControl = UNSAFE_getByType(FlatList).props.refreshControl;
+    const refreshControl = getByType(FlatList).props.refreshControl;
     expect(refreshControl.props.refreshing).toBe(false);
   });
 
@@ -405,35 +405,35 @@ describe('ChatRoomList', () => {
       makeChatRoomsReturn({ data: [{ roomId: 1, nickname: '방장' }], refetch })
     );
 
-    const { UNSAFE_getByType } = render(<ChatRoomList />);
+    await render(<ChatRoomList />);
 
-    act(() => {
-      UNSAFE_getByType(FlatList).props.refreshControl.props.onRefresh();
+    await act(() => {
+      getByType(FlatList).props.refreshControl.props.onRefresh();
     });
-    expect(UNSAFE_getByType(FlatList).props.refreshControl.props.refreshing).toBe(true);
+    expect(getByType(FlatList).props.refreshControl.props.refreshing).toBe(true);
 
     await act(async () => {
       resolveRefetch();
     });
-    expect(UNSAFE_getByType(FlatList).props.refreshControl.props.refreshing).toBe(false);
+    expect(getByType(FlatList).props.refreshControl.props.refreshing).toBe(false);
   });
 
-  it('당겨서 새로고침 시 refetch가 호출된다', () => {
+  it('당겨서 새로고침 시 refetch가 호출된다', async () => {
     const refetch = jest.fn();
     mockUseChatRooms.mockReturnValue(
       makeChatRoomsReturn({ data: [{ roomId: 1, nickname: '방장' }], refetch })
     );
 
-    const { UNSAFE_getByType } = render(<ChatRoomList />);
+    await render(<ChatRoomList />);
 
-    const refreshControlElement = UNSAFE_getByType(FlatList).props.refreshControl;
+    const refreshControlElement = getByType(FlatList).props.refreshControl;
     refreshControlElement.props.onRefresh();
 
     expect(refetch).toHaveBeenCalled();
   });
 
-  it('useChatSocket을 autoConnect와 chatRoomQueryKey로 호출한다', () => {
-    render(<ChatRoomList />);
+  it('useChatSocket을 autoConnect와 chatRoomQueryKey로 호출한다', async () => {
+    await render(<ChatRoomList />);
 
     expect(mockUseChatSocket).toHaveBeenCalledWith({
       autoConnect: true,
@@ -441,12 +441,12 @@ describe('ChatRoomList', () => {
     });
   });
 
-  it('data가 undefined이면 빈 배열로 렌더링한다', () => {
+  it('data가 undefined이면 빈 배열로 렌더링한다', async () => {
     mockUseChatRooms.mockReturnValue(makeChatRoomsReturn({ data: undefined }));
 
-    const { UNSAFE_getByType } = render(<ChatRoomList />);
+    await render(<ChatRoomList />);
 
-    expect(UNSAFE_getByType(FlatList).props.data).toEqual([]);
+    expect(getByType(FlatList).props.data).toEqual([]);
   });
 
   describe('채팅방 삭제', () => {
@@ -456,35 +456,35 @@ describe('ChatRoomList', () => {
       );
     });
 
-    it('채팅방을 길게 누르면 삭제 확인 바텀시트를 표시한다', () => {
-      const { getByTestId, getByText } = render(
+    it('채팅방을 길게 누르면 삭제 확인 바텀시트를 표시한다', async () => {
+      const { getByTestId, getByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent(getByTestId('room-7'), 'longPress');
 
       expect(getByText('채팅방 나가기')).toBeTruthy();
     });
 
-    it('삭제를 확인하면 슬라이드 아웃 애니메이션이 끝난 뒤에 해당 roomId로 삭제 mutation을 호출한다', () => {
-      const { getByTestId, getByText } = render(
+    it('삭제를 확인하면 슬라이드 아웃 애니메이션이 끝난 뒤에 해당 roomId로 삭제 mutation을 호출한다', async () => {
+      const { getByTestId, getByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
 
       // 애니메이션이 API 응답과 무관하게 먼저 재생되어야 하므로, 이 시점에는 아직 mutation이 호출되지 않는다.
       expect(mockDeleteMutate).not.toHaveBeenCalled();
 
-      fireEvent.press(getByTestId('exit-complete-7'));
+      await fireEvent.press(getByTestId('exit-complete-7'));
 
       expect(mockDeleteMutate).toHaveBeenCalledWith(
         7,
@@ -492,153 +492,153 @@ describe('ChatRoomList', () => {
       );
     });
 
-    it('취소하면 삭제 mutation을 호출하지 않는다', () => {
-      const { getByTestId, getByText } = render(
+    it('취소하면 삭제 mutation을 호출하지 않는다', async () => {
+      const { getByTestId, getByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('닫기'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('닫기'));
 
       expect(mockDeleteMutate).not.toHaveBeenCalled();
     });
 
-    it('삭제를 확인하면 해당 채팅방이 슬라이드 아웃되는 동안에도 목록에는 남아있다', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
+    it('삭제를 확인하면 해당 채팅방이 슬라이드 아웃되는 동안에도 목록에는 남아있다', async () => {
+      const { getByTestId, getByText, queryByTestId } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
 
       expect(queryByTestId('room-7')).toBeTruthy();
       expect(queryByTestId('exit-complete-7')).toBeTruthy();
     });
 
-    it('슬라이드 아웃 애니메이션이 끝난 뒤에만 목록에서 해당 채팅방이 제거된다', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
+    it('슬라이드 아웃 애니메이션이 끝난 뒤에만 목록에서 해당 채팅방이 제거된다', async () => {
+      const { getByTestId, getByText, queryByTestId } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
-      fireEvent.press(getByTestId('exit-complete-7'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
+      await fireEvent.press(getByTestId('exit-complete-7'));
 
       expect(queryByTestId('room-7')).toBeNull();
     });
 
-    it('나가기가 실패하면 슬라이드 아웃으로 숨겼던 채팅방을 다시 표시한다', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
+    it('나가기가 실패하면 슬라이드 아웃으로 숨겼던 채팅방을 다시 표시한다', async () => {
+      const { getByTestId, getByText, queryByTestId } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
-      fireEvent.press(getByTestId('exit-complete-7'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
+      await fireEvent.press(getByTestId('exit-complete-7'));
       expect(queryByTestId('room-7')).toBeNull();
 
       const [, options] = mockDeleteMutate.mock.calls[0];
-      act(() => {
+      await act(() => {
         options.onError();
       });
 
       expect(queryByTestId('room-7')).toBeTruthy();
     });
 
-    it('삭제 진행 중(isPending)에는 버튼에 진행 중 문구를 표시한다', () => {
+    it('삭제 진행 중(isPending)에는 버튼에 진행 중 문구를 표시한다', async () => {
       mockUseDeleteChatRoom.mockReturnValue({ mutate: mockDeleteMutate, isPending: true });
 
-      const { getByTestId, getByText, queryByText } = render(
+      const { getByTestId, getByText, queryByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent(getByTestId('room-7'), 'longPress');
 
       expect(getByText('나가는 중...')).toBeTruthy();
       expect(queryByText('채팅방 나가기')).toBeNull();
     });
 
-    it('채팅방 나가기를 누르면 확인 모달을 띄우고, 취소하면 나가지 않는다', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
+    it('채팅방 나가기를 누르면 확인 모달을 띄우고, 취소하면 나가지 않는다', async () => {
+      const { getByTestId, getByText, queryByTestId } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
 
       expect(getByText('채팅방을 나가시겠습니까?')).toBeTruthy();
       expect(queryByTestId('exit-complete-7')).toBeNull();
 
-      fireEvent.press(getByText('취소'));
+      await fireEvent.press(getByText('취소'));
 
       expect(queryByTestId('exit-complete-7')).toBeNull();
       expect(mockDeleteMutate).not.toHaveBeenCalled();
     });
 
-    it('이미 취소되어 삭제 대상이 없는 상태에서 확인을 다시 눌러도 아무 일도 일어나지 않는다', () => {
-      const { getByTestId, getByText } = render(
+    it('이미 취소되어 삭제 대상이 없는 상태에서 확인을 다시 눌러도 아무 일도 일어나지 않는다', async () => {
+      const { getByTestId, getByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent(getByTestId('room-7'), 'longPress');
       // 애니메이션이 끝나기 전 바텀시트 컨텐츠가 남아있는 동안, 확인 버튼을 두 번 누른다.
       // 두 번째 클릭 시점에는 이미 deleteTargetRoomId가 null이므로 조기 반환되어야 한다.
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
 
       expect(mockDeleteMutate).not.toHaveBeenCalled();
       // exitingRoomId가 최초 클릭 값 그대로 유지되어 여전히 슬라이드 아웃 중이어야 한다.
       expect(getByTestId('exit-complete-7')).toBeTruthy();
     });
 
-    it('나가기 실패 콜백이 두 번 호출되어도(이미 복원된 뒤) 목록 상태가 안전하게 유지된다', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
+    it('나가기 실패 콜백이 두 번 호출되어도(이미 복원된 뒤) 목록 상태가 안전하게 유지된다', async () => {
+      const { getByTestId, getByText, queryByTestId } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
-      fireEvent.press(getByTestId('exit-complete-7'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
+      await fireEvent.press(getByTestId('exit-complete-7'));
       expect(queryByTestId('room-7')).toBeNull();
 
       const [, options] = mockDeleteMutate.mock.calls[0];
-      act(() => {
+      await act(() => {
         options.onError();
       });
       expect(queryByTestId('room-7')).toBeTruthy();
 
       // 이미 복원되어 hiddenRoomIds에 해당 roomId가 없는 상태에서 onError가 다시 호출되어도
       // (예: 재시도 실패 등) 상태가 그대로 유지되어야 한다.
-      act(() => {
+      await act(() => {
         options.onError();
       });
       expect(queryByTestId('room-7')).toBeTruthy();
@@ -652,23 +652,23 @@ describe('ChatRoomList', () => {
       );
     });
 
-    it('나가기 완료 후 같은 roomId가 서버 목록에 다시 나타나면(재참여) 화면에 다시 표시한다', () => {
-      const { getByTestId, getByText, queryByTestId, rerender } = render(
+    it('나가기 완료 후 같은 roomId가 서버 목록에 다시 나타나면(재참여) 화면에 다시 표시한다', async () => {
+      const { getByTestId, getByText, queryByTestId, rerender } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
-      fireEvent.press(getByTestId('exit-complete-7'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
+      await fireEvent.press(getByTestId('exit-complete-7'));
       expect(queryByTestId('room-7')).toBeNull();
 
       // 나가기 요청이 서버에 성공적으로 반영됨
       const [, options] = mockDeleteMutate.mock.calls[0];
-      act(() => {
+      await act(() => {
         options.onSuccess();
       });
 
@@ -676,7 +676,7 @@ describe('ChatRoomList', () => {
       mockUseChatRooms.mockReturnValue(
         makeChatRoomsReturn({ data: [{ roomId: 7, nickname: '방장' }] })
       );
-      rerender(
+      await rerender(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
@@ -686,25 +686,25 @@ describe('ChatRoomList', () => {
       expect(queryByTestId('room-7')).toBeTruthy();
     });
 
-    it('나가기 요청 응답을 아직 기다리는 중이면(pending) 목록에 남아있어도 되살리지 않는다', () => {
-      const { getByTestId, getByText, queryByTestId, rerender } = render(
+    it('나가기 요청 응답을 아직 기다리는 중이면(pending) 목록에 남아있어도 되살리지 않는다', async () => {
+      const { getByTestId, getByText, queryByTestId, rerender } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('채팅방 나가기'));
-      fireEvent.press(getByText('나가기'));
-      fireEvent.press(getByTestId('exit-complete-7'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('채팅방 나가기'));
+      await fireEvent.press(getByText('나가기'));
+      await fireEvent.press(getByTestId('exit-complete-7'));
       expect(queryByTestId('room-7')).toBeNull();
 
       // onSuccess/onError가 아직 오지 않은 상태에서 폴링 응답이 먼저 도착해 목록에 그대로 남아있다
       mockUseChatRooms.mockReturnValue(
         makeChatRoomsReturn({ data: [{ roomId: 7, nickname: '방장' }] })
       );
-      rerender(
+      await rerender(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
@@ -724,76 +724,76 @@ describe('ChatRoomList', () => {
       );
     });
 
-    it('메뉴를 열면 차단하기/신고하기/채팅방 나가기 항목을 표시한다', () => {
-      const { getByTestId, getByText } = render(
+    it('메뉴를 열면 차단하기/신고하기/채팅방 나가기 항목을 표시한다', async () => {
+      const { getByTestId, getByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent(getByTestId('room-7'), 'longPress');
 
       expect(getByText('차단하기')).toBeTruthy();
       expect(getByText('신고하기')).toBeTruthy();
       expect(getByText('채팅방 나가기')).toBeTruthy();
     });
 
-    it('차단하기를 누르면 상대방 닉네임으로 확인 AlertModal을 띄운다', () => {
-      const { getByTestId, getByText } = render(
+    it('차단하기를 누르면 상대방 닉네임으로 확인 AlertModal을 띄운다', async () => {
+      const { getByTestId, getByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('차단하기'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('차단하기'));
 
       expect(getByText('광산주민님을 차단하시겠습니까?')).toBeTruthy();
     });
 
-    it('차단 확인 AlertModal에서 차단을 누르면 block.mutate를 호출한다', () => {
-      const { getByTestId, getByText } = render(
+    it('차단 확인 AlertModal에서 차단을 누르면 block.mutate를 호출한다', async () => {
+      const { getByTestId, getByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('차단하기'));
-      fireEvent.press(getByText('차단'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('차단하기'));
+      await fireEvent.press(getByText('차단'));
 
       expect(mockBlockMutate).toHaveBeenCalled();
     });
 
-    it('차단 확인 AlertModal에서 취소를 누르면 block.mutate를 호출하지 않고 닫힌다', () => {
-      const { getByTestId, getByText, queryByText } = render(
+    it('차단 확인 AlertModal에서 취소를 누르면 block.mutate를 호출하지 않고 닫힌다', async () => {
+      const { getByTestId, getByText, queryByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('차단하기'));
-      fireEvent.press(getByText('취소'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('차단하기'));
+      await fireEvent.press(getByText('취소'));
 
       expect(mockBlockMutate).not.toHaveBeenCalled();
       expect(queryByText('광산주민님을 차단하시겠습니까?')).toBeNull();
     });
 
     it('신고하기를 누르면 메뉴를 닫고 해당 사용자의 memberId로 신고 페이지로 이동한다', async () => {
-      const { getByTestId, getByText, queryByText } = render(
+      const { getByTestId, getByText, queryByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
-      fireEvent.press(getByText('신고하기'));
+      await fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent.press(getByText('신고하기'));
 
       expect(mockPush).toHaveBeenCalledWith('/report?memberId=42');
 
@@ -804,17 +804,17 @@ describe('ChatRoomList', () => {
     }, 15000);
 
     it('메뉴에서 닫기를 누르면 메뉴가 닫힌다', async () => {
-      const { getByTestId, getByText, queryByText } = render(
+      const { getByTestId, getByText, queryByText } = await render(
         <>
           <ChatRoomList />
           <BottomSheetPortalOutlet />
         </>
       );
 
-      fireEvent(getByTestId('room-7'), 'longPress');
+      await fireEvent(getByTestId('room-7'), 'longPress');
       expect(getByText('차단하기')).toBeTruthy();
 
-      fireEvent.press(getByText('닫기'));
+      await fireEvent.press(getByText('닫기'));
 
       // 위와 동일하게 바텀시트 닫힘 애니메이션 완료를 기다리는 시간 여유를 크게 둔다.
       await waitFor(() => expect(queryByText('차단하기')).toBeNull(), { timeout: 10000 });

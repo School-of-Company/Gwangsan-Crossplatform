@@ -30,7 +30,7 @@ describe('useGetAlertList', () => {
       const alerts = [makeAlert()];
       mockGetAlertList.mockResolvedValue(alerts);
 
-      const { result } = renderHookWithProviders(() => useGetAlertList());
+      const { result } = await renderHookWithProviders(() => useGetAlertList());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -43,7 +43,7 @@ describe('useGetAlertList', () => {
     it('queryKey가 [alertList] 형태이다', async () => {
       mockGetAlertList.mockResolvedValue([]);
 
-      const { queryClient } = renderHookWithProviders(() => useGetAlertList());
+      const { queryClient } = await renderHookWithProviders(() => useGetAlertList());
 
       await waitFor(() => expect(queryClient.getQueryState(['alertList'])).toBeDefined());
     });
@@ -53,7 +53,7 @@ describe('useGetAlertList', () => {
     it('API 실패 시 error 상태가 된다', async () => {
       mockGetAlertList.mockRejectedValue(new Error('Not found'));
 
-      const { result } = renderHookWithProviders(() => useGetAlertList());
+      const { result } = await renderHookWithProviders(() => useGetAlertList());
 
       await waitFor(() => expect(result.current.isError).toBe(true));
 
@@ -62,10 +62,10 @@ describe('useGetAlertList', () => {
   });
 
   describe('로딩 상태', () => {
-    it('초기에 isLoading이 true이다', () => {
+    it('초기에 isLoading이 true이다', async () => {
       mockGetAlertList.mockReturnValue(new Promise(() => {}));
 
-      const { result } = renderHookWithProviders(() => useGetAlertList());
+      const { result } = await renderHookWithProviders(() => useGetAlertList());
 
       expect(result.current.isLoading).toBe(true);
     });

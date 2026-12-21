@@ -11,6 +11,7 @@ import {
 } from '../messageRenderer';
 import type { ChatMessageResponse } from '../../model/chatTypes';
 import type { UseImageLoaderReturn } from '../../model/useImageLoader';
+import { getAllByType } from '~/test-utils';
 
 const baseMessage: ChatMessageResponse = {
   messageId: 1,
@@ -46,7 +47,7 @@ const createImageLoader = (
   ...overrides,
 });
 
-const renderNode = (node: React.ReactNode) => render(<>{node}</>);
+const renderNode = async (node: React.ReactNode) => await render(<>{node}</>);
 
 describe('formatMessageTime', () => {
   it('createdAt을 ko-KR 시:분 형식 문자열로 변환한다', () => {
@@ -101,8 +102,8 @@ describe('formatDateDividerLabel', () => {
 });
 
 describe('renderMessageText', () => {
-  it('TEXT 타입이고 content가 있으면 텍스트를 렌더링한다', () => {
-    const { getByText } = renderNode(renderMessageText(baseMessage, config));
+  it('TEXT 타입이고 content가 있으면 텍스트를 렌더링한다', async () => {
+    const { getByText } = await renderNode(renderMessageText(baseMessage, config));
 
     expect(getByText('안녕하세요')).toBeTruthy();
   });
@@ -141,59 +142,53 @@ describe('renderMessageImages', () => {
     expect(renderMessageImages(message, createImageLoader(), config)).toBeNull();
   });
 
-  it('정상 이미지는 Image로 렌더링하고 content가 있으면 텍스트도 표시한다', () => {
+  it('정상 이미지는 Image로 렌더링하고 content가 있으면 텍스트도 표시한다', async () => {
     const imageLoader = createImageLoader();
-    const { UNSAFE_getAllByType, getByText } = renderNode(
-      renderMessageImages(imageMessage, imageLoader, config)
-    );
+    const { getByText } = await renderNode(renderMessageImages(imageMessage, imageLoader, config));
 
     const { Image } = require('expo-image');
-    expect(UNSAFE_getAllByType(Image)).toHaveLength(2);
+    expect(getAllByType(Image)).toHaveLength(2);
     expect(getByText('사진 설명')).toBeTruthy();
   });
 
-  it('에러가 발생한 이미지는 에러 플레이스홀더를 렌더링한다', () => {
+  it('에러가 발생한 이미지는 에러 플레이스홀더를 렌더링한다', async () => {
     const imageLoader = createImageLoader({
       hasImageError: jest.fn((imageId: number) => imageId === 1),
     });
 
-    const { getByText, UNSAFE_getAllByType } = renderNode(
-      renderMessageImages(imageMessage, imageLoader, config)
-    );
+    const { getByText } = await renderNode(renderMessageImages(imageMessage, imageLoader, config));
 
     const { Image } = require('expo-image');
     expect(getByText('이미지 로드 실패')).toBeTruthy();
-    expect(UNSAFE_getAllByType(Image)).toHaveLength(1);
+    expect(getAllByType(Image)).toHaveLength(1);
   });
 
-  it('로딩 중인 이미지는 로딩 인디케이터를 표시한다', () => {
+  it('로딩 중인 이미지는 로딩 인디케이터를 표시한다', async () => {
     const imageLoader = createImageLoader({
       isImageLoading: jest.fn((imageId: number) => imageId === 2),
     });
 
-    const { UNSAFE_getAllByType } = renderNode(
-      renderMessageImages(imageMessage, imageLoader, config)
-    );
+    await renderNode(renderMessageImages(imageMessage, imageLoader, config));
 
     const { ActivityIndicator } = require('react-native');
-    expect(UNSAFE_getAllByType(ActivityIndicator)).toHaveLength(1);
+    expect(getAllByType(ActivityIndicator)).toHaveLength(1);
   });
 
-  it('content가 없으면 텍스트를 렌더링하지 않는다', () => {
+  it('content가 없으면 텍스트를 렌더링하지 않는다', async () => {
     const message = { ...imageMessage, content: null };
-    const { queryByText } = renderNode(renderMessageImages(message, createImageLoader(), config));
+    const { queryByText } = await renderNode(
+      renderMessageImages(message, createImageLoader(), config)
+    );
 
     expect(queryByText('사진 설명')).toBeNull();
   });
 
-  it('Image의 onLoadStart/onLoadEnd/onError가 imageLoader 핸들러를 호출한다', () => {
+  it('Image의 onLoadStart/onLoadEnd/onError가 imageLoader 핸들러를 호출한다', async () => {
     const imageLoader = createImageLoader();
-    const { UNSAFE_getAllByType } = renderNode(
-      renderMessageImages(imageMessage, imageLoader, config)
-    );
+    await renderNode(renderMessageImages(imageMessage, imageLoader, config));
 
     const { Image } = require('expo-image');
-    const images = UNSAFE_getAllByType(Image);
+    const images = getAllByType(Image);
 
     images[0].props.onLoadStart();
     images[0].props.onLoadEnd();
@@ -204,13 +199,13 @@ describe('renderMessageImages', () => {
     expect(imageLoader.handleImageError).toHaveBeenCalledWith(1);
   });
 
-  it('사진을 누르면 전체 이미지 URL 목록과 누른 위치를 onImagePress로 전달한다', () => {
+  it('사진을 누르면 전체 이미지 URL 목록과 누른 위치를 onImagePress로 전달한다', async () => {
     const onImagePress = jest.fn();
-    const { getAllByRole } = renderNode(
+    const { getAllByRole } = await renderNode(
       renderMessageImages(imageMessage, createImageLoader(), config, onImagePress)
     );
 
-    fireEvent.press(getAllByRole('imagebutton')[1]);
+    await fireEvent.press(getAllByRole('imagebutton')[1]);
 
     expect(onImagePress).toHaveBeenCalledWith(
       ['https://example.com/1.png', 'https://example.com/2.png'],
@@ -220,7 +215,7 @@ describe('renderMessageImages', () => {
 });
 
 describe('renderMessageContent', () => {
-  it('IMAGE 타입이며 images가 있으면 renderMessageImages 결과를 반환한다', () => {
+  it('IMAGE 타입이며 images가 있으면 renderMessageImages 결과를 반환한다', async () => {
     const message: ChatMessageResponse = {
       ...baseMessage,
       messageType: 'IMAGE',
@@ -228,16 +223,14 @@ describe('renderMessageContent', () => {
       images: [{ imageId: 1, imageUrl: 'https://example.com/1.png' }],
     };
 
-    const { UNSAFE_getAllByType } = renderNode(
-      renderMessageContent(message, createImageLoader(), config)
-    );
+    await renderNode(renderMessageContent(message, createImageLoader(), config));
 
     const { Image } = require('expo-image');
-    expect(UNSAFE_getAllByType(Image)).toHaveLength(1);
+    expect(getAllByType(Image)).toHaveLength(1);
   });
 
-  it('TEXT 타입이며 content가 있으면 renderMessageText 결과를 반환한다', () => {
-    const { getByText } = renderNode(
+  it('TEXT 타입이며 content가 있으면 renderMessageText 결과를 반환한다', async () => {
+    const { getByText } = await renderNode(
       renderMessageContent(baseMessage, createImageLoader(), config)
     );
 

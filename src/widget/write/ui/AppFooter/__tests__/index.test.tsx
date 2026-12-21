@@ -37,35 +37,35 @@ jest.mock('../../WriteEntryModal', () => ({
 }));
 
 describe('AppFooter', () => {
-  it('Footer를 렌더링하고 모달은 기본적으로 보이지 않는다', () => {
-    const { getByTestId, queryByText } = render(<AppFooter {...mockTabBarProps} />);
+  it('Footer를 렌더링하고 모달은 기본적으로 보이지 않는다', async () => {
+    const { getByTestId, queryByText } = await render(<AppFooter {...mockTabBarProps} />);
 
     expect(getByTestId('footer-write-button')).toBeTruthy();
     expect(queryByText('모달 열림')).toBeNull();
   });
 
-  it('글쓰기 버튼을 누르면 WriteEntryModal이 보인다', () => {
-    const { getByTestId, getByText } = render(<AppFooter {...mockTabBarProps} />);
+  it('글쓰기 버튼을 누르면 WriteEntryModal이 보인다', async () => {
+    const { getByTestId, getByText } = await render(<AppFooter {...mockTabBarProps} />);
 
-    fireEvent.press(getByTestId('footer-write-button'));
+    await fireEvent.press(getByTestId('footer-write-button'));
 
     expect(getByText('모달 열림')).toBeTruthy();
   });
 
-  it('모달의 onClose가 호출되면 모달이 닫힌다', () => {
-    const { getByTestId, queryByText } = render(<AppFooter {...mockTabBarProps} />);
+  it('모달의 onClose가 호출되면 모달이 닫힌다', async () => {
+    const { getByTestId, queryByText } = await render(<AppFooter {...mockTabBarProps} />);
 
-    fireEvent.press(getByTestId('footer-write-button'));
+    await fireEvent.press(getByTestId('footer-write-button'));
     expect(queryByText('모달 열림')).toBeTruthy();
 
-    fireEvent.press(getByTestId('modal-close-button'));
+    await fireEvent.press(getByTestId('modal-close-button'));
 
     expect(queryByText('모달 열림')).toBeNull();
   });
 
-  it('안 읽은 수 조회가 실패해도 앱 전체를 에러 화면으로 바꾸지 않도록 조회한다(#740)', () => {
+  it('안 읽은 수 조회가 실패해도 앱 전체를 에러 화면으로 바꾸지 않도록 조회한다(#740)', async () => {
     const { useChatRooms } = jest.requireMock('~/entity/chat');
-    render(<AppFooter {...mockTabBarProps} />);
+    await render(<AppFooter {...mockTabBarProps} />);
 
     expect(useChatRooms).toHaveBeenCalledWith({ throwOnError: false });
   });

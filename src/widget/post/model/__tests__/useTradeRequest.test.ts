@@ -64,13 +64,13 @@ describe('useTradeRequest', () => {
       mockRequestTrade.mockReturnValue(new Promise((r) => (resolveRequest = r)));
       mockNavigateToRoom.mockResolvedValue(undefined);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
       let first!: Promise<void>;
       let second!: Promise<void>;
-      act(() => {
+      await act(() => {
         first = result.current.handleTradeRequest();
         second = result.current.handleTradeRequest();
       });
@@ -85,8 +85,8 @@ describe('useTradeRequest', () => {
   });
 
   describe('초기 상태', () => {
-    it('isLoading이 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('isLoading이 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -99,7 +99,7 @@ describe('useTradeRequest', () => {
     it('requestTrade를 올바른 파라미터로 호출한다', async () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 10 });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -116,7 +116,7 @@ describe('useTradeRequest', () => {
     it('성공 Toast를 표시한다', async () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 10 });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -132,7 +132,7 @@ describe('useTradeRequest', () => {
     it('roomId가 있으면 채팅방으로 바로 이동한다', async () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 10 });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -147,7 +147,7 @@ describe('useTradeRequest', () => {
     it('roomId가 없으면 navigateToChat으로 이동한다', async () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 0 });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -162,7 +162,7 @@ describe('useTradeRequest', () => {
     it('요청 완료 후 isLoading이 false로 돌아온다', async () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 10 });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -180,7 +180,7 @@ describe('useTradeRequest', () => {
       const navError = new Error('이동 실패');
       mockNavigateToChat.mockRejectedValue(navError);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -195,7 +195,7 @@ describe('useTradeRequest', () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 0 });
       mockNavigateToChat.mockRejectedValue(new Error('이동 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -216,7 +216,7 @@ describe('useTradeRequest', () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 0 });
       mockNavigateToChat.mockRejectedValue('문자열 에러');
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -236,12 +236,12 @@ describe('useTradeRequest', () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 0 });
       mockNavigateToChat.mockRejectedValue(new Error('이동 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
       await expect(
-        act(async () => {
+        await act(async () => {
           await result.current.handleTradeRequest();
         })
       ).resolves.not.toThrow();
@@ -252,7 +252,7 @@ describe('useTradeRequest', () => {
     it('requestTrade 실패 시 에러 Toast를 표시한다', async () => {
       mockRequestTrade.mockRejectedValue(new Error('거래 신청 실패했습니다'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -276,7 +276,7 @@ describe('useTradeRequest', () => {
     it('requestTrade 실패 시 기본 메시지를 표시한다 (Error 인스턴스가 아닌 경우)', async () => {
       mockRequestTrade.mockRejectedValue('알 수 없는 에러');
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -296,7 +296,7 @@ describe('useTradeRequest', () => {
     it('requestTrade 실패 시 에러를 다시 throw한다', async () => {
       mockRequestTrade.mockRejectedValue(new Error('실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -308,7 +308,7 @@ describe('useTradeRequest', () => {
     it('요청 실패 후 isLoading이 false로 돌아온다', async () => {
       mockRequestTrade.mockRejectedValue(new Error('실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -334,11 +334,11 @@ describe('useTradeRequest', () => {
           })
       );
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
-      act(() => {
+      await act(() => {
         result.current.handleTradeRequest();
       });
 
@@ -366,11 +366,11 @@ describe('useTradeRequest', () => {
           })
       );
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
-      act(() => {
+      await act(() => {
         result.current.handleTradeRequest();
       });
 
@@ -388,7 +388,7 @@ describe('useTradeRequest', () => {
     it('요청 성공 후 hasPendingRequest가 true가 되고 저장소에 기록한다', async () => {
       mockRequestTrade.mockResolvedValue({ success: true, roomId: 10 });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -403,7 +403,7 @@ describe('useTradeRequest', () => {
     it('저장소에 대기중 기록이 있으면 hasPendingRequest가 true로 시작하고 재요청 시 requestTrade를 호출하지 않는다', async () => {
       mockGetItem.mockResolvedValue('true');
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -419,7 +419,7 @@ describe('useTradeRequest', () => {
 
   describe('유효하지 않은 파라미터', () => {
     it('productId가 없으면 requestTrade를 호출하지 않고 에러 Toast를 표시한다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: undefined, sellerId: 2 })
       );
 
@@ -434,7 +434,7 @@ describe('useTradeRequest', () => {
     });
 
     it('sellerId가 없으면 requestTrade를 호출하지 않고 에러 Toast를 표시한다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: undefined })
       );
 
@@ -449,7 +449,7 @@ describe('useTradeRequest', () => {
     });
 
     it('sellerId가 없으면 withdrawTrade를 호출하지 않고 에러 Toast를 표시한다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: undefined })
       );
 
@@ -469,7 +469,7 @@ describe('useTradeRequest', () => {
       mockGetItem.mockResolvedValue('true');
       mockWithdrawTrade.mockResolvedValue(undefined);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -489,7 +489,7 @@ describe('useTradeRequest', () => {
       mockGetItem.mockResolvedValue('true');
       mockWithdrawTrade.mockResolvedValue(undefined);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -507,7 +507,7 @@ describe('useTradeRequest', () => {
       mockGetItem.mockResolvedValue('true');
       mockWithdrawTrade.mockResolvedValue(undefined);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -526,7 +526,7 @@ describe('useTradeRequest', () => {
       mockGetItem.mockResolvedValue('true');
       mockWithdrawTrade.mockRejectedValue(new Error('거래 완료 요청자가 아닙니다.'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 
@@ -554,7 +554,7 @@ describe('useTradeRequest', () => {
       mockGetItem.mockResolvedValue('true');
       mockWithdrawTrade.mockResolvedValue(undefined);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeRequest({ productId: 1, sellerId: 2 })
       );
 

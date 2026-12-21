@@ -53,8 +53,8 @@ describe('useChatInput', () => {
   const onSendMessage = jest.fn();
 
   describe('초기 상태', () => {
-    it('textMessage는 빈 문자열, selectedImages는 빈 배열이다', () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+    it('textMessage는 빈 문자열, selectedImages는 빈 배열이다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       expect(result.current.textMessage).toBe('');
       expect(result.current.selectedImages).toEqual([]);
@@ -66,54 +66,54 @@ describe('useChatInput', () => {
   });
 
   describe('canSend', () => {
-    it('textMessage와 selectedImages가 모두 비어있으면 false이다', () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+    it('textMessage와 selectedImages가 모두 비어있으면 false이다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       expect(result.current.canSend).toBe(false);
     });
 
-    it('textMessage가 있으면 canSend가 true이다', () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+    it('textMessage가 있으면 canSend가 true이다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
-      act(() => result.current.updateMessage('안녕'));
+      await act(() => result.current.updateMessage('안녕'));
 
       expect(result.current.canSend).toBe(true);
     });
 
-    it('공백만 있으면 canSend가 false이다', () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+    it('공백만 있으면 canSend가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
-      act(() => result.current.updateMessage('   '));
+      await act(() => result.current.updateMessage('   '));
 
       expect(result.current.canSend).toBe(false);
     });
 
-    it('disabled=true이면 텍스트가 있어도 canSend가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('disabled=true이면 텍스트가 있어도 canSend가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatInput({ onSendMessage, disabled: true })
       );
 
-      act(() => result.current.updateMessage('안녕'));
+      await act(() => result.current.updateMessage('안녕'));
 
       expect(result.current.canSend).toBe(false);
     });
   });
 
   describe('updateMessage', () => {
-    it('textMessage를 업데이트한다', () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+    it('textMessage를 업데이트한다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
-      act(() => result.current.updateMessage('새 메시지'));
+      await act(() => result.current.updateMessage('새 메시지'));
 
       expect(result.current.textMessage).toBe('새 메시지');
     });
   });
 
   describe('removeImage', () => {
-    it('존재하지 않는 imageId로 removeImage를 호출해도 안전하다', () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+    it('존재하지 않는 imageId로 removeImage를 호출해도 안전하다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
-      act(() => result.current.removeImage(999));
+      await act(() => result.current.removeImage(999));
 
       expect(result.current.selectedImages).toEqual([]);
     });
@@ -128,7 +128,7 @@ describe('useChatInput', () => {
         assets: [{ uri: 'file://7.jpg' }],
       });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -136,7 +136,7 @@ describe('useChatInput', () => {
 
       expect(result.current.selectedImages).toHaveLength(1);
 
-      act(() => result.current.removeImage(7));
+      await act(() => result.current.removeImage(7));
 
       expect(result.current.selectedImages).toEqual([]);
     });
@@ -144,7 +144,7 @@ describe('useChatInput', () => {
 
   describe('handleSendMessage', () => {
     it('canSend가 false이면 onSendMessage를 호출하지 않는다', async () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleSendMessage();
@@ -154,9 +154,9 @@ describe('useChatInput', () => {
     });
 
     it('텍스트가 있으면 onSendMessage를 호출하고 textMessage를 초기화한다', async () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
-      act(() => result.current.updateMessage('보낼 메시지'));
+      await act(() => result.current.updateMessage('보낼 메시지'));
 
       await act(async () => {
         await result.current.handleSendMessage();
@@ -167,9 +167,9 @@ describe('useChatInput', () => {
     });
 
     it('앞뒤 공백은 trim하여 전달한다', async () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
-      act(() => result.current.updateMessage('  텍스트  '));
+      await act(() => result.current.updateMessage('  텍스트  '));
 
       await act(async () => {
         await result.current.handleSendMessage();
@@ -188,7 +188,7 @@ describe('useChatInput', () => {
         assets: [{ uri: 'file://5.jpg' }],
       });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -209,11 +209,11 @@ describe('useChatInput', () => {
   });
 
   describe('resetInput', () => {
-    it('모든 상태를 초기화한다', () => {
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+    it('모든 상태를 초기화한다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
-      act(() => result.current.updateMessage('텍스트'));
-      act(() => result.current.resetInput());
+      await act(() => result.current.updateMessage('텍스트'));
+      await act(() => result.current.resetInput());
 
       expect(result.current.textMessage).toBe('');
       expect(result.current.selectedImages).toEqual([]);
@@ -224,7 +224,7 @@ describe('useChatInput', () => {
 
   describe('handleImagePicker', () => {
     it('disabled=true이면 아무것도 하지 않는다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatInput({ onSendMessage, disabled: true })
       );
 
@@ -238,7 +238,7 @@ describe('useChatInput', () => {
     it('권한이 없으면 이미지를 추가하지 않고 권한 안내를 표시한다', async () => {
       mockRequestPermission.mockResolvedValue({ granted: false });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -254,12 +254,12 @@ describe('useChatInput', () => {
     it('closePermissionAlert를 호출하면 권한 안내가 사라진다', async () => {
       mockRequestPermission.mockResolvedValue({ granted: false });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
       });
-      act(() => result.current.closePermissionAlert());
+      await act(() => result.current.closePermissionAlert());
 
       expect(result.current.permissionAlertMessage).toBeNull();
     });
@@ -268,7 +268,7 @@ describe('useChatInput', () => {
       mockRequestPermission.mockResolvedValue({ granted: true });
       mockLaunchImageLibrary.mockResolvedValue({ canceled: true, assets: [] });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -287,7 +287,7 @@ describe('useChatInput', () => {
         assets: [{ uri: 'file://photo.jpg' }],
       });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -304,7 +304,7 @@ describe('useChatInput', () => {
       mockRequestPermission.mockResolvedValue({ granted: true });
       mockLaunchImageLibrary.mockRejectedValue(new Error('picker error'));
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -322,7 +322,7 @@ describe('useChatInput', () => {
         assets: [{ uri: 'file://photo.jpg' }],
       });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -341,12 +341,12 @@ describe('useChatInput', () => {
         assets: [{ uri: 'file://photo.jpg' }],
       });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
       });
-      act(() => result.current.closeUploadErrorAlert());
+      await act(() => result.current.closeUploadErrorAlert());
 
       expect(result.current.isUploadErrorAlertVisible).toBe(false);
     });
@@ -362,7 +362,7 @@ describe('useChatInput', () => {
         assets: [{ uri: 'file://cam.jpg' }],
       });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -379,7 +379,7 @@ describe('useChatInput', () => {
       mockActionSheetCamera();
       mockRequestCameraPermission.mockResolvedValue({ granted: false });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -399,7 +399,7 @@ describe('useChatInput', () => {
           callback(0);
         });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -419,7 +419,7 @@ describe('useChatInput', () => {
       mockRequestPermission.mockResolvedValue({ granted: true });
       mockLaunchImageLibrary.mockResolvedValue({ canceled: true, assets: [] });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       await act(async () => {
         await result.current.handleImagePicker();
@@ -442,7 +442,7 @@ describe('useChatInput', () => {
         assets: [{ uri: 'file://1.jpg' }],
       });
 
-      const { result } = renderHookWithProviders(() => useChatInput({ onSendMessage }));
+      const { result } = await renderHookWithProviders(() => useChatInput({ onSendMessage }));
 
       for (let i = 0; i < 5; i++) {
         mockMutateAsync.mockResolvedValueOnce({

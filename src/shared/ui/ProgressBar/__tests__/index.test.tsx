@@ -53,19 +53,19 @@ const layout = (root: any) =>
   });
 
 describe('ProgressBar', () => {
-  it('"밝기" 라벨을 렌더링한다', () => {
-    const { getByText } = render(<ProgressBar value={50} onChange={jest.fn()} />);
+  it('"밝기" 라벨을 렌더링한다', async () => {
+    const { getByText } = await render(<ProgressBar value={50} onChange={jest.fn()} />);
     expect(getByText('밝기')).toBeTruthy();
   });
 
-  it('value prop이 바뀌어도 에러 없이 다시 렌더링된다', () => {
-    const { rerender, getByText } = render(<ProgressBar value={20} onChange={jest.fn()} />);
-    expect(() => rerender(<ProgressBar value={80} onChange={jest.fn()} />)).not.toThrow();
+  it('value prop이 바뀌어도 에러 없이 다시 렌더링된다', async () => {
+    const { rerender, getByText } = await render(<ProgressBar value={20} onChange={jest.fn()} />);
+    await rerender(<ProgressBar value={80} onChange={jest.fn()} />);
     expect(getByText('밝기')).toBeTruthy();
   });
 
-  it('레이아웃 측정 후에도 에러 없이 렌더링된다', () => {
-    const { getByTestId } = render(<ProgressBar value={50} onChange={jest.fn()} />);
+  it('레이아웃 측정 후에도 에러 없이 렌더링된다', async () => {
+    const { getByTestId } = await render(<ProgressBar value={50} onChange={jest.fn()} />);
     const root = getByTestId('progress-bar-track');
     expect(() => layout(root)).not.toThrow();
   });
@@ -77,28 +77,28 @@ describe('ProgressBar', () => {
       mockMeasureInWindowFn.mockClear();
     });
 
-    it('onStartShouldSetPanResponder / onMoveShouldSetPanResponder는 항상 true를 반환한다', () => {
+    it('onStartShouldSetPanResponder / onMoveShouldSetPanResponder는 항상 true를 반환한다', async () => {
       withCapturedPanResponderConfig();
-      render(<ProgressBar value={50} onChange={jest.fn()} />);
+      await render(<ProgressBar value={50} onChange={jest.fn()} />);
 
       expect(capturedConfig).toBeTruthy();
       expect(capturedConfig.onStartShouldSetPanResponder()).toBe(true);
       expect(capturedConfig.onMoveShouldSetPanResponder()).toBe(true);
     });
 
-    it('부모 ScrollView가 드래그를 가로채지 못하도록 캡처/종료 협상을 막는다', () => {
+    it('부모 ScrollView가 드래그를 가로채지 못하도록 캡처/종료 협상을 막는다', async () => {
       withCapturedPanResponderConfig();
-      render(<ProgressBar value={50} onChange={jest.fn()} />);
+      await render(<ProgressBar value={50} onChange={jest.fn()} />);
 
       expect(capturedConfig.onMoveShouldSetPanResponderCapture()).toBe(true);
       expect(capturedConfig.onPanResponderTerminationRequest()).toBe(false);
     });
 
-    it('onPanResponderGrant 시 캐시된 위치를 바탕으로 onChange를 호출한다', () => {
+    it('onPanResponderGrant 시 캐시된 위치를 바탕으로 onChange를 호출한다', async () => {
       withCapturedPanResponderConfig();
       const onChange = jest.fn();
-      const { getByTestId } = render(<ProgressBar value={50} onChange={onChange} />);
-      layout(getByTestId('progress-bar-track'));
+      const { getByTestId } = await render(<ProgressBar value={50} onChange={onChange} />);
+      await layout(getByTestId('progress-bar-track'));
 
       expect(capturedConfig).toBeTruthy();
       act(() => {
@@ -109,11 +109,11 @@ describe('ProgressBar', () => {
       expect(onChange).toHaveBeenCalledWith(expect.any(Number));
     });
 
-    it('onPanResponderMove 시 캐시된 위치를 바탕으로 onChange를 호출한다', () => {
+    it('onPanResponderMove 시 캐시된 위치를 바탕으로 onChange를 호출한다', async () => {
       withCapturedPanResponderConfig();
       const onChange = jest.fn();
-      const { getByTestId } = render(<ProgressBar value={50} onChange={onChange} />);
-      layout(getByTestId('progress-bar-track'));
+      const { getByTestId } = await render(<ProgressBar value={50} onChange={onChange} />);
+      await layout(getByTestId('progress-bar-track'));
 
       expect(capturedConfig).toBeTruthy();
       act(() => {
@@ -124,10 +124,10 @@ describe('ProgressBar', () => {
       expect(onChange).toHaveBeenCalledWith(expect.any(Number));
     });
 
-    it('드래그 중에는 measureInWindow를 다시 호출하지 않는다', () => {
+    it('드래그 중에는 measureInWindow를 다시 호출하지 않는다', async () => {
       withCapturedPanResponderConfig();
-      const { getByTestId } = render(<ProgressBar value={50} onChange={jest.fn()} />);
-      layout(getByTestId('progress-bar-track'));
+      const { getByTestId } = await render(<ProgressBar value={50} onChange={jest.fn()} />);
+      await layout(getByTestId('progress-bar-track'));
 
       const measureCallsAfterLayout = mockMeasureInWindowFn.mock.calls.length;
       expect(measureCallsAfterLayout).toBeGreaterThan(0);
@@ -141,10 +141,10 @@ describe('ProgressBar', () => {
       expect(mockMeasureInWindowFn).toHaveBeenCalledTimes(measureCallsAfterLayout);
     });
 
-    it('레이아웃이 잡히기 전에는 onChange를 호출하지 않는다', () => {
+    it('레이아웃이 잡히기 전에는 onChange를 호출하지 않는다', async () => {
       withCapturedPanResponderConfig();
       const onChange = jest.fn();
-      render(<ProgressBar value={50} onChange={onChange} />);
+      await render(<ProgressBar value={50} onChange={onChange} />);
 
       act(() => {
         capturedConfig.onPanResponderMove({ nativeEvent: { pageX: 80 } });
@@ -153,13 +153,13 @@ describe('ProgressBar', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('드래그 중에는 엄지 위에 현재 값을 보여주는 말풍선을 표시하고, 손을 떼면 사라진다', () => {
+    it('드래그 중에는 엄지 위에 현재 값을 보여주는 말풍선을 표시하고, 손을 떼면 사라진다', async () => {
       withCapturedPanResponderConfig();
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = await render(
         <ProgressBar value={50} onChange={jest.fn()} />
       );
 
-      layout(getByTestId('progress-bar-track'));
+      await layout(getByTestId('progress-bar-track'));
 
       expect(queryByTestId('progress-bar-value-tooltip')).toBeNull();
 
@@ -176,13 +176,13 @@ describe('ProgressBar', () => {
       expect(queryByTestId('progress-bar-value-tooltip')).toBeNull();
     });
 
-    it('드래그가 다른 제스처에 가로채여 종료(Terminate)되어도 말풍선이 사라진다', () => {
+    it('드래그가 다른 제스처에 가로채여 종료(Terminate)되어도 말풍선이 사라진다', async () => {
       withCapturedPanResponderConfig();
-      const { queryByTestId, getByTestId } = render(
+      const { queryByTestId, getByTestId } = await render(
         <ProgressBar value={50} onChange={jest.fn()} />
       );
 
-      layout(getByTestId('progress-bar-track'));
+      await layout(getByTestId('progress-bar-track'));
 
       act(() => {
         capturedConfig.onPanResponderGrant({ nativeEvent: { pageX: 150 } });
@@ -196,37 +196,33 @@ describe('ProgressBar', () => {
       expect(queryByTestId('progress-bar-value-tooltip')).toBeNull();
     });
 
-    it('언마운트되어 ref가 정리된 후에는 onPanResponderGrant/Move가 onChange를 호출하지 않는다', () => {
+    it('언마운트되어 ref가 정리된 후에는 onPanResponderGrant/Move가 onChange를 호출하지 않는다', async () => {
       withCapturedPanResponderConfig();
       const onChange = jest.fn();
-      const { unmount, getByTestId } = render(<ProgressBar value={50} onChange={onChange} />);
-      layout(getByTestId('progress-bar-track'));
+      const { unmount, getByTestId } = await render(<ProgressBar value={50} onChange={onChange} />);
+      await layout(getByTestId('progress-bar-track'));
       onChange.mockClear();
 
-      act(() => {
-        unmount();
-      });
+      await unmount();
 
       // 언마운트 후에는 React가 ref.current를 null로 정리하므로
       // `if (!sliderRef.current) return;` 가드가 걸려 아무 일도 일어나지 않는다.
-      expect(() =>
-        act(() => {
-          capturedConfig.onPanResponderGrant({ nativeEvent: { pageX: 150 } });
-          capturedConfig.onPanResponderMove({ nativeEvent: { pageX: 80 } });
-        })
-      ).not.toThrow();
+      await act(() => {
+        capturedConfig.onPanResponderGrant({ nativeEvent: { pageX: 150 } });
+        capturedConfig.onPanResponderMove({ nativeEvent: { pageX: 80 } });
+      });
 
       expect(onChange).not.toHaveBeenCalled();
     });
   });
 
-  it('스냅샷 - 기본값', () => {
-    const { toJSON } = render(<ProgressBar value={0} onChange={jest.fn()} />);
+  it('스냅샷 - 기본값', async () => {
+    const { toJSON } = await render(<ProgressBar value={0} onChange={jest.fn()} />);
     expect(toJSON()).toMatchSnapshot();
   });
 
-  it('스냅샷 - 커스텀 min/max/value', () => {
-    const { toJSON } = render(
+  it('스냅샷 - 커스텀 min/max/value', async () => {
+    const { toJSON } = await render(
       <ProgressBar value={5} min={0} max={10} step={1} onChange={jest.fn()} />
     );
     expect(toJSON()).toMatchSnapshot();

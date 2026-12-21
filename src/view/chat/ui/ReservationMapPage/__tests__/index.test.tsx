@@ -173,7 +173,7 @@ describe('ReservationMapPage', () => {
     mockSearchNearbyPlaces.mockResolvedValue([makePlace({ id: 'p1', place_name: '스타벅스' })]);
     mockGetAddressName.mockResolvedValue('광주 광산구 상무대로 100');
 
-    const { getAllByText, getByText } = render(<ReservationMapPage />);
+    const { getAllByText, getByText } = await render(<ReservationMapPage />);
     await flush();
 
     expect(mockGetCurrentLocation).toHaveBeenCalled();
@@ -195,7 +195,7 @@ describe('ReservationMapPage', () => {
     ]);
     mockGetAddressName.mockResolvedValue('전남광주통합특별시 광산구 상무대로 100');
 
-    const { getAllByText, getByText, queryByText } = render(<ReservationMapPage />);
+    const { getAllByText, getByText, queryByText } = await render(<ReservationMapPage />);
     await flush();
 
     expect(getAllByText('광산구 상무대로 100').length).toBeGreaterThan(0);
@@ -206,7 +206,7 @@ describe('ReservationMapPage', () => {
   it('위치 정보 조회에 실패하면 기본 좌표(광산구청)로 대체하고 인근 장소를 조회한다', async () => {
     mockGetCurrentLocation.mockRejectedValue(new Error('위치 권한이 필요합니다.'));
 
-    render(<ReservationMapPage />);
+    await render(<ReservationMapPage />);
     await flush();
 
     expect(mockSearchNearbyPlaces).toHaveBeenCalledWith(DEFAULT_CENTER, 1000);
@@ -218,7 +218,7 @@ describe('ReservationMapPage', () => {
     const coordinate = { latitude: 10, longitude: 20 };
     mockGetCurrentLocation.mockResolvedValue(coordinate);
 
-    render(<ReservationMapPage />);
+    await render(<ReservationMapPage />);
     await flush();
     expect(mockSearchNearbyPlaces).toHaveBeenCalledTimes(1);
 
@@ -237,7 +237,7 @@ describe('ReservationMapPage', () => {
     setPlatform('android');
     mockGetCurrentLocation.mockResolvedValue({ latitude: 0, longitude: 0 });
 
-    const { queryByText, getByText } = render(<ReservationMapPage />);
+    const { queryByText, getByText } = await render(<ReservationMapPage />);
     await flush();
 
     mockSearchNearbyPlaces.mockClear();
@@ -297,7 +297,7 @@ describe('ReservationMapPage', () => {
     ]);
     mockGetAddressName.mockRejectedValue(error);
 
-    const { getAllByText } = render(<ReservationMapPage />);
+    const { getAllByText } = await render(<ReservationMapPage />);
     await flush();
 
     expect(logger.error).toHaveBeenCalledWith('getAddressName failed', error);
@@ -310,7 +310,7 @@ describe('ReservationMapPage', () => {
     mockSearchNearbyPlaces.mockRejectedValue(error);
     mockGetAddressName.mockResolvedValue('무시되는 주소');
 
-    const { getByText } = render(<ReservationMapPage />);
+    const { getByText } = await render(<ReservationMapPage />);
     await flush();
 
     expect(logger.error).toHaveBeenCalledWith('fetchNearbyPlaces failed', error);
@@ -322,10 +322,10 @@ describe('ReservationMapPage', () => {
     const error = new Error('search failed');
     mockSearchPlaces.mockRejectedValue(error);
 
-    const { getByPlaceholderText, getByText } = render(<ReservationMapPage />);
+    const { getByPlaceholderText, getByText } = await render(<ReservationMapPage />);
     await flush();
 
-    fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '실패검색');
+    await fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '실패검색');
     await act(async () => {
       await jest.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
     });
@@ -339,10 +339,10 @@ describe('ReservationMapPage', () => {
     mockGetCurrentLocation.mockResolvedValue({ latitude: 7, longitude: 8 });
     mockGetAddressName.mockResolvedValue('광주 광산구 닫기로 1');
 
-    const { getByText } = render(<ReservationMapPage />);
+    const { getByText } = await render(<ReservationMapPage />);
     await flush();
 
-    fireEvent.press(getByText('이 주소에 대한 장소명 입력하기'));
+    await fireEvent.press(getByText('이 주소에 대한 장소명 입력하기'));
     expect(lastPlaceNameSheetProps.isVisible).toBe(true);
 
     await act(async () => {
@@ -355,10 +355,10 @@ describe('ReservationMapPage', () => {
   it('검색어 입력 시 디바운스 이후에만 searchPlaces를 호출하고 결과를 보여준다', async () => {
     mockSearchPlaces.mockResolvedValue([makePlace({ id: 's1', place_name: '검색결과장소' })]);
 
-    const { getByPlaceholderText, getByText, queryByText } = render(<ReservationMapPage />);
+    const { getByPlaceholderText, getByText, queryByText } = await render(<ReservationMapPage />);
     await flush();
 
-    fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '상무역');
+    await fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '상무역');
 
     expect(mockSearchPlaces).not.toHaveBeenCalled();
     expect(queryByText('검색결과장소')).toBeNull();
@@ -375,11 +375,11 @@ describe('ReservationMapPage', () => {
   it('검색어를 지우면 API 호출 없이 즉시 검색 결과를 비운다', async () => {
     mockSearchPlaces.mockResolvedValue([makePlace({ id: 's1', place_name: '검색결과장소' })]);
 
-    const { getByPlaceholderText, getByText, queryByText } = render(<ReservationMapPage />);
+    const { getByPlaceholderText, getByText, queryByText } = await render(<ReservationMapPage />);
     await flush();
 
     const input = getByPlaceholderText('장소나 주소로 검색');
-    fireEvent.changeText(input, '상무역');
+    await fireEvent.changeText(input, '상무역');
     await act(async () => {
       await jest.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
     });
@@ -387,7 +387,7 @@ describe('ReservationMapPage', () => {
     expect(getByText('검색결과장소')).toBeTruthy();
     expect(mockSearchPlaces).toHaveBeenCalledTimes(1);
 
-    fireEvent.changeText(input, '');
+    await fireEvent.changeText(input, '');
 
     expect(queryByText('검색결과장소')).toBeNull();
     expect(mockSearchPlaces).toHaveBeenCalledTimes(1);
@@ -408,10 +408,10 @@ describe('ReservationMapPage', () => {
     mockSearchPlaces.mockResolvedValue([suggestion]);
     mockSearchNearbyPlaces.mockResolvedValue([]);
 
-    const { getByPlaceholderText, getByText, queryByText } = render(<ReservationMapPage />);
+    const { getByPlaceholderText, getByText, queryByText } = await render(<ReservationMapPage />);
     await flush();
 
-    fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '선택');
+    await fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '선택');
     await act(async () => {
       await jest.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
     });
@@ -419,7 +419,7 @@ describe('ReservationMapPage', () => {
     expect(getByText('선택할장소')).toBeTruthy();
 
     mockSearchNearbyPlaces.mockClear();
-    fireEvent.press(getByText('선택할장소'));
+    await fireEvent.press(getByText('선택할장소'));
     await flush();
 
     expect(queryByText('선택할장소')).toBeNull();
@@ -438,7 +438,7 @@ describe('ReservationMapPage', () => {
     setPlatform('android');
     mockGetCurrentLocation.mockResolvedValue({ latitude: 1, longitude: 1 });
 
-    render(<ReservationMapPage />);
+    await render(<ReservationMapPage />);
     await flush();
     expect(mockSearchNearbyPlaces).toHaveBeenCalledTimes(1);
 
@@ -464,7 +464,7 @@ describe('ReservationMapPage', () => {
     mockGetCurrentLocation.mockResolvedValue({ latitude: 1, longitude: 1 });
     mockSearchNearbyPlaces.mockResolvedValueOnce([makePlace({ id: 'p1', place_name: '스타벅스' })]);
 
-    const { getByText, queryByText, queryByTestId } = render(<ReservationMapPage />);
+    const { getByText, queryByText, queryByTestId } = await render(<ReservationMapPage />);
     await flush();
 
     expect(getByText('스타벅스')).toBeTruthy();
@@ -514,10 +514,10 @@ describe('ReservationMapPage', () => {
     ]);
     mockGetAddressName.mockResolvedValue('광주 광산구 근처로 1');
 
-    const { getByText } = render(<ReservationMapPage />);
+    const { getByText } = await render(<ReservationMapPage />);
     await flush();
 
-    fireEvent.press(getByText('근처카페'));
+    await fireEvent.press(getByText('근처카페'));
 
     expect(mockSetCoordinates).toHaveBeenCalledWith(35.3, 126.9, '광주 광산구 근처로 1');
     expect(mockSetPlaceName).toHaveBeenCalledWith('근처카페');
@@ -528,10 +528,10 @@ describe('ReservationMapPage', () => {
     mockGetCurrentLocation.mockResolvedValue({ latitude: 7, longitude: 8 });
     mockGetAddressName.mockResolvedValue('광주 광산구 확인로 1');
 
-    const { getByText, getByTestId } = render(<ReservationMapPage />);
+    const { getByText, getByTestId } = await render(<ReservationMapPage />);
     await flush();
 
-    fireEvent.press(getByText('이 주소에 대한 장소명 입력하기'));
+    await fireEvent.press(getByText('이 주소에 대한 장소명 입력하기'));
 
     expect(lastPlaceNameSheetProps.isVisible).toBe(true);
     expect(lastPlaceNameSheetProps.placeName).toBe('');
@@ -540,7 +540,7 @@ describe('ReservationMapPage', () => {
       lastPlaceNameSheetProps.onChangePlaceName('상무역 2번 출구');
     });
 
-    fireEvent.press(getByTestId('place-name-sheet-confirm'));
+    await fireEvent.press(getByTestId('place-name-sheet-confirm'));
 
     expect(mockSetCoordinates).toHaveBeenCalledWith(7, 8, '광주 광산구 확인로 1');
     expect(mockSetPlaceName).toHaveBeenCalledWith('상무역 2번 출구');
@@ -551,11 +551,11 @@ describe('ReservationMapPage', () => {
     mockGetCurrentLocation.mockResolvedValue({ latitude: 7, longitude: 8 });
     mockGetAddressName.mockResolvedValue('광주 광산구 확인로 1');
 
-    const { getByText, getByTestId } = render(<ReservationMapPage />);
+    const { getByText, getByTestId } = await render(<ReservationMapPage />);
     await flush();
 
-    fireEvent.press(getByText('이 주소에 대한 장소명 입력하기'));
-    fireEvent.press(getByTestId('place-name-sheet-confirm'));
+    await fireEvent.press(getByText('이 주소에 대한 장소명 입력하기'));
+    await fireEvent.press(getByTestId('place-name-sheet-confirm'));
 
     expect(mockSetCoordinates).not.toHaveBeenCalled();
     expect(mockSetPlaceName).not.toHaveBeenCalled();
@@ -566,7 +566,7 @@ describe('ReservationMapPage', () => {
     // getCurrentLocation을 계속 pending 상태로 두어 lastFetchedCoordinateRef가 채워지지 않게 한다.
     mockGetCurrentLocation.mockImplementation(() => new Promise(() => {}));
 
-    render(<ReservationMapPage />);
+    await render(<ReservationMapPage />);
     await flush();
 
     await act(async () => {
@@ -596,7 +596,7 @@ describe('ReservationMapPage', () => {
       }),
     ]);
 
-    const { getByText } = render(<ReservationMapPage />);
+    const { getByText } = await render(<ReservationMapPage />);
     await flush();
 
     expect(getByText(label)).toBeTruthy();
@@ -608,18 +608,18 @@ describe('ReservationMapPage', () => {
       makePlace({ id: 'j2', distance: '900' }),
     ]);
 
-    const { getAllByText } = render(<ReservationMapPage />);
+    const { getAllByText } = await render(<ReservationMapPage />);
     await flush();
-    fireEvent.press(getAllByText('선택')[0]);
+    await fireEvent.press(getAllByText('선택')[0]);
 
     expect(getAllByText('광주 광산구 지번동 5').length).toBeGreaterThan(0);
     expect(mockSetCoordinates).toHaveBeenCalledWith(35.1397, 126.7938, '광주 광산구 지번동 5');
   });
 
-  it('위치를 확인하기 전에는 지도를 렌더링하지 않는다', () => {
+  it('위치를 확인하기 전에는 지도를 렌더링하지 않는다', async () => {
     mockGetCurrentLocation.mockReturnValue(new Promise(() => {}));
 
-    const { queryByTestId } = render(<ReservationMapPage />);
+    const { queryByTestId } = await render(<ReservationMapPage />);
 
     expect(queryByTestId('apple-maps-view')).toBeNull();
     expect(mockSearchNearbyPlaces).not.toHaveBeenCalled();
@@ -638,8 +638,8 @@ describe('ReservationMapPage', () => {
         })
       );
 
-      const { unmount } = render(<ReservationMapPage />);
-      unmount();
+      const { unmount } = await render(<ReservationMapPage />);
+      await unmount();
       await act(async () => {
         settleLocation();
       });
@@ -652,7 +652,7 @@ describe('ReservationMapPage', () => {
   it('좌표가 없는 지도 이동 이벤트는 인근 장소를 다시 조회하지 않는다', async () => {
     setPlatform('android');
 
-    render(<ReservationMapPage />);
+    await render(<ReservationMapPage />);
     await flush();
     expect(mockSearchNearbyPlaces).toHaveBeenCalledTimes(1);
 
@@ -670,9 +670,9 @@ describe('ReservationMapPage', () => {
   it('검색 응답을 기다리는 동안에는 "검색 중..."을 보여준다', async () => {
     mockSearchPlaces.mockReturnValue(new Promise(() => {}));
 
-    const { getByPlaceholderText, getByText } = render(<ReservationMapPage />);
+    const { getByPlaceholderText, getByText } = await render(<ReservationMapPage />);
     await flush();
-    fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '상무역');
+    await fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '상무역');
     await act(async () => {
       await jest.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
     });
@@ -690,9 +690,9 @@ describe('ReservationMapPage', () => {
       }),
     ]);
 
-    const { getByPlaceholderText, getByText } = render(<ReservationMapPage />);
+    const { getByPlaceholderText, getByText } = await render(<ReservationMapPage />);
     await flush();
-    fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '지번');
+    await fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '지번');
     await act(async () => {
       await jest.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
     });
@@ -704,9 +704,9 @@ describe('ReservationMapPage', () => {
   it('검색 결과가 비어 있으면 안내 문구를 보여준다', async () => {
     mockSearchPlaces.mockResolvedValue([]);
 
-    const { getByPlaceholderText, getByText } = render(<ReservationMapPage />);
+    const { getByPlaceholderText, getByText } = await render(<ReservationMapPage />);
     await flush();
-    fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '없는장소');
+    await fireEvent.changeText(getByPlaceholderText('장소나 주소로 검색'), '없는장소');
     await act(async () => {
       await jest.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
     });
@@ -719,14 +719,14 @@ describe('ReservationMapPage', () => {
     setPlatform('ios');
     mockGetCurrentLocation.mockResolvedValue({ latitude: 1, longitude: 1 });
 
-    const iosResult = render(<ReservationMapPage />);
+    const iosResult = await render(<ReservationMapPage />);
     await flush();
     expect(iosResult.getByTestId('apple-maps-view')).toBeTruthy();
     expect(iosResult.queryByTestId('kakao-map-webview')).toBeNull();
-    iosResult.unmount();
+    await iosResult.unmount();
 
     setPlatform('android');
-    const androidResult = render(<ReservationMapPage />);
+    const androidResult = await render(<ReservationMapPage />);
     await flush();
     expect(androidResult.getByTestId('kakao-map-webview')).toBeTruthy();
     expect(androidResult.queryByTestId('apple-maps-view')).toBeNull();

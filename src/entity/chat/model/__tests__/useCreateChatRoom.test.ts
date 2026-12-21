@@ -30,9 +30,9 @@ describe('useCreateChatRoom', () => {
   it('createRoom 호출 시 createChatRoom API를 productId와 함께 호출한다', async () => {
     mockCreateChatRoom.mockResolvedValue({ roomId: 1 });
 
-    const { result } = renderHookWithProviders(() => useCreateChatRoom());
+    const { result } = await renderHookWithProviders(() => useCreateChatRoom());
 
-    act(() => {
+    await act(() => {
       result.current.createRoom(5);
     });
 
@@ -45,9 +45,9 @@ describe('useCreateChatRoom', () => {
     mockCreateChatRoom.mockResolvedValue({ roomId: 1 });
     const onSuccess = jest.fn();
 
-    const { result } = renderHookWithProviders(() => useCreateChatRoom({ onSuccess }));
+    const { result } = await renderHookWithProviders(() => useCreateChatRoom({ onSuccess }));
 
-    act(() => {
+    await act(() => {
       result.current.createRoom(5);
     });
 
@@ -63,10 +63,10 @@ describe('useCreateChatRoom', () => {
   it('성공 시 채팅방 목록 쿼리를 invalidate한다', async () => {
     mockCreateChatRoom.mockResolvedValue({ roomId: 1 });
 
-    const { result, queryClient } = renderHookWithProviders(() => useCreateChatRoom());
+    const { result, queryClient } = await renderHookWithProviders(() => useCreateChatRoom());
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-    act(() => {
+    await act(() => {
       result.current.createRoom(5);
     });
 
@@ -81,9 +81,9 @@ describe('useCreateChatRoom', () => {
     mockCreateChatRoom.mockRejectedValue(error);
     const onError = jest.fn();
 
-    const { result } = renderHookWithProviders(() => useCreateChatRoom({ onError }));
+    const { result } = await renderHookWithProviders(() => useCreateChatRoom({ onError }));
 
-    act(() => {
+    await act(() => {
       result.current.createRoom(5);
     });
 

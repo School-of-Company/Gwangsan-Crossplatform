@@ -3,6 +3,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { useGetAlertList } from '~/entity/notification';
 import { AlertType } from '~/entity/notification/model/alertTypes';
 import NotificationPage from '../index';
+import { getAllByType, getByType } from '~/test-utils';
 
 jest.mock('~/entity/notification', () => ({
   useGetAlertList: jest.fn(),
@@ -47,7 +48,7 @@ const makeAlert = (overrides = {}) => ({
 });
 
 describe('NotificationPage', () => {
-  it('로딩 중일 때 ActivityIndicator를 표시한다', () => {
+  it('로딩 중일 때 ActivityIndicator를 표시한다', async () => {
     mockUseGetAlertList.mockReturnValue({
       data: undefined,
       isLoading: true,
@@ -55,13 +56,13 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { UNSAFE_getAllByType } = render(<NotificationPage />);
+    await render(<NotificationPage />);
 
     const { ActivityIndicator } = require('react-native');
-    expect(UNSAFE_getAllByType(ActivityIndicator).length).toBeGreaterThanOrEqual(1);
+    expect(getAllByType(ActivityIndicator).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('에러 상태일 때 에러 메시지를 표시한다', () => {
+  it('에러 상태일 때 에러 메시지를 표시한다', async () => {
     mockUseGetAlertList.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -69,12 +70,12 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByText } = render(<NotificationPage />);
+    const { getByText } = await render(<NotificationPage />);
 
     expect(getByText('알림을 불러오는데 실패했습니다.')).toBeTruthy();
   });
 
-  it('에러 화면에서 다시 시도를 누르면 refetch를 호출한다', () => {
+  it('에러 화면에서 다시 시도를 누르면 refetch를 호출한다', async () => {
     mockUseGetAlertList.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -82,13 +83,13 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByText } = render(<NotificationPage />);
+    const { getByText } = await render(<NotificationPage />);
 
-    fireEvent.press(getByText('다시 시도'));
+    await fireEvent.press(getByText('다시 시도'));
     expect(mockRefetch).toHaveBeenCalled();
   });
 
-  it('apiResponse가 없으면 데이터가 있어도 에러 메시지를 표시한다', () => {
+  it('apiResponse가 없으면 데이터가 있어도 에러 메시지를 표시한다', async () => {
     mockUseGetAlertList.mockReturnValue({
       data: [makeAlert()],
       isLoading: false,
@@ -96,12 +97,12 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByText } = render(<NotificationPage />);
+    const { getByText } = await render(<NotificationPage />);
 
     expect(getByText('알림을 불러오는데 실패했습니다.')).toBeTruthy();
   });
 
-  it('데이터가 있으면 알림 목록을 렌더링한다', () => {
+  it('데이터가 있으면 알림 목록을 렌더링한다', async () => {
     const list = [makeAlert({ id: 1, title: '알림1' }), makeAlert({ id: 2, title: '알림2' })];
     mockUseGetAlertList.mockReturnValue({
       data: list,
@@ -110,13 +111,13 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByTestId } = render(<NotificationPage />);
+    const { getByTestId } = await render(<NotificationPage />);
 
     expect(getByTestId('notification-item-1').props.children).toBe('알림1');
     expect(getByTestId('notification-item-2').props.children).toBe('알림2');
   });
 
-  it('빈 목록이면 알림 아이템을 렌더링하지 않는다', () => {
+  it('빈 목록이면 알림 아이템을 렌더링하지 않는다', async () => {
     mockUseGetAlertList.mockReturnValue({
       data: [],
       isLoading: false,
@@ -124,13 +125,13 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { queryByTestId, getByText } = render(<NotificationPage />);
+    const { queryByTestId, getByText } = await render(<NotificationPage />);
 
     expect(queryByTestId('notification-item-1')).toBeNull();
     expect(getByText('새로운 알림이 없습니다.')).toBeTruthy();
   });
 
-  it('헤더에 "알림" 타이틀을 표시한다', () => {
+  it('헤더에 "알림" 타이틀을 표시한다', async () => {
     mockUseGetAlertList.mockReturnValue({
       data: [],
       isLoading: false,
@@ -138,12 +139,12 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByTestId } = render(<NotificationPage />);
+    const { getByTestId } = await render(<NotificationPage />);
 
     expect(getByTestId('header').props.children).toBe('알림');
   });
 
-  it('id가 없는 알림은 index를 key/id로 사용해 렌더링한다', () => {
+  it('id가 없는 알림은 index를 key/id로 사용해 렌더링한다', async () => {
     const list = [makeAlert({ id: undefined, title: '아이디없음' })];
     mockUseGetAlertList.mockReturnValue({
       data: list,
@@ -152,7 +153,7 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { getByTestId } = render(<NotificationPage />);
+    const { getByTestId } = await render(<NotificationPage />);
 
     expect(getByTestId('notification-item-0').props.children).toBe('아이디없음');
   });
@@ -165,9 +166,9 @@ describe('NotificationPage', () => {
       refetch: mockRefetch,
     });
 
-    const { UNSAFE_getByType } = render(<NotificationPage />);
+    await render(<NotificationPage />);
     const { FlatList } = require('react-native');
-    const list = UNSAFE_getByType(FlatList);
+    const list = getByType(FlatList);
 
     await waitFor(() => {
       list.props.refreshControl.props.onRefresh();
