@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import Toast from 'react-native-toast-message';
+import { AxiosError } from 'axios';
 import { renderWithProviders, queryAllByType, getPressHandler } from '~/test-utils';
 import { createItem } from '~/entity/write/itemForm/api/createItem';
 import { getItem } from '~/entity/post/api/getItem';
@@ -15,7 +16,7 @@ const mockNavigation = {
 };
 
 jest.mock('expo-router', () => ({
-  router: { replace: jest.fn(), back: jest.fn(), push: jest.fn() },
+  router: { replace: jest.fn(), back: jest.fn(), push: jest.fn(), canGoBack: jest.fn(() => true) },
   useLocalSearchParams: jest.fn(),
   useNavigation: () => mockNavigation,
 }));
@@ -479,6 +480,46 @@ describe('ItemFormPage', () => {
       );
       expect(mockCreateItem).not.toHaveBeenCalled();
       await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/main' }));
+    });
+
+    it('수정 중에 예약·거래 완료돼 서버가 409로 거절하면 안내 후 상세로 돌아간다', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: '5' });
+      mockGetItem.mockResolvedValue(makePostDetail());
+      const message = '예약 중이거나 거래가 완료된 게시글은 수정할 수 없습니다.';
+      mockEditPost.mockRejectedValue(
+        new AxiosError(message, 'ERR_BAD_REQUEST', undefined, null, {
+          status: 409,
+          data: { status: 409, message },
+          statusText: '',
+          headers: {},
+          config: { headers: {} } as any,
+        })
+      );
+
+      const { findByText, getByText } = await renderWithProviders(<ItemFormPage />);
+      await findByText('수정하기');
+      await fireEvent.press(getByText('수정하기'));
+
+      await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+      expect(mockRouterReplace).not.toHaveBeenCalled();
+      expect(Toast.show).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'error', text1: '수정 실패', text2: message })
+      );
+    });
+
+    it('409가 아닌 수정 실패는 화면에 남는다', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: '5' });
+      mockGetItem.mockResolvedValue(makePostDetail());
+      mockEditPost.mockRejectedValue(new Error('네트워크 오류'));
+
+      const { findByText, getByText } = await renderWithProviders(<ItemFormPage />);
+      await findByText('수정하기');
+      await fireEvent.press(getByText('수정하기'));
+
+      await waitFor(() => expect(mockEditPost).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(Toast.show).toHaveBeenCalled());
+      expect(router.back).not.toHaveBeenCalled();
+      expect(mockRouterReplace).not.toHaveBeenCalled();
     });
   });
 });

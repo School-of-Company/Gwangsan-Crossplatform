@@ -16,3 +16,4 @@ export type { CachedImageProps } from './CachedImage';
 export { PillTabs } from './PillTabs';
 export type { PillTabOption } from './PillTabs';
 export { SelectionCard } from './SelectionCard';
+export { ReservedBadge } from './ReservedBadge';
