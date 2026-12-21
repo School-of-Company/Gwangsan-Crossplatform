@@ -1,9 +1,9 @@
-import { waitFor } from '@testing-library/react-native';
+import { act, waitFor } from '@testing-library/react-native';
 import * as ReactQuery from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import Toast from 'react-native-toast-message';
 import { renderHookWithProviders } from '~/test-utils';
-import { useGetPosts } from '../useGetPosts';
+import { POSTS_REFRESH_INTERVAL, POSTS_STALE_TIME, useGetPosts } from '../useGetPosts';
 import { getPosts } from '../../api/getPosts';
 
 jest.mock('../../api/getPosts', () => ({
@@ -36,12 +36,27 @@ const makeAxiosError = (status: number) =>
 
 // useGetPosts는 useQuery에 넘기는 throwOnError를 직접 호출할 방법이 없으므로,
 // 목으로 감싼 useQuery가 받은 옵션에서 throwOnError만 꺼내 직접 호출한다.
+interface CapturedOptions {
+  staleTime: number;
+  refetchOnWindowFocus: boolean;
+  refetchInterval: number | false;
+  throwOnError: (error: unknown, query: { state: { data: unknown } }) => boolean;
+}
+
+// 옵션만 꺼내고 바로 unmount해 조회 응답·갱신 타이머가 테스트 밖에서 state를 바꾸지 않게 한다
+const getOptions = (autoRefresh?: boolean) => {
+  const { unmount } = renderHookWithProviders(() =>
+    useGetPosts(undefined, undefined, autoRefresh === undefined ? undefined : { autoRefresh })
+  );
+  const options = mockUseQuery.mock.calls[mockUseQuery.mock.calls.length - 1][0] as CapturedOptions;
+  unmount();
+  return options;
+};
+
+// 아직 받은 목록이 없는 쿼리(처음 불러오기)로 throwOnError를 부른다
 const getThrowOnError = () => {
-  renderHookWithProviders(() => useGetPosts());
-  const options = mockUseQuery.mock.calls[mockUseQuery.mock.calls.length - 1][0] as {
-    throwOnError: (error: unknown) => boolean;
-  };
-  return options.throwOnError;
+  const { throwOnError } = getOptions();
+  return (error: unknown) => throwOnError(error, { state: { data: undefined } });
 };
 
 const makePosts = () => [
@@ -89,7 +104,61 @@ describe('useGetPosts', () => {
     await waitFor(() => expect(mockGetPosts).toHaveBeenCalledWith('OBJECT', 'GIVER'));
   });
 
+  describe('자동 갱신 옵션', () => {
+    it('staleTime을 30초로 두고 앱 복귀 시 다시 불러온다', () => {
+      mockGetPosts.mockResolvedValue([]);
+      const options = getOptions();
+
+      expect(options.staleTime).toBe(POSTS_STALE_TIME);
+      expect(POSTS_STALE_TIME).toBe(30 * 1000);
+      expect(options.refetchOnWindowFocus).toBe(true);
+    });
+
+    it('autoRefresh를 주지 않으면 주기적 갱신을 하지 않는다', () => {
+      mockGetPosts.mockResolvedValue([]);
+
+      expect(getOptions().refetchInterval).toBe(false);
+      expect(getOptions(false).refetchInterval).toBe(false);
+    });
+
+    it('autoRefresh면 60초마다 다시 불러온다', () => {
+      mockGetPosts.mockResolvedValue([]);
+
+      expect(getOptions(true).refetchInterval).toBe(POSTS_REFRESH_INTERVAL);
+      expect(POSTS_REFRESH_INTERVAL).toBe(60 * 1000);
+    });
+
+    it('autoRefresh면 시간이 지나면 실제로 다시 조회한다', async () => {
+      jest.useFakeTimers();
+      try {
+        mockGetPosts.mockResolvedValue([]);
+        const { result, unmount } = renderHookWithProviders(() =>
+          useGetPosts(undefined, undefined, { autoRefresh: true })
+        );
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(mockGetPosts).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+          jest.advanceTimersByTime(POSTS_REFRESH_INTERVAL);
+        });
+
+        await waitFor(() => expect(mockGetPosts).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(result.current.isFetching).toBe(false));
+        unmount();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
   describe('throwOnError', () => {
+    it('목록을 이미 받아둔 상태의 갱신 실패는 5xx여도 던지지 않는다', () => {
+      mockGetPosts.mockResolvedValue([]);
+      const { throwOnError } = getOptions();
+
+      expect(throwOnError(makeAxiosError(500), { state: { data: makePosts() } })).toBe(false);
+    });
+
     it('5xx 응답이면 토스트 없이 true를 반환해 ErrorBoundary로 던진다', () => {
       mockGetPosts.mockResolvedValue([]);
       const throwOnError = getThrowOnError();
