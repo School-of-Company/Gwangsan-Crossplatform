@@ -12,8 +12,10 @@ jest.mock('~/entity/post/ui/miniProfile', () => {
 
 jest.mock('~/shared/ui', () => {
   const { SlideIndicator } = jest.requireActual('~/shared/ui/SlideIndicator');
+  const { ReservedBadge } = jest.requireActual('~/shared/ui/ReservedBadge');
   return {
     SlideIndicator,
+    ReservedBadge,
     Button: ({ children, onPress, disabled }: any) => {
       const { TouchableOpacity, Text } = require('react-native');
       return (

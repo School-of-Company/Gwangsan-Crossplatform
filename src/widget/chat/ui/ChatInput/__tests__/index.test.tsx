@@ -4,6 +4,7 @@ import { TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { ChatInput } from '../index';
 import { useChatInput } from '~/widget/chat/model/useChatInput';
 import { getByType, getAllByType, queryAllByProps } from '~/test-utils';
+import { CHAT_MESSAGE_MAX_LENGTH } from '~/widget/chat/lib/chatMessageLimit';
 
 jest.mock('~/widget/chat/model/useChatInput', () => ({
   useChatInput: jest.fn(),
@@ -63,6 +64,25 @@ describe('ChatInput', () => {
     await fireEvent(getByType(TextInput), 'submitEditing');
 
     expect(handleSendMessage).toHaveBeenCalled();
+  });
+
+  it('입력 길이를 채팅 서버 한도(4000자)로 제한한다', async () => {
+    await render(<ChatInput onSendMessage={jest.fn()} />);
+
+    expect(CHAT_MESSAGE_MAX_LENGTH).toBe(4000);
+    expect(getByType(TextInput).props.maxLength).toBe(CHAT_MESSAGE_MAX_LENGTH);
+  });
+
+  it('메시지 수정 모드에서도 같은 길이 제한을 적용한다', async () => {
+    await render(
+      <ChatInput
+        onSendMessage={jest.fn()}
+        editingMessage={{ messageId: 7, content: '원래 내용' }}
+        onSubmitEdit={jest.fn()}
+      />
+    );
+
+    expect(getByType(TextInput).props.maxLength).toBe(CHAT_MESSAGE_MAX_LENGTH);
   });
 
   it('onFocus prop이 TextInput에 전달된다', async () => {
