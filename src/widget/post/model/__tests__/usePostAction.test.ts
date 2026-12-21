@@ -397,6 +397,37 @@ describe('usePostAction', () => {
       expect(mockPush).toHaveBeenCalledWith('/write?id=1');
     });
 
+    it('예약 중인 게시글이면 수정 화면으로 가지 않고 안내 Toast를 표시한다', async () => {
+      setupMocks({ isReserved: true });
+      const { result } = await renderHookWithProviders(() => usePostAction({ id: '1' }));
+
+      await act(() => result.current.navigationHandlers.goToEdit());
+
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(Toast.show).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'error',
+          text1: '수정할 수 없어요',
+          text2: '예약 중인 게시글은 수정할 수 없습니다. 예약을 취소한 후 다시 시도해 주세요.',
+        })
+      );
+    });
+
+    it('거래 완료된 게시글이면 수정 화면으로 가지 않고 안내 Toast를 표시한다', async () => {
+      setupMocks({ isCompleted: true });
+      const { result } = await renderHookWithProviders(() => usePostAction({ id: '1' }));
+
+      await act(() => result.current.navigationHandlers.goToEdit());
+
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(Toast.show).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text1: '수정할 수 없어요',
+          text2: '거래가 완료된 게시글은 수정할 수 없습니다.',
+        })
+      );
+    });
+
     it('id가 없으면 goToEdit이 router.push를 호출하지 않는다', async () => {
       const { result } = await renderHookWithProviders(() => usePostAction({ id: '' }));
 

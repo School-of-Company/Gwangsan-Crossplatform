@@ -89,10 +89,20 @@ export const usePostAction = ({ id, review }: UsePostPageLogicParams) => {
 
   const navigationHandlers = {
     goToEdit: useCallback(() => {
-      if (id) {
-        router.push(`/write?id=${id}`);
+      if (!id) return;
+      // 서버가 예약 중·거래 완료 글의 수정을 409로 거절하므로(Gwangsan-Server#503) 입력 전에 막는다
+      if (data?.isReserved || data?.isCompleted) {
+        Toast.show({
+          type: 'error',
+          text1: '수정할 수 없어요',
+          text2: data.isReserved
+            ? '예약 중인 게시글은 수정할 수 없습니다. 예약을 취소한 후 다시 시도해 주세요.'
+            : '거래가 완료된 게시글은 수정할 수 없습니다.',
+        });
+        return;
       }
-    }, [id, router]),
+      router.push(`/write?id=${id}`);
+    }, [id, data, router]),
     goToReport: useCallback(() => {
       if (!data) return;
       router.push(`/report?productId=${data.id}&memberId=${data.member.memberId}`);
