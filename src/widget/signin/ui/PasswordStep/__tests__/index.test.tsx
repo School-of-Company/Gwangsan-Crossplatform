@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { getPressHandler } from '~/test-utils';
 import { router } from 'expo-router';
 import * as Sentry from '@sentry/react-native';
 import { signinWithDeviceInfo } from '~/entity/auth/api/signin';
@@ -188,11 +189,12 @@ describe('PasswordStep — 로그인 성공', () => {
     const { getByTestId, getByText } = await render(<PasswordStep />);
 
     await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    await fireEvent.press(getByTestId('next-button'));
+    const press = getPressHandler(getByTestId('next-button'));
+    await act(() => press());
 
     await waitFor(() => expect(getByText('로그인 중...')).toBeTruthy());
 
-    resolvePromise({ accessToken: 'a', refreshToken: 'b' });
+    await act(async () => resolvePromise({ accessToken: 'a', refreshToken: 'b' }));
 
     await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/main'));
   });
@@ -260,7 +262,8 @@ describe('PasswordStep — 중복 제출 방지', () => {
     const { getByTestId } = await render(<PasswordStep />);
 
     await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    await fireEvent.press(getByTestId('next-button'));
+    const press = getPressHandler(getByTestId('next-button'));
+    await act(() => press());
 
     await waitFor(() => expect(mockSigninWithDeviceInfo).toHaveBeenCalledTimes(1));
 
@@ -270,7 +273,7 @@ describe('PasswordStep — 중복 제출 방지', () => {
 
     expect(mockSigninWithDeviceInfo).toHaveBeenCalledTimes(1);
 
-    resolvePromise({ accessToken: 'a', refreshToken: 'b' });
+    await act(async () => resolvePromise({ accessToken: 'a', refreshToken: 'b' }));
     await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/main'));
   });
 });

@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, fireEvent, act } from '@testing-library/react-native';
+import { getPressHandler } from '~/test-utils';
 import ReviewsModal from '../index';
 
 jest.mock('~/shared/ui', () => ({
@@ -109,13 +110,16 @@ describe('ReviewsModal', () => {
       <ReviewsModal {...defaultProps} contents="좋은 거래였어요" onSubmit={onSubmit} />
     );
 
-    await fireEvent.press(getByTestId('submit-button'));
-    await fireEvent.press(getByTestId('submit-button'));
+    const press = getPressHandler(getByTestId('submit-button'));
+    await act(() => {
+      press();
+      press();
+    });
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
 
     await act(async () => resolveSubmit());
-    await fireEvent.press(getByTestId('submit-button'));
+    await act(() => press());
 
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });

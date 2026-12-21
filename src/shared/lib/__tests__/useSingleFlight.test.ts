@@ -11,15 +11,15 @@ describe('useSingleFlight', () => {
     const fn = jest.fn(() => new Promise<void>((r) => (resolve = r)));
     const { result } = await renderHook(() => useSingleFlight(fn));
 
-    await act(async () => {
-      await result.current();
-      await result.current();
+    await act(() => {
+      result.current();
+      result.current();
     });
     expect(fn).toHaveBeenCalledTimes(1);
 
     await act(async () => resolve());
-    await act(async () => {
-      await result.current();
+    await act(() => {
+      result.current();
     });
     expect(fn).toHaveBeenCalledTimes(2);
   });

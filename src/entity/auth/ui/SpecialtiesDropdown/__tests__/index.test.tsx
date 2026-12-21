@@ -1,7 +1,8 @@
 import React from 'react';
-import { Animated } from 'react-native';
+import { Animated, TouchableOpacity } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import SpecialtiesDropdown from '../index';
+import { getClosestByType } from '~/test-utils';
 import { BottomSheetPortalOutlet } from '~/shared/ui/BottomSheetPortalOutlet';
 import { useBottomSheetPortalStore } from '~/shared/store/useBottomSheetPortalStore';
 
@@ -156,7 +157,7 @@ describe('SpecialtiesDropdown', () => {
 
     await fireEvent.press(getByText('직접 입력'));
 
-    expect(getByText('추가하기').parent?.parent?.props.accessibilityState?.disabled).toBe(true);
+    expect(getClosestByType(getByText('추가하기'), TouchableOpacity).props.disabled).toBe(true);
   });
 
   it('추가하기 버튼을 누르면 새 칩으로 추가되고 onSelect가 호출되며 카드가 닫힌다', async () => {

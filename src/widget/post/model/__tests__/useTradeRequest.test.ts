@@ -241,7 +241,7 @@ describe('useTradeRequest', () => {
       );
 
       await expect(
-        await act(async () => {
+        act(async () => {
           await result.current.handleTradeRequest();
         })
       ).resolves.not.toThrow();

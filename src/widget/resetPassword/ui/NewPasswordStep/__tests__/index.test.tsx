@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { getPressHandler } from '~/test-utils';
 import { router } from 'expo-router';
 import { resetPassword } from '~/entity/auth/api/resetPassword';
 import {
@@ -289,11 +290,12 @@ describe('NewPasswordStep — 비밀번호 재설정 제출', () => {
 
     await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
     await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    await fireEvent.press(getByTestId('next-button'));
+    const press = getPressHandler(getByTestId('next-button'));
+    await act(() => press());
 
     await waitFor(() => expect(getByText('설정 중...')).toBeTruthy());
 
-    resolvePromise();
+    await act(async () => resolvePromise());
 
     await waitFor(() => expect(getByText('비밀번호 재설정')).toBeTruthy());
   });
