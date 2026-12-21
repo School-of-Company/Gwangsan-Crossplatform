@@ -40,7 +40,11 @@ describe('게시글 작성', () => {
     }
     await element(by.id('ItemForm-title-input')).tap();
     await element(by.id('ItemForm-title-input')).replaceText('E2E 테스트 글');
-    await element(by.id('ItemForm-content-input')).tap();
+    // Android는 키보드가 내용 입력을 덮어 탭이 키보드(y 키)에 눌리고 주제에 'Y'가 붙는다.
+    // replaceText는 포커스 없이도 값을 넣으므로 Android에서는 탭하지 않는다
+    if (device.getPlatform() !== 'android') {
+      await element(by.id('ItemForm-content-input')).tap();
+    }
     await element(by.id('ItemForm-content-input')).replaceText('E2E 시나리오 입력 확인');
 
     await expect(element(by.id('ItemForm-title-input'))).toHaveText('E2E 테스트 글');
