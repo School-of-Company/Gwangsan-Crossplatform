@@ -734,6 +734,32 @@ describe('useTradeHandlers', () => {
       expect(cached?.product.reservationLongitude).toBe(126.85);
     });
 
+    it('일시 없이 예약하면 scheduledAt 없이 요청하고 캐시의 일시를 null로 둔다', async () => {
+      mockMakeReservation.mockResolvedValue(undefined);
+
+      const { result, queryClient } = await renderHookWithProviders(() =>
+        useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
+      );
+      queryClient.setQueryData(['chatRoomData', 1], {
+        product: { id: 1, isReserved: false },
+      });
+
+      await act(async () => {
+        await result.current.handleReservation({ ...reservationInput, scheduledAt: undefined });
+      });
+
+      expect(mockMakeReservation.mock.calls[0][0].scheduledAt).toBeUndefined();
+      // axios는 JSON.stringify로 보내므로 undefined 필드는 body에서 빠진다
+      expect(JSON.stringify(mockMakeReservation.mock.calls[0][0])).not.toContain('scheduledAt');
+      const cached = queryClient.getQueryData<{ product: Record<string, unknown> }>([
+        'chatRoomData',
+        1,
+      ]);
+      expect(cached?.product.isReserved).toBe(true);
+      expect(cached?.product.reservationScheduledAt).toBeNull();
+      expect(cached?.product.reservationPlaceName).toBe(reservationInput.placeName);
+    });
+
     it('실패 시 캐시된 product.isReserved를 갱신하지 않는다', async () => {
       mockMakeReservation.mockRejectedValue(new Error('예약 실패'));
 

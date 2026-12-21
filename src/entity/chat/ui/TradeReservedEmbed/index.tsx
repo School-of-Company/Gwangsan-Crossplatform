@@ -26,9 +26,12 @@ const TradeReservedEmbedComponent: React.FC<TradeReservedEmbedProps> = ({
   reserverNickname,
   onOpenMap,
 }) => {
-  const detailLabel = scheduledAt
-    ? [formatReservationSchedule(scheduledAt), placeName].filter(Boolean).join(' · ')
-    : null;
+  const detailLabel =
+    scheduledAt || placeName
+      ? [scheduledAt ? formatReservationSchedule(scheduledAt) : '일시 미정', placeName]
+          .filter(Boolean)
+          .join(' · ')
+      : null;
 
   return (
     <View className="mb-4 w-full">
