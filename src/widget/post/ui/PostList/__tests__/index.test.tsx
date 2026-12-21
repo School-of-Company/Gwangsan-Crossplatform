@@ -4,10 +4,15 @@ import { render, act, fireEvent } from '@testing-library/react-native';
 import PostList from '../index';
 import { useGetPosts } from '~/entity/post/model/useGetPosts';
 import { useGetBlockList } from '~/entity/profile/model/useGetBlockList';
+import { useIsFocused } from 'expo-router';
 import { getByType } from '~/test-utils';
 
 jest.mock('~/entity/post/model/useGetPosts', () => ({
   useGetPosts: jest.fn(),
+}));
+
+jest.mock('expo-router', () => ({
+  useIsFocused: jest.fn(),
 }));
 
 jest.mock('~/entity/profile/model/useGetBlockList', () => ({
@@ -42,6 +47,7 @@ jest.mock('~/shared/ui/Post', () => {
 
 const mockUseGetPosts = useGetPosts as jest.Mock;
 const mockUseGetBlockList = useGetBlockList as jest.Mock;
+const mockUseIsFocused = useIsFocused as jest.Mock;
 
 const makePosts = (count = 2) =>
   Array.from({ length: count }, (_, i) => ({
@@ -59,6 +65,7 @@ const makePosts = (count = 2) =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockUseGetBlockList.mockReturnValue({ data: [] });
+  mockUseIsFocused.mockReturnValue(true);
 });
 
 describe('PostList', () => {
@@ -84,7 +91,7 @@ describe('PostList', () => {
 
     await render(<PostList category="팔아요" type="OBJECT" />);
 
-    expect(mockUseGetPosts).toHaveBeenCalledWith('GIVER', 'OBJECT');
+    expect(mockUseGetPosts).toHaveBeenCalledWith('GIVER', 'OBJECT', { autoRefresh: true });
   });
 
   it('category가 "필요해요"이면 RECEIVER 모드로 useGetPosts를 호출한다', async () => {
@@ -92,7 +99,7 @@ describe('PostList', () => {
 
     await render(<PostList category="필요해요" type="OBJECT" />);
 
-    expect(mockUseGetPosts).toHaveBeenCalledWith('RECEIVER', 'OBJECT');
+    expect(mockUseGetPosts).toHaveBeenCalledWith('RECEIVER', 'OBJECT', { autoRefresh: true });
   });
 
   it('새로고침 시 refetch를 호출하고 refreshing이 false로 돌아온다', async () => {
@@ -115,7 +122,7 @@ describe('PostList', () => {
 
     await render(<PostList category={'' as any} type="OBJECT" />);
 
-    expect(mockUseGetPosts).toHaveBeenCalledWith(undefined, 'OBJECT');
+    expect(mockUseGetPosts).toHaveBeenCalledWith(undefined, 'OBJECT', { autoRefresh: true });
   });
 
   it('useGetPosts가 data를 반환하지 않으면 빈 배열을 기본값으로 사용한다', async () => {
@@ -274,6 +281,53 @@ describe('PostList', () => {
       const { queryByText } = await render(<PostList category={'' as any} type="OBJECT" />);
 
       expect(queryByText('다시 시도')).toBeNull();
+    });
+  });
+
+  describe('자동 갱신', () => {
+    it('화면을 보고 있으면 주기적 갱신을 켜고, 다른 화면에 가려지면 끈다', async () => {
+      mockUseGetPosts.mockReturnValue({ data: makePosts(1), refetch: jest.fn() });
+
+      const { rerender } = await render(<PostList category="팔아요" type="OBJECT" />);
+      expect(mockUseGetPosts).toHaveBeenLastCalledWith('GIVER', 'OBJECT', { autoRefresh: true });
+
+      mockUseIsFocused.mockReturnValue(false);
+      await rerender(<PostList category="팔아요" type="OBJECT" />);
+      expect(mockUseGetPosts).toHaveBeenLastCalledWith('GIVER', 'OBJECT', { autoRefresh: false });
+    });
+
+    it('처음 마운트할 때는 직접 refetch하지 않는다', async () => {
+      const refetch = jest.fn();
+      mockUseGetPosts.mockReturnValue({ data: makePosts(1), refetch });
+
+      await render(<PostList category="팔아요" type="OBJECT" />);
+
+      expect(refetch).not.toHaveBeenCalled();
+    });
+
+    it('다른 화면에서 돌아와 포커스를 되찾으면 다시 불러온다', async () => {
+      const refetch = jest.fn();
+      mockUseGetPosts.mockReturnValue({ data: makePosts(1), refetch });
+
+      const { rerender } = await render(<PostList category="팔아요" type="OBJECT" />);
+
+      mockUseIsFocused.mockReturnValue(false);
+      await rerender(<PostList category="팔아요" type="OBJECT" />);
+      expect(refetch).not.toHaveBeenCalled();
+
+      mockUseIsFocused.mockReturnValue(true);
+      await rerender(<PostList category="팔아요" type="OBJECT" />);
+      expect(refetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('포커스가 유지된 채 탭을 바꿔 다시 렌더링되면 refetch하지 않는다', async () => {
+      const refetch = jest.fn();
+      mockUseGetPosts.mockReturnValue({ data: makePosts(1), refetch });
+
+      const { rerender } = await render(<PostList category="팔아요" type="OBJECT" />);
+      await rerender(<PostList category="필요해요" type="OBJECT" />);
+
+      expect(refetch).not.toHaveBeenCalled();
     });
   });
 });
