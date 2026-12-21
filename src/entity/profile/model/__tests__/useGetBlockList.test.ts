@@ -13,7 +13,7 @@ describe('useGetBlockList', () => {
   it('getBlockList를 호출하고 데이터를 반환한다', async () => {
     mockGetBlockList.mockResolvedValue([{ memberId: 3, nickname: '차단됨' }]);
 
-    const { result } = renderHookWithProviders(() => useGetBlockList());
+    const { result } = await renderHookWithProviders(() => useGetBlockList());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockGetBlockList).toHaveBeenCalled();
@@ -23,7 +23,7 @@ describe('useGetBlockList', () => {
   it('queryKey가 [blockList]이다', async () => {
     mockGetBlockList.mockResolvedValue([]);
 
-    const { queryClient } = renderHookWithProviders(() => useGetBlockList());
+    const { queryClient } = await renderHookWithProviders(() => useGetBlockList());
 
     await waitFor(() => expect(queryClient.getQueryState(['blockList'])).toBeDefined());
   });
@@ -31,7 +31,7 @@ describe('useGetBlockList', () => {
   it('API 실패 시 에러 상태가 된다', async () => {
     mockGetBlockList.mockRejectedValue(new Error('실패'));
 
-    const { result } = renderHookWithProviders(() => useGetBlockList());
+    const { result } = await renderHookWithProviders(() => useGetBlockList());
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe('실패');

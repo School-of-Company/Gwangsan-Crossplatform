@@ -42,7 +42,7 @@ describe('useGetMyInformation', () => {
       const profile = makeProfile();
       mockGetMyInformation.mockResolvedValue(profile);
 
-      const { result } = renderHookWithProviders(() => useGetMyInformation());
+      const { result } = await renderHookWithProviders(() => useGetMyInformation());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -53,7 +53,7 @@ describe('useGetMyInformation', () => {
     it('memberId가 있으면 setData와 Sentry.setUser를 호출한다', async () => {
       mockGetMyInformation.mockResolvedValue(makeProfile({ memberId: 42 }));
 
-      const { result } = renderHookWithProviders(() => useGetMyInformation());
+      const { result } = await renderHookWithProviders(() => useGetMyInformation());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -64,7 +64,7 @@ describe('useGetMyInformation', () => {
     it('memberId가 없으면 setData와 Sentry.setUser를 호출하지 않는다', async () => {
       mockGetMyInformation.mockResolvedValue(makeProfile({ memberId: undefined }));
 
-      const { result } = renderHookWithProviders(() => useGetMyInformation());
+      const { result } = await renderHookWithProviders(() => useGetMyInformation());
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -77,7 +77,7 @@ describe('useGetMyInformation', () => {
     it('queryKey가 [myInformation] 형태이다', async () => {
       mockGetMyInformation.mockResolvedValue(makeProfile());
 
-      const { queryClient } = renderHookWithProviders(() => useGetMyInformation());
+      const { queryClient } = await renderHookWithProviders(() => useGetMyInformation());
 
       await waitFor(() => expect(queryClient.getQueryState(['myInformation'])).toBeDefined());
     });
@@ -87,7 +87,7 @@ describe('useGetMyInformation', () => {
     it('API 실패 시 error 상태가 된다', async () => {
       mockGetMyInformation.mockRejectedValue(new Error('Not found'));
 
-      const { result } = renderHookWithProviders(() => useGetMyInformation());
+      const { result } = await renderHookWithProviders(() => useGetMyInformation());
 
       await waitFor(() => expect(result.current.isError).toBe(true));
 
@@ -96,10 +96,10 @@ describe('useGetMyInformation', () => {
   });
 
   describe('로딩 상태', () => {
-    it('초기에 isLoading이 true이다', () => {
+    it('초기에 isLoading이 true이다', async () => {
       mockGetMyInformation.mockReturnValue(new Promise(() => {}));
 
-      const { result } = renderHookWithProviders(() => useGetMyInformation());
+      const { result } = await renderHookWithProviders(() => useGetMyInformation());
 
       expect(result.current.isLoading).toBe(true);
     });

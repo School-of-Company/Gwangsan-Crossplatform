@@ -143,52 +143,52 @@ beforeEach(() => {
 });
 
 describe('PhoneStep — 렌더링', () => {
-  it('제목과 설명을 렌더링한다', () => {
-    const { getByText } = render(<PhoneStep />);
+  it('제목과 설명을 렌더링한다', async () => {
+    const { getByText } = await render(<PhoneStep />);
 
     expect(getByText('비밀번호 재설정')).toBeTruthy();
     expect(getByText('가입 시 등록한 전화번호를 입력해주세요')).toBeTruthy();
   });
 
-  it('인증 진행 중이 아니면 인증번호 입력란을 표시하지 않는다', () => {
-    const { queryByText } = render(<PhoneStep />);
+  it('인증 진행 중이 아니면 인증번호 입력란을 표시하지 않는다', async () => {
+    const { queryByText } = await render(<PhoneStep />);
 
     expect(queryByText('인증완료')).toBeNull();
   });
 
-  it('인증 진행 중이면 인증번호 입력란을 표시한다', () => {
+  it('인증 진행 중이면 인증번호 입력란을 표시한다', async () => {
     mockUsePasswordResetPhoneVerification.mockReturnValue(
       makePhoneVerificationReturn({
         verificationState: { isVerifying: true, isSendingCode: false, isVerifyingCode: false },
       })
     );
 
-    const { getByTestId } = render(<PhoneStep />);
+    const { getByTestId } = await render(<PhoneStep />);
 
     expect(getByTestId('전화번호 인증')).toBeTruthy();
   });
 });
 
 describe('PhoneStep — 인증 완료되지 않으면 다음 버튼 비활성화', () => {
-  it('isVerificationComplete=false이면 다음 버튼이 비활성화된다', () => {
-    const { getByTestId } = render(<PhoneStep />);
+  it('isVerificationComplete=false이면 다음 버튼이 비활성화된다', async () => {
+    const { getByTestId } = await render(<PhoneStep />);
 
     expect(getByTestId('next-button').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('isVerificationComplete=true이면 다음 버튼이 활성화된다', () => {
+  it('isVerificationComplete=true이면 다음 버튼이 활성화된다', async () => {
     mockUsePasswordResetPhoneVerification.mockReturnValue(
       makePhoneVerificationReturn({ isVerificationComplete: true })
     );
 
-    const { getByTestId } = render(<PhoneStep />);
+    const { getByTestId } = await render(<PhoneStep />);
 
     expect(getByTestId('next-button').props.accessibilityState.disabled).toBe(false);
   });
 });
 
 describe('PhoneStep — 다음/뒤로 동작', () => {
-  it('다음 버튼 클릭 시 폼 필드를 업데이트하고 nextStep을 호출한다', () => {
+  it('다음 버튼 클릭 시 폼 필드를 업데이트하고 nextStep을 호출한다', async () => {
     mockUsePasswordResetPhoneVerification.mockReturnValue(
       makePhoneVerificationReturn({
         phoneNumber: '01012345678',
@@ -197,19 +197,19 @@ describe('PhoneStep — 다음/뒤로 동작', () => {
       })
     );
 
-    const { getByTestId } = render(<PhoneStep />);
+    const { getByTestId } = await render(<PhoneStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockUpdatePhoneNumber).toHaveBeenCalledWith('01012345678');
     expect(mockUpdateVerificationCode).toHaveBeenCalledWith('123456');
     expect(mockNextStep).toHaveBeenCalled();
   });
 
-  it('뒤로 버튼 클릭 시 resetStore를 호출하고 dismissTo로 /signin까지 되돌아간다', () => {
-    const { getByTestId } = render(<PhoneStep />);
+  it('뒤로 버튼 클릭 시 resetStore를 호출하고 dismissTo로 /signin까지 되돌아간다', async () => {
+    const { getByTestId } = await render(<PhoneStep />);
 
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(mockResetStore).toHaveBeenCalled();
     expect(mockRouterDismissTo).toHaveBeenCalledWith('/signin/nickname');
@@ -217,40 +217,40 @@ describe('PhoneStep — 다음/뒤로 동작', () => {
 });
 
 describe('PhoneStep — 인증번호 요청/확인', () => {
-  it('인증 요청 버튼 클릭 시 requestVerification이 호출된다', () => {
-    const { getByTestId } = render(<PhoneStep />);
+  it('인증 요청 버튼 클릭 시 requestVerification이 호출된다', async () => {
+    const { getByTestId } = await render(<PhoneStep />);
 
-    fireEvent.press(getByTestId('button-인증'));
+    await fireEvent.press(getByTestId('button-인증'));
 
     expect(mockRequestVerification).toHaveBeenCalled();
   });
 
-  it('전화번호 에러가 있으면 에러 메시지를 표시한다', () => {
+  it('전화번호 에러가 있으면 에러 메시지를 표시한다', async () => {
     mockUsePasswordResetPhoneVerification.mockReturnValue(
       makePhoneVerificationReturn({ phoneError: '전화번호는 11자리여야 합니다' })
     );
 
-    const { getAllByTestId } = render(<PhoneStep />);
+    const { getAllByTestId } = await render(<PhoneStep />);
 
     expect(getAllByTestId('error-message').length).toBeGreaterThan(0);
   });
 
-  it('인증 진행 중이고 인증 확인 버튼 클릭 시 verifyCode가 호출된다', () => {
+  it('인증 진행 중이고 인증 확인 버튼 클릭 시 verifyCode가 호출된다', async () => {
     mockUsePasswordResetPhoneVerification.mockReturnValue(
       makePhoneVerificationReturn({
         verificationState: { isVerifying: true, isSendingCode: false, isVerifyingCode: false },
       })
     );
 
-    const { getAllByTestId } = render(<PhoneStep />);
+    const { getAllByTestId } = await render(<PhoneStep />);
 
     const verifyButtons = getAllByTestId('button-인증');
-    fireEvent.press(verifyButtons[verifyButtons.length - 1]);
+    await fireEvent.press(verifyButtons[verifyButtons.length - 1]);
 
     expect(mockVerifyCode).toHaveBeenCalled();
   });
 
-  it('인증 에러가 있으면 에러 메시지를 표시한다', () => {
+  it('인증 에러가 있으면 에러 메시지를 표시한다', async () => {
     mockUsePasswordResetPhoneVerification.mockReturnValue(
       makePhoneVerificationReturn({
         verificationState: { isVerifying: true, isSendingCode: false, isVerifyingCode: false },
@@ -258,7 +258,7 @@ describe('PhoneStep — 인증번호 요청/확인', () => {
       })
     );
 
-    const { getAllByTestId } = render(<PhoneStep />);
+    const { getAllByTestId } = await render(<PhoneStep />);
 
     expect(getAllByTestId('error-message').length).toBeGreaterThan(0);
   });

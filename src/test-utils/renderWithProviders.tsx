@@ -8,24 +8,24 @@ interface ProvidersOptions {
   queryClient?: QueryClient;
 }
 
-export function renderWithProviders(
+export async function renderWithProviders(
   ui: React.ReactElement,
   { queryClient, ...renderOptions }: ProvidersOptions & Omit<RenderOptions, 'wrapper'> = {}
 ) {
   const client = queryClient ?? createQueryClient();
   return {
-    ...render(ui, { wrapper: createQueryWrapper(client), ...renderOptions }),
+    ...(await render(ui, { wrapper: createQueryWrapper(client), ...renderOptions })),
     queryClient: client,
   };
 }
 
-export function renderHookWithProviders<T>(
+export async function renderHookWithProviders<T>(
   hook: () => T,
   { queryClient, ...hookOptions }: ProvidersOptions & Omit<RenderHookOptions<T>, 'wrapper'> = {}
 ) {
   const client = queryClient ?? createQueryClient();
   return {
-    ...renderHook(hook, { wrapper: createQueryWrapper(client), ...hookOptions }),
+    ...(await renderHook(hook, { wrapper: createQueryWrapper(client), ...hookOptions })),
     queryClient: client,
   };
 }

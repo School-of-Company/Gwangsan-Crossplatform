@@ -33,9 +33,9 @@ beforeEach(() => jest.clearAllMocks());
 describe('useCreateFeedback', () => {
   it('입력값에 기기 환경 정보를 붙여 전송한다', async () => {
     mockCreateFeedback.mockResolvedValue(undefined);
-    const { result } = renderHookWithProviders(() => useCreateFeedback());
+    const { result } = await renderHookWithProviders(() => useCreateFeedback());
 
-    act(() => result.current.createFeedback(params));
+    await act(() => result.current.createFeedback(params));
 
     await waitFor(() =>
       expect(mockCreateFeedback).toHaveBeenCalledWith({
@@ -51,10 +51,12 @@ describe('useCreateFeedback', () => {
   it('성공하면 내 문의 목록을 무효화하고 토스트와 onSuccess를 호출한다', async () => {
     mockCreateFeedback.mockResolvedValue(undefined);
     const onSuccess = jest.fn();
-    const { result, queryClient } = renderHookWithProviders(() => useCreateFeedback(onSuccess));
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useCreateFeedback(onSuccess)
+    );
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-    act(() => result.current.createFeedback(params));
+    await act(() => result.current.createFeedback(params));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: feedbackQueryKeys.myList() });
@@ -66,9 +68,9 @@ describe('useCreateFeedback', () => {
   it('실패하면 에러 메시지로 토스트를 띄우고 onSuccess를 부르지 않는다', async () => {
     mockCreateFeedback.mockRejectedValue(new Error('서버 오류'));
     const onSuccess = jest.fn();
-    const { result } = renderHookWithProviders(() => useCreateFeedback(onSuccess));
+    const { result } = await renderHookWithProviders(() => useCreateFeedback(onSuccess));
 
-    act(() => result.current.createFeedback(params));
+    await act(() => result.current.createFeedback(params));
 
     await waitFor(() =>
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -80,9 +82,9 @@ describe('useCreateFeedback', () => {
 
   it('Error가 아닌 값으로 실패하면 기본 문구를 보여준다', async () => {
     mockCreateFeedback.mockRejectedValue('unknown');
-    const { result } = renderHookWithProviders(() => useCreateFeedback());
+    const { result } = await renderHookWithProviders(() => useCreateFeedback());
 
-    act(() => result.current.createFeedback(params));
+    await act(() => result.current.createFeedback(params));
 
     await waitFor(() =>
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -94,9 +96,9 @@ describe('useCreateFeedback', () => {
   it('전송 중에는 isLoading이 true다', async () => {
     let resolve: () => void = () => {};
     mockCreateFeedback.mockReturnValue(new Promise<void>((r) => (resolve = r)));
-    const { result } = renderHookWithProviders(() => useCreateFeedback());
+    const { result } = await renderHookWithProviders(() => useCreateFeedback());
 
-    act(() => result.current.createFeedback(params));
+    await act(() => result.current.createFeedback(params));
 
     await waitFor(() => expect(result.current.isLoading).toBe(true));
     await act(async () => resolve());

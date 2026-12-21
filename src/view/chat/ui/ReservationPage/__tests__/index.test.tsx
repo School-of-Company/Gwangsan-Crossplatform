@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, waitFor, act } from '@testing-library/react-native';
-import { renderWithProviders as render } from '~/test-utils';
+import { renderWithProviders as render, getPressHandler } from '~/test-utils';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useChatRoomData } from '~/entity/chat/model/useChatRoomData';
 import { useChatOtherUser } from '~/entity/chat/model/useChatOtherUser';
@@ -146,17 +146,18 @@ const makeLocationStoreReturn = (overrides = {}) => ({
 // Header's title ("예약하기") and the confirm Button's label share the same text
 // while enabled, so `getByText('예약하기')` is ambiguous — press the one that's
 // actually wired to an onPress handler (the confirm button).
-const pressReserveButton = (getAllByText: (text: string) => any[]) => {
-  const candidates = getAllByText('예약하기');
-  const buttonText = candidates.find((node) => {
+const findReserveButton = (getAllByText: (text: string) => any[]) =>
+  getAllByText('예약하기').find((node) => {
     let current = node.parent;
     while (current) {
-      if (typeof current.props?.onPress === 'function') return true;
+      if (typeof current.props?.onClick === 'function') return true;
       current = current.parent;
     }
     return false;
   });
-  fireEvent.press(buttonText);
+
+const pressReserveButton = async (getAllByText: (text: string) => any[]) => {
+  await fireEvent.press(findReserveButton(getAllByText));
 };
 
 beforeEach(() => {
@@ -171,114 +172,114 @@ beforeEach(() => {
 });
 
 describe('ReservationPage', () => {
-  it('채팅방 데이터가 아직 없으면 useTradeHandlers에 roomData: null을 전달한다', () => {
+  it('채팅방 데이터가 아직 없으면 useTradeHandlers에 roomData: null을 전달한다', async () => {
     mockUseChatRoomData.mockReturnValue({ data: undefined });
 
-    render(<ReservationPage />);
+    await render(<ReservationPage />);
 
     expect(mockUseTradeHandlers).toHaveBeenCalledWith(expect.objectContaining({ roomData: null }));
   });
 
-  it('채팅방 훅을 다시 구동하지 않고 roomData의 메시지로 상대 정보만 읽는다', () => {
+  it('채팅방 훅을 다시 구동하지 않고 roomData의 메시지로 상대 정보만 읽는다', async () => {
     const messages = [{ messageId: 1, isMine: false, senderId: 7, senderNickname: '상대방' }];
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1 }, messages } });
 
-    render(<ReservationPage />);
+    await render(<ReservationPage />);
 
     expect(mockUseChatOtherUser).toHaveBeenCalledWith(10, messages);
   });
 
-  it('상대방 닉네임이 있으면 거래 약속 문구를 표시한다', () => {
-    const { getByText } = render(<ReservationPage />);
+  it('상대방 닉네임이 있으면 거래 약속 문구를 표시한다', async () => {
+    const { getByText } = await render(<ReservationPage />);
 
     expect(getByText('상대방님과의 거래 약속')).toBeTruthy();
   });
 
-  it('상대방 닉네임이 없으면 거래 약속 문구를 표시하지 않는다', () => {
+  it('상대방 닉네임이 없으면 거래 약속 문구를 표시하지 않는다', async () => {
     mockUseChatOtherUser.mockReturnValue({ nickname: '', id: 7 });
 
-    const { queryByText } = render(<ReservationPage />);
+    const { queryByText } = await render(<ReservationPage />);
 
     expect(queryByText(/님과의 거래 약속/)).toBeNull();
   });
 
-  it('날짜/시간이 선택되지 않았으면 안내 placeholder를 보여준다', () => {
-    const { getByText } = render(<ReservationPage />);
+  it('날짜/시간이 선택되지 않았으면 안내 placeholder를 보여준다', async () => {
+    const { getByText } = await render(<ReservationPage />);
 
     expect(getByText('날짜를 선택해주세요')).toBeTruthy();
     expect(getByText('시간을 선택해주세요')).toBeTruthy();
     expect(getByText('장소를 선택해주세요')).toBeTruthy();
   });
 
-  it('날짜 버튼을 누르면 캘린더 시트가 열린다', () => {
-    const { getByText, getByTestId } = render(<ReservationPage />);
+  it('날짜 버튼을 누르면 캘린더 시트가 열린다', async () => {
+    const { getByText, getByTestId } = await render(<ReservationPage />);
 
     expect(getByTestId('calendar-sheet-visible').props.children).toBe('false');
-    fireEvent.press(getByText('날짜를 선택해주세요'));
+    await fireEvent.press(getByText('날짜를 선택해주세요'));
     expect(getByTestId('calendar-sheet-visible').props.children).toBe('true');
   });
 
-  it('시간 버튼을 누르면 시간 시트가 열린다', () => {
-    const { getByText, getByTestId } = render(<ReservationPage />);
+  it('시간 버튼을 누르면 시간 시트가 열린다', async () => {
+    const { getByText, getByTestId } = await render(<ReservationPage />);
 
     expect(getByTestId('time-sheet-visible').props.children).toBe('false');
-    fireEvent.press(getByText('시간을 선택해주세요'));
+    await fireEvent.press(getByText('시간을 선택해주세요'));
     expect(getByTestId('time-sheet-visible').props.children).toBe('true');
   });
 
-  it('캘린더 시트를 닫으면 다시 숨겨진다', () => {
-    const { getByText, getByTestId } = render(<ReservationPage />);
+  it('캘린더 시트를 닫으면 다시 숨겨진다', async () => {
+    const { getByText, getByTestId } = await render(<ReservationPage />);
 
-    fireEvent.press(getByText('날짜를 선택해주세요'));
-    fireEvent.press(getByTestId('calendar-sheet-close'));
+    await fireEvent.press(getByText('날짜를 선택해주세요'));
+    await fireEvent.press(getByTestId('calendar-sheet-close'));
     expect(getByTestId('calendar-sheet-visible').props.children).toBe('false');
   });
 
-  it('시간 시트를 닫으면 다시 숨겨진다', () => {
-    const { getByText, getByTestId } = render(<ReservationPage />);
+  it('시간 시트를 닫으면 다시 숨겨진다', async () => {
+    const { getByText, getByTestId } = await render(<ReservationPage />);
 
-    fireEvent.press(getByText('시간을 선택해주세요'));
-    fireEvent.press(getByTestId('time-sheet-close'));
+    await fireEvent.press(getByText('시간을 선택해주세요'));
+    await fireEvent.press(getByTestId('time-sheet-close'));
     expect(getByTestId('time-sheet-visible').props.children).toBe('false');
   });
 
-  it('장소 버튼을 누르면 지도 선택 화면으로 이동한다', () => {
-    const { getByText } = render(<ReservationPage />);
+  it('장소 버튼을 누르면 지도 선택 화면으로 이동한다', async () => {
+    const { getByText } = await render(<ReservationPage />);
 
-    fireEvent.press(getByText('장소를 선택해주세요'));
+    await fireEvent.press(getByText('장소를 선택해주세요'));
 
     expect(mockRouterPush).toHaveBeenCalledWith('/chatting/10/reservation/map');
   });
 
-  it('날짜를 선택하면 요일이 포함된 라벨로 표시된다 (오늘이 아닌 날짜)', () => {
-    const { getByText, getByTestId } = render(<ReservationPage />);
+  it('날짜를 선택하면 요일이 포함된 라벨로 표시된다 (오늘이 아닌 날짜)', async () => {
+    const { getByText, getByTestId } = await render(<ReservationPage />);
 
-    fireEvent.press(getByText('날짜를 선택해주세요'));
-    fireEvent.press(getByTestId('calendar-sheet-select'));
+    await fireEvent.press(getByText('날짜를 선택해주세요'));
+    await fireEvent.press(getByTestId('calendar-sheet-select'));
 
     // 오늘 + 5일은 오늘일 수 없으므로 "· 오늘" 접미사가 없다
     expect(getByText(NOT_TODAY_DATE_LABEL)).toBeTruthy();
   });
 
-  it('오늘 날짜를 선택하면 라벨에 "· 오늘"이 붙는다', () => {
-    const { getByText, getByTestId } = render(<ReservationPage />);
+  it('오늘 날짜를 선택하면 라벨에 "· 오늘"이 붙는다', async () => {
+    const { getByText, getByTestId } = await render(<ReservationPage />);
 
-    fireEvent.press(getByText('날짜를 선택해주세요'));
-    fireEvent.press(getByTestId('calendar-sheet-select-today'));
+    await fireEvent.press(getByText('날짜를 선택해주세요'));
+    await fireEvent.press(getByTestId('calendar-sheet-select-today'));
 
     expect(getByText(/· 오늘$/)).toBeTruthy();
   });
 
-  it('시간을 선택하면 시간 버튼 라벨에 반영된다', () => {
-    const { getByText, getByTestId } = render(<ReservationPage />);
+  it('시간을 선택하면 시간 버튼 라벨에 반영된다', async () => {
+    const { getByText, getByTestId } = await render(<ReservationPage />);
 
-    fireEvent.press(getByText('시간을 선택해주세요'));
-    fireEvent.press(getByTestId('time-sheet-select'));
+    await fireEvent.press(getByText('시간을 선택해주세요'));
+    await fireEvent.press(getByTestId('time-sheet-select'));
 
     expect(getByText('14:30')).toBeTruthy();
   });
 
-  it('장소가 선택되면 주소가 함께 표시된다', () => {
+  it('장소가 선택되면 주소가 함께 표시된다', async () => {
     mockStore(
       makeLocationStoreReturn({
         latitude: 37.1,
@@ -288,13 +289,13 @@ describe('ReservationPage', () => {
       })
     );
 
-    const { getByText } = render(<ReservationPage />);
+    const { getByText } = await render(<ReservationPage />);
 
     expect(getByText('스타벅스')).toBeTruthy();
     expect(getByText('광산구 어딘가')).toBeTruthy();
   });
 
-  it('주소 앞에 "전남광주통합특별시"가 붙어 있으면 화면에는 그 뒤부터만 보여준다', () => {
+  it('주소 앞에 "전남광주통합특별시"가 붙어 있으면 화면에는 그 뒤부터만 보여준다', async () => {
     mockStore(
       makeLocationStoreReturn({
         latitude: 37.1,
@@ -304,35 +305,35 @@ describe('ReservationPage', () => {
       })
     );
 
-    const { getByText, queryByText } = render(<ReservationPage />);
+    const { getByText, queryByText } = await render(<ReservationPage />);
 
     expect(getByText('광산구 어딘가')).toBeTruthy();
     expect(queryByText(/전남광주통합특별시/)).toBeNull();
   });
 
   describe('canConfirm 게이팅', () => {
-    it('날짜/시간/장소가 모두 없으면 예약하기를 눌러도 handleReservation이 호출되지 않는다', () => {
-      const { getAllByText } = render(<ReservationPage />);
+    it('날짜/시간/장소가 모두 없으면 예약하기를 눌러도 handleReservation이 호출되지 않는다', async () => {
+      const { getAllByText } = await render(<ReservationPage />);
 
-      pressReserveButton(getAllByText);
-
-      expect(mockHandleReservation).not.toHaveBeenCalled();
-    });
-
-    it('날짜/시간만 있고 장소가 없으면 호출되지 않는다', () => {
-      const { getByText, getAllByText, getByTestId } = render(<ReservationPage />);
-
-      fireEvent.press(getByText('날짜를 선택해주세요'));
-      fireEvent.press(getByTestId('calendar-sheet-select'));
-      fireEvent.press(getByText('시간을 선택해주세요'));
-      fireEvent.press(getByTestId('time-sheet-select'));
-
-      pressReserveButton(getAllByText);
+      await pressReserveButton(getAllByText);
 
       expect(mockHandleReservation).not.toHaveBeenCalled();
     });
 
-    it('placeName이 공백뿐이면 장소가 있는 것으로 간주하지 않는다', () => {
+    it('날짜/시간만 있고 장소가 없으면 호출되지 않는다', async () => {
+      const { getByText, getAllByText, getByTestId } = await render(<ReservationPage />);
+
+      await fireEvent.press(getByText('날짜를 선택해주세요'));
+      await fireEvent.press(getByTestId('calendar-sheet-select'));
+      await fireEvent.press(getByText('시간을 선택해주세요'));
+      await fireEvent.press(getByTestId('time-sheet-select'));
+
+      await pressReserveButton(getAllByText);
+
+      expect(mockHandleReservation).not.toHaveBeenCalled();
+    });
+
+    it('placeName이 공백뿐이면 장소가 있는 것으로 간주하지 않는다', async () => {
       mockStore(
         makeLocationStoreReturn({
           latitude: 37.1,
@@ -342,25 +343,25 @@ describe('ReservationPage', () => {
         })
       );
 
-      const { getByText, getAllByText, getByTestId } = render(<ReservationPage />);
+      const { getByText, getAllByText, getByTestId } = await render(<ReservationPage />);
 
-      fireEvent.press(getByText('날짜를 선택해주세요'));
-      fireEvent.press(getByTestId('calendar-sheet-select'));
-      fireEvent.press(getByText('시간을 선택해주세요'));
-      fireEvent.press(getByTestId('time-sheet-select'));
+      await fireEvent.press(getByText('날짜를 선택해주세요'));
+      await fireEvent.press(getByTestId('calendar-sheet-select'));
+      await fireEvent.press(getByText('시간을 선택해주세요'));
+      await fireEvent.press(getByTestId('time-sheet-select'));
 
-      pressReserveButton(getAllByText);
+      await pressReserveButton(getAllByText);
 
       expect(mockHandleReservation).not.toHaveBeenCalled();
     });
   });
 
   describe('handleConfirm', () => {
-    const fillAllFields = (getByText: any, getByTestId: any) => {
-      fireEvent.press(getByText('날짜를 선택해주세요'));
-      fireEvent.press(getByTestId('calendar-sheet-select'));
-      fireEvent.press(getByText('시간을 선택해주세요'));
-      fireEvent.press(getByTestId('time-sheet-select'));
+    const fillAllFields = async (getByText: any, getByTestId: any) => {
+      await fireEvent.press(getByText('날짜를 선택해주세요'));
+      await fireEvent.press(getByTestId('calendar-sheet-select'));
+      await fireEvent.press(getByText('시간을 선택해주세요'));
+      await fireEvent.press(getByTestId('time-sheet-select'));
     };
 
     beforeEach(() => {
@@ -375,11 +376,11 @@ describe('ReservationPage', () => {
     });
 
     it('예약 성공 시 handleReservation을 올바른 payload로 호출하고, 별도 메시지 전송 없이 위치 초기화/뒤로가기를 수행한다', async () => {
-      const { getByText, getAllByText, getByTestId } = render(<ReservationPage />);
+      const { getByText, getAllByText, getByTestId } = await render(<ReservationPage />);
 
-      fillAllFields(getByText, getByTestId);
+      await fillAllFields(getByText, getByTestId);
 
-      pressReserveButton(getAllByText);
+      await pressReserveButton(getAllByText);
 
       await waitFor(() =>
         expect(mockHandleReservation).toHaveBeenCalledWith({
@@ -403,10 +404,11 @@ describe('ReservationPage', () => {
         })
       );
 
-      const { getByText, getAllByText, getByTestId } = render(<ReservationPage />);
-      fillAllFields(getByText, getByTestId);
+      const { getByText, getAllByText, getByTestId } = await render(<ReservationPage />);
+      await fillAllFields(getByText, getByTestId);
 
-      pressReserveButton(getAllByText);
+      const press = getPressHandler(findReserveButton(getAllByText));
+      await act(() => press());
 
       await waitFor(() => expect(getByText('예약 중...')).toBeTruthy());
 
@@ -419,11 +421,11 @@ describe('ReservationPage', () => {
     it('예약 실패 시 에러를 로깅하고 isLoading을 초기화한다 (크래시 없음)', async () => {
       mockHandleReservation.mockRejectedValue(new Error('예약 실패'));
 
-      const { getByText, getAllByText, getByTestId } = render(<ReservationPage />);
+      const { getByText, getAllByText, getByTestId } = await render(<ReservationPage />);
 
-      fillAllFields(getByText, getByTestId);
+      await fillAllFields(getByText, getByTestId);
 
-      pressReserveButton(getAllByText);
+      await pressReserveButton(getAllByText);
 
       await waitFor(() =>
         expect(mockLoggerError).toHaveBeenCalledWith(

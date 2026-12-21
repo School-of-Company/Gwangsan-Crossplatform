@@ -1,6 +1,7 @@
 import { ActivityIndicator } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { KakaoMapWebView } from '../KakaoMapWebView';
+import { getByType, queryByType } from '~/test-utils';
 
 const KAKAO_JS_KEY = process.env.EXPO_PUBLIC_KAKAO_JS_KEY;
 
@@ -24,8 +25,10 @@ describe('KakaoMapWebView', () => {
     lastWebViewProps = null;
   });
 
-  it('카카오 JS 키가 있으면 appKey와 초기 중심 좌표가 담긴 HTML source로 WebView를 렌더링한다', () => {
-    const { getByTestId } = render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
+  it('카카오 JS 키가 있으면 appKey와 초기 중심 좌표가 담긴 HTML source로 WebView를 렌더링한다', async () => {
+    const { getByTestId } = await render(
+      <KakaoMapWebView center={center} onCameraMove={jest.fn()} />
+    );
 
     expect(getByTestId('kakao-webview')).toBeTruthy();
     expect(lastWebViewProps.source.html).toContain(KAKAO_JS_KEY);
@@ -34,28 +37,24 @@ describe('KakaoMapWebView', () => {
     expect(lastWebViewProps.source.baseUrl).toBe('http://localhost');
   });
 
-  it('한글이 깨지지 않도록 UTF-8 charset meta 태그를 포함한다', () => {
-    render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
+  it('한글이 깨지지 않도록 UTF-8 charset meta 태그를 포함한다', async () => {
+    await render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
 
     expect(lastWebViewProps.source.html).toContain('<meta charset="utf-8" />');
   });
 
-  it('cameraMove 메시지를 받기 전까지 로딩 스피너를 보여준다', () => {
-    const { UNSAFE_getByType } = render(
-      <KakaoMapWebView center={center} onCameraMove={jest.fn()} />
-    );
+  it('cameraMove 메시지를 받기 전까지 로딩 스피너를 보여준다', async () => {
+    await render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
 
-    expect(UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    expect(getByType(ActivityIndicator)).toBeTruthy();
   });
 
-  it('cameraMove 메시지를 받으면 onCameraMove를 호출하고 스피너를 숨긴다', () => {
+  it('cameraMove 메시지를 받으면 onCameraMove를 호출하고 스피너를 숨긴다', async () => {
     const onCameraMove = jest.fn();
 
-    const { UNSAFE_queryByType } = render(
-      <KakaoMapWebView center={center} onCameraMove={onCameraMove} />
-    );
+    await render(<KakaoMapWebView center={center} onCameraMove={onCameraMove} />);
 
-    act(() => {
+    await act(() => {
       lastWebViewProps.onMessage({
         nativeEvent: {
           data: JSON.stringify({ type: 'cameraMove', latitude: 35.2, longitude: 126.9 }),
@@ -66,17 +65,15 @@ describe('KakaoMapWebView', () => {
     expect(onCameraMove).toHaveBeenCalledWith({
       coordinates: { latitude: 35.2, longitude: 126.9 },
     });
-    expect(UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(queryByType(ActivityIndicator)).toBeNull();
   });
 
-  it('다른 type의 메시지는 무시하고 onCameraMove를 호출하지 않으며 스피너를 유지한다', () => {
+  it('다른 type의 메시지는 무시하고 onCameraMove를 호출하지 않으며 스피너를 유지한다', async () => {
     const onCameraMove = jest.fn();
 
-    const { UNSAFE_queryByType } = render(
-      <KakaoMapWebView center={center} onCameraMove={onCameraMove} />
-    );
+    await render(<KakaoMapWebView center={center} onCameraMove={onCameraMove} />);
 
-    act(() => {
+    await act(() => {
       lastWebViewProps.onMessage({
         nativeEvent: {
           data: JSON.stringify({ type: 'someOtherEvent', latitude: 35.2, longitude: 126.9 }),
@@ -85,39 +82,35 @@ describe('KakaoMapWebView', () => {
     });
 
     expect(onCameraMove).not.toHaveBeenCalled();
-    expect(UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+    expect(queryByType(ActivityIndicator)).toBeTruthy();
   });
 
-  it('WebView 메시지가 JSON으로 파싱되지 않으면 무시하고 크래시하지 않는다', () => {
+  it('WebView 메시지가 JSON으로 파싱되지 않으면 무시하고 크래시하지 않는다', async () => {
     const onCameraMove = jest.fn();
 
-    const { UNSAFE_queryByType } = render(
-      <KakaoMapWebView center={center} onCameraMove={onCameraMove} />
-    );
+    await render(<KakaoMapWebView center={center} onCameraMove={onCameraMove} />);
 
-    expect(() => {
-      act(() => {
-        lastWebViewProps.onMessage({ nativeEvent: { data: 'not-json{{{' } });
-      });
-    }).not.toThrow();
+    await act(() => {
+      lastWebViewProps.onMessage({ nativeEvent: { data: 'not-json{{{' } });
+    });
 
     expect(onCameraMove).not.toHaveBeenCalled();
-    expect(UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+    expect(queryByType(ActivityIndicator)).toBeTruthy();
   });
 
-  it('위도/경도가 유효 범위를 벗어나거나 숫자가 아니면 onCameraMove를 호출하지 않는다', () => {
+  it('위도/경도가 유효 범위를 벗어나거나 숫자가 아니면 onCameraMove를 호출하지 않는다', async () => {
     const onCameraMove = jest.fn();
 
-    render(<KakaoMapWebView center={center} onCameraMove={onCameraMove} />);
+    await render(<KakaoMapWebView center={center} onCameraMove={onCameraMove} />);
 
-    act(() => {
+    await act(() => {
       lastWebViewProps.onMessage({
         nativeEvent: {
           data: JSON.stringify({ type: 'cameraMove', latitude: 999, longitude: 126.9 }),
         },
       });
     });
-    act(() => {
+    await act(() => {
       lastWebViewProps.onMessage({
         nativeEvent: {
           data: JSON.stringify({ type: 'cameraMove', latitude: '35.2', longitude: 126.9 }),
@@ -128,8 +121,8 @@ describe('KakaoMapWebView', () => {
     expect(onCameraMove).not.toHaveBeenCalled();
   });
 
-  it('about:blank와 로컬 오리진만 허용하도록 originWhitelist를 좁히고 내비게이션을 검증한다', () => {
-    render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
+  it('about:blank와 로컬 오리진만 허용하도록 originWhitelist를 좁히고 내비게이션을 검증한다', async () => {
+    await render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
 
     expect(lastWebViewProps.originWhitelist).toEqual(['http://localhost', 'about:blank']);
     expect(lastWebViewProps.onShouldStartLoadWithRequest).toBeInstanceOf(Function);
@@ -140,24 +133,24 @@ describe('KakaoMapWebView', () => {
     );
   });
 
-  it('마운트 이후 center prop이 바뀌어도 WebView의 source는 마운트 시점 좌표를 유지한다', () => {
-    const { rerender } = render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
+  it('마운트 이후 center prop이 바뀌어도 WebView의 source는 마운트 시점 좌표를 유지한다', async () => {
+    const { rerender } = await render(<KakaoMapWebView center={center} onCameraMove={jest.fn()} />);
 
     const originalHtml = lastWebViewProps.source.html;
     expect(originalHtml).toContain(String(center.latitude));
 
     const newCenter = { latitude: 37.5665, longitude: 126.978 };
-    rerender(<KakaoMapWebView center={newCenter} onCameraMove={jest.fn()} />);
+    await rerender(<KakaoMapWebView center={newCenter} onCameraMove={jest.fn()} />);
 
     expect(lastWebViewProps.source.html).toBe(originalHtml);
     expect(lastWebViewProps.source.html).toContain(String(center.latitude));
     expect(lastWebViewProps.source.html).not.toContain(String(newCenter.latitude));
   });
-  it('카카오 JS 키가 없으면 WebView 대신 안내 문구를 보여준다', () => {
+  it('카카오 JS 키가 없으면 WebView 대신 안내 문구를 보여준다', async () => {
     const original = process.env.EXPO_PUBLIC_KAKAO_JS_KEY;
     delete process.env.EXPO_PUBLIC_KAKAO_JS_KEY;
     try {
-      const { getByText, queryByTestId } = render(
+      const { getByText, queryByTestId } = await render(
         <KakaoMapWebView center={center} onCameraMove={jest.fn()} />
       );
 
@@ -168,21 +161,21 @@ describe('KakaoMapWebView', () => {
     }
   });
 
-  it('로드에 실패하면 오류 안내와 다시 시도 버튼을 보여주고, 누르면 스피너로 돌아간다', () => {
-    const { getByText, queryByText, UNSAFE_queryByType } = render(
+  it('로드에 실패하면 오류 안내와 다시 시도 버튼을 보여주고, 누르면 스피너로 돌아간다', async () => {
+    const { getByText, queryByText } = await render(
       <KakaoMapWebView center={center} onCameraMove={jest.fn()} />
     );
 
-    act(() => {
+    await act(() => {
       lastWebViewProps.onError();
     });
 
     expect(getByText(/지도를 불러오지 못했습니다/)).toBeTruthy();
-    expect(UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(queryByType(ActivityIndicator)).toBeNull();
 
-    fireEvent.press(getByText('다시 시도'));
+    await fireEvent.press(getByText('다시 시도'));
 
     expect(queryByText(/지도를 불러오지 못했습니다/)).toBeNull();
-    expect(UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+    expect(queryByType(ActivityIndicator)).toBeTruthy();
   });
 });

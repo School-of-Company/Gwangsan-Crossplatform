@@ -32,13 +32,13 @@ describe('useResilientMessageSender', () => {
     jest.useRealTimers();
   });
 
-  it('연결된 상태면 메시지를 큐에 추가하고 SENDING 상태로 전송한다', () => {
+  it('연결된 상태면 메시지를 큐에 추가하고 SENDING 상태로 전송한다', async () => {
     const socketSendMessage = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage('hello', 'TEXT');
     });
 
@@ -48,13 +48,13 @@ describe('useResilientMessageSender', () => {
     expect(messages[0]).toMatchObject({ roomId: 1, content: 'hello', messageType: 'TEXT' });
   });
 
-  it('연결되지 않은 상태면 PENDING 상태로만 두고 소켓 전송을 시도하지 않는다', () => {
+  it('연결되지 않은 상태면 PENDING 상태로만 두고 소켓 전송을 시도하지 않는다', async () => {
     const socketSendMessage = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: false, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage('hello', 'TEXT');
     });
 
@@ -63,28 +63,28 @@ describe('useResilientMessageSender', () => {
     expect(messages[0].status).toBe(MESSAGE_STATUS.PENDING);
   });
 
-  it('content가 없고 IMAGE 타입이면 빈 문자열을 전송한다(공백을 채우지 않는다)', () => {
+  it('content가 없고 IMAGE 타입이면 빈 문자열을 전송한다(공백을 채우지 않는다)', async () => {
     // 서버는 IMAGE 타입에 content를 요구하지 않으므로 공백을 채워 보낼 필요가 없다 — 공백은
     // truthy라 그대로 저장·echo되면 사진 밑에 빈 캡션 말풍선이 매번 뜨는 원인이 된다.
     const socketSendMessage = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage(null, 'IMAGE', [10]);
     });
 
     expect(socketSendMessage).toHaveBeenCalledWith(1, '', 'IMAGE', [10], expect.any(String));
   });
 
-  it('content가 없고 TEXT 타입이면 빈 문자열을 전송한다', () => {
+  it('content가 없고 TEXT 타입이면 빈 문자열을 전송한다', async () => {
     const socketSendMessage = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage(null, 'TEXT');
     });
 
@@ -93,7 +93,7 @@ describe('useResilientMessageSender', () => {
 
   it('전송 후 타임아웃 내에 상태가 바뀌지 않으면 FAILED로 전환하고 실패 토스트를 띄운다', async () => {
     const socketSendMessage = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
@@ -102,7 +102,7 @@ describe('useResilientMessageSender', () => {
       await Promise.resolve();
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(10000);
     });
 
@@ -114,7 +114,7 @@ describe('useResilientMessageSender', () => {
 
     const tempId = messages[0].tempId;
     const toastCall = (Toast.show as jest.Mock).mock.calls[0][0];
-    act(() => {
+    await act(() => {
       toastCall.onPress();
     });
 
@@ -127,7 +127,7 @@ describe('useResilientMessageSender', () => {
 
   it('타임아웃 전에 상태가 SENDING이 아니게 바뀌면 FAILED로 전환하지 않는다', async () => {
     const socketSendMessage = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
@@ -137,11 +137,11 @@ describe('useResilientMessageSender', () => {
     });
 
     const tempId = useChatQueueStore.getState().pendingMessages[0].tempId;
-    act(() => {
+    await act(() => {
       useChatQueueStore.getState().setStatus(tempId, MESSAGE_STATUS.SENT);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(10000);
     });
 
@@ -152,7 +152,7 @@ describe('useResilientMessageSender', () => {
 
   it('타임아웃 전에 메시지가 큐에서 제거되면 FAILED 처리를 하지 않는다', async () => {
     const socketSendMessage = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
@@ -161,11 +161,11 @@ describe('useResilientMessageSender', () => {
       await Promise.resolve();
     });
 
-    act(() => {
+    await act(() => {
       resetStore();
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(10000);
     });
 
@@ -173,15 +173,15 @@ describe('useResilientMessageSender', () => {
     expect(Toast.show).not.toHaveBeenCalled();
   });
 
-  it('socketSendMessage가 동기 예외를 던지면 FAILED 처리하고 logger.error를 호출한다', () => {
+  it('socketSendMessage가 동기 예외를 던지면 FAILED 처리하고 logger.error를 호출한다', async () => {
     const socketSendMessage = jest.fn(() => {
       throw new Error('send failed');
     });
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage('hello', 'TEXT');
     });
 
@@ -191,29 +191,29 @@ describe('useResilientMessageSender', () => {
     expect(Toast.show).not.toHaveBeenCalled();
   });
 
-  it('emit 실패는 2초·4초·8초 간격으로 세 번 자동 재시도하고, 그래도 실패하면 토스트를 띄운다', () => {
+  it('emit 실패는 2초·4초·8초 간격으로 세 번 자동 재시도하고, 그래도 실패하면 토스트를 띄운다', async () => {
     const socketSendMessage = jest.fn(() => {
       throw new Error('send failed');
     });
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage('hello', 'TEXT');
     });
     expect(socketSendMessage).toHaveBeenCalledTimes(1);
 
-    [2000, 4000, 8000].forEach((delay, index) => {
-      act(() => {
+    for (const [index, delay] of [2000, 4000, 8000].entries()) {
+      await act(() => {
         jest.advanceTimersByTime(delay - 1);
       });
       expect(socketSendMessage).toHaveBeenCalledTimes(index + 1);
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1);
       });
       expect(socketSendMessage).toHaveBeenCalledTimes(index + 2);
-    });
+    }
 
     const message = useChatQueueStore.getState().pendingMessages[0];
     expect(message.retryCount).toBe(MAX_AUTO_RETRY_COUNT);
@@ -223,31 +223,31 @@ describe('useResilientMessageSender', () => {
     );
 
     // 더는 자동으로 다시 보내지 않고, 토스트를 눌러야 다시 시도한다
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(60_000);
     });
     expect(socketSendMessage).toHaveBeenCalledTimes(MAX_AUTO_RETRY_COUNT + 1);
 
-    act(() => {
+    await act(() => {
       (Toast.show as jest.Mock).mock.calls[0][0].onPress();
     });
     expect(socketSendMessage).toHaveBeenCalledTimes(MAX_AUTO_RETRY_COUNT + 2);
   });
 
-  it('자동 재시도 전에 사용자가 지우거나 다른 경로로 전송되면 다시 보내지 않는다', () => {
+  it('자동 재시도 전에 사용자가 지우거나 다른 경로로 전송되면 다시 보내지 않는다', async () => {
     let shouldThrow = true;
     const socketSendMessage = jest.fn(() => {
       if (shouldThrow) throw new Error('send failed');
     });
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       result.current.sendMessage('hello', 'TEXT');
     });
     shouldThrow = false;
-    act(() => {
+    await act(() => {
       useChatQueueStore.getState().reset();
       jest.advanceTimersByTime(2000);
     });
@@ -262,7 +262,7 @@ describe('useResilientMessageSender', () => {
     expect(getAutoRetryDelay(10)).toBe(30_000);
   });
 
-  it('재연결되면(false→true) 재시도 대기(PENDING) 메시지를 retry하고 안내 토스트를 띄운다', () => {
+  it('재연결되면(false→true) 재시도 대기(PENDING) 메시지를 retry하고 안내 토스트를 띄운다', async () => {
     useChatQueueStore.setState({
       pendingMessages: [
         {
@@ -279,13 +279,13 @@ describe('useResilientMessageSender', () => {
     });
 
     const socketSendMessage = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ isSocketConnected }: { isSocketConnected: boolean }) =>
         useResilientMessageSender({ roomId: 1, isSocketConnected, socketSendMessage }),
       { initialProps: { isSocketConnected: false } }
     );
 
-    rerender({ isSocketConnected: true });
+    await rerender({ isSocketConnected: true });
 
     expect(Toast.show).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'info', text1: '연결 복구' })
@@ -295,7 +295,7 @@ describe('useResilientMessageSender', () => {
     expect(message.status).toBe(MESSAGE_STATUS.PENDING);
   });
 
-  it('재연결돼도 타임아웃으로 FAILED가 된 메시지는 자동 재전송하지 않는다', () => {
+  it('재연결돼도 타임아웃으로 FAILED가 된 메시지는 자동 재전송하지 않는다', async () => {
     useChatQueueStore.setState({
       pendingMessages: [
         {
@@ -312,13 +312,13 @@ describe('useResilientMessageSender', () => {
     });
 
     const socketSendMessage = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ isSocketConnected }: { isSocketConnected: boolean }) =>
         useResilientMessageSender({ roomId: 1, isSocketConnected, socketSendMessage }),
       { initialProps: { isSocketConnected: false } }
     );
 
-    rerender({ isSocketConnected: true });
+    await rerender({ isSocketConnected: true });
 
     expect(Toast.show).not.toHaveBeenCalled();
     const message = useChatQueueStore.getState().pendingMessages[0];
@@ -326,20 +326,20 @@ describe('useResilientMessageSender', () => {
     expect(message.status).toBe(MESSAGE_STATUS.FAILED);
   });
 
-  it('연결이 계속 유지되는 경우에는 재연결 토스트를 띄우지 않는다', () => {
+  it('연결이 계속 유지되는 경우에는 재연결 토스트를 띄우지 않는다', async () => {
     const socketSendMessage = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ isSocketConnected }: { isSocketConnected: boolean }) =>
         useResilientMessageSender({ roomId: 1, isSocketConnected, socketSendMessage }),
       { initialProps: { isSocketConnected: true } }
     );
 
-    rerender({ isSocketConnected: true });
+    await rerender({ isSocketConnected: true });
 
     expect(Toast.show).not.toHaveBeenCalled();
   });
 
-  it('다른 방(roomId)의 재시도 가능 메시지는 retry하지 않는다', () => {
+  it('다른 방(roomId)의 재시도 가능 메시지는 retry하지 않는다', async () => {
     useChatQueueStore.setState({
       pendingMessages: [
         {
@@ -356,25 +356,25 @@ describe('useResilientMessageSender', () => {
     });
 
     const socketSendMessage = jest.fn();
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ isSocketConnected }: { isSocketConnected: boolean }) =>
         useResilientMessageSender({ roomId: 1, isSocketConnected, socketSendMessage }),
       { initialProps: { isSocketConnected: false } }
     );
 
-    rerender({ isSocketConnected: true });
+    await rerender({ isSocketConnected: true });
 
     expect(Toast.show).not.toHaveBeenCalled();
     expect(useChatQueueStore.getState().pendingMessages[0].retryCount).toBe(0);
   });
 
-  it('스토어에 retryCount > 0인 PENDING 메시지가 생기면 연결된 상태에서 재전송을 시도한다', () => {
+  it('스토어에 retryCount > 0인 PENDING 메시지가 생기면 연결된 상태에서 재전송을 시도한다', async () => {
     const socketSendMessage = jest.fn();
-    renderHook(() =>
+    await renderHook(() =>
       useResilientMessageSender({ roomId: 1, isSocketConnected: true, socketSendMessage })
     );
 
-    act(() => {
+    await act(() => {
       useChatQueueStore.setState({
         pendingMessages: [
           {
@@ -400,20 +400,20 @@ describe('useResilientMessageSender', () => {
     );
   });
 
-  it('같은 roomId로 여러 인스턴스가 동시에 마운트되어도 재시도 트리거는 한 인스턴스만 실행한다', () => {
+  it('같은 roomId로 여러 인스턴스가 동시에 마운트되어도 재시도 트리거는 한 인스턴스만 실행한다', async () => {
     // Expo Router 스택에 채팅방/예약/후기 화면이 동시에 남아있으면 이 훅이 같은 roomId로
     // 여러 번 마운트될 수 있다 — 이때 중복 전송되지 않는지 검증한다.
     const socketSendMessageA = jest.fn();
     const socketSendMessageB = jest.fn();
 
-    renderHook(() =>
+    await renderHook(() =>
       useResilientMessageSender({
         roomId: 1,
         isSocketConnected: true,
         socketSendMessage: socketSendMessageA,
       })
     );
-    renderHook(() =>
+    await renderHook(() =>
       useResilientMessageSender({
         roomId: 1,
         isSocketConnected: true,
@@ -421,7 +421,7 @@ describe('useResilientMessageSender', () => {
       })
     );
 
-    act(() => {
+    await act(() => {
       useChatQueueStore.setState({
         pendingMessages: [
           {

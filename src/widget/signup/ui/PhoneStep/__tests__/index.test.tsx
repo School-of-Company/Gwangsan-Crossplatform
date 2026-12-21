@@ -71,16 +71,16 @@ beforeEach(() => {
 });
 
 describe('PhoneStep — 렌더링', () => {
-  it('타이틀, 설명, 전화번호 입력 필드를 렌더링한다', () => {
-    const { getByText, getByPlaceholderText } = render(<PhoneStep />);
+  it('타이틀, 설명, 전화번호 입력 필드를 렌더링한다', async () => {
+    const { getByText, getByPlaceholderText } = await render(<PhoneStep />);
 
     expect(getByText('회원가입')).toBeTruthy();
     expect(getByText('전화번호를 입력해주세요')).toBeTruthy();
     expect(getByPlaceholderText('전화번호를 입력해주세요')).toBeTruthy();
   });
 
-  it('인증번호 입력 필드는 인증 요청 전에는 보이지 않는다', () => {
-    const { queryByPlaceholderText } = render(<PhoneStep />);
+  it('인증번호 입력 필드는 인증 요청 전에는 보이지 않는다', async () => {
+    const { queryByPlaceholderText } = await render(<PhoneStep />);
 
     expect(queryByPlaceholderText('인증번호를 입력해주세요')).toBeNull();
   });
@@ -90,10 +90,10 @@ describe('PhoneStep — 인증 요청', () => {
   it('유효한 전화번호로 인증 요청 시 인증번호 입력 필드가 표시된다', async () => {
     mockSendSms.mockResolvedValue(undefined);
 
-    const { getByPlaceholderText, getByText } = render(<PhoneStep />);
+    const { getByPlaceholderText, getByText } = await render(<PhoneStep />);
 
-    fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
-    fireEvent.press(getByText('인증'));
+    await fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
+    await fireEvent.press(getByText('인증'));
 
     await waitFor(() => {
       expect(mockSendSms).toHaveBeenCalledWith('01012345678');
@@ -109,10 +109,10 @@ describe('PhoneStep — 인증 요청', () => {
   it('SMS 전송 실패 시 에러 메시지를 표시한다', async () => {
     mockSendSms.mockRejectedValue(new Error('이미 가입된 번호'));
 
-    const { getByPlaceholderText, getByText } = render(<PhoneStep />);
+    const { getByPlaceholderText, getByText } = await render(<PhoneStep />);
 
-    fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
-    fireEvent.press(getByText('인증'));
+    await fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
+    await fireEvent.press(getByText('인증'));
 
     await waitFor(() => {
       expect(getByText('이미 가입된 번호')).toBeTruthy();
@@ -125,14 +125,14 @@ describe('PhoneStep — 인증번호 확인 및 다음 단계', () => {
     mockSendSms.mockResolvedValue(undefined);
     mockVerifySms.mockResolvedValue(undefined);
 
-    const { getByPlaceholderText, getByText, getByTestId } = render(<PhoneStep />);
+    const { getByPlaceholderText, getByText, getByTestId } = await render(<PhoneStep />);
 
-    fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
-    fireEvent.press(getByText('인증'));
+    await fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
+    await fireEvent.press(getByText('인증'));
     await waitFor(() => expect(getByPlaceholderText('인증번호를 입력해주세요')).toBeTruthy());
 
-    fireEvent.changeText(getByPlaceholderText('인증번호를 입력해주세요'), '123456');
-    fireEvent.press(getByText('인증'));
+    await fireEvent.changeText(getByPlaceholderText('인증번호를 입력해주세요'), '123456');
+    await fireEvent.press(getByText('인증'));
 
     await waitFor(() => {
       expect(mockVerifySms).toHaveBeenCalledWith('01012345678', '123456');
@@ -140,7 +140,7 @@ describe('PhoneStep — 인증번호 확인 및 다음 단계', () => {
 
     await waitFor(() => expect(getByText('인증완료')).toBeTruthy());
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockUpdatePhoneNumber).toHaveBeenCalledWith('01012345678');
     expect(mockUpdateVerificationCode).toHaveBeenCalledWith('123456');
@@ -157,8 +157,8 @@ describe('PhoneStep — 인증 만료 후 재인증(#784)', () => {
     mockUseLocalSearchParams.mockReturnValue({});
   });
 
-  it('재인증 안내 문구를 보여준다', () => {
-    const { getByText } = render(<PhoneStep />);
+  it('재인증 안내 문구를 보여준다', async () => {
+    const { getByText } = await render(<PhoneStep />);
 
     expect(getByText('인증 시간이 지나 전화번호를 다시 인증해주세요')).toBeTruthy();
   });
@@ -167,17 +167,17 @@ describe('PhoneStep — 인증 만료 후 재인증(#784)', () => {
     mockSendSms.mockResolvedValue(undefined);
     mockVerifySms.mockResolvedValue(undefined);
 
-    const { getByPlaceholderText, getByText, getByTestId } = render(<PhoneStep />);
+    const { getByPlaceholderText, getByText, getByTestId } = await render(<PhoneStep />);
 
-    fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
-    fireEvent.press(getByText('인증'));
+    await fireEvent.changeText(getByPlaceholderText('전화번호를 입력해주세요'), '01012345678');
+    await fireEvent.press(getByText('인증'));
     await waitFor(() => expect(getByPlaceholderText('인증번호를 입력해주세요')).toBeTruthy());
 
-    fireEvent.changeText(getByPlaceholderText('인증번호를 입력해주세요'), '123456');
-    fireEvent.press(getByText('인증'));
+    await fireEvent.changeText(getByPlaceholderText('인증번호를 입력해주세요'), '123456');
+    await fireEvent.press(getByText('인증'));
     await waitFor(() => expect(getByText('인증완료')).toBeTruthy());
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockRouterReplace).toHaveBeenCalledWith('/signup/recommender');
     expect(mockRouterPush).not.toHaveBeenCalled();

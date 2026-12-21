@@ -89,8 +89,8 @@ beforeEach(() => {
 });
 
 describe('useCurrentStep', () => {
-  it('스토어에서 currentStep을 반환한다', () => {
-    const { result } = renderHook(() =>
+  it('스토어에서 currentStep을 반환한다', async () => {
+    const { result } = await renderHook(() =>
       useCurrentStep<ResetPasswordState>((sel) => mockUseResetPasswordStore(sel))
     );
     expect(result.current).toBe('phoneNumber');
@@ -98,8 +98,8 @@ describe('useCurrentStep', () => {
 });
 
 describe('useStepNavigation', () => {
-  it('nextStep, prevStep, goToStep, resetStore를 반환한다', () => {
-    const { result } = renderHook(() =>
+  it('nextStep, prevStep, goToStep, resetStore를 반환한다', async () => {
+    const { result } = await renderHook(() =>
       useStepNavigation<ResetPasswordState>((sel) => mockUseResetPasswordStore(sel))
     );
 
@@ -109,12 +109,12 @@ describe('useStepNavigation', () => {
     expect(typeof result.current.resetStore).toBe('function');
   });
 
-  it('nextStep을 호출하면 스토어의 nextStep이 실행된다', () => {
-    const { result } = renderHook(() =>
+  it('nextStep을 호출하면 스토어의 nextStep이 실행된다', async () => {
+    const { result } = await renderHook(() =>
       useStepNavigation<ResetPasswordState>((sel) => mockUseResetPasswordStore(sel))
     );
 
-    act(() => {
+    await act(() => {
       result.current.nextStep();
     });
 
@@ -123,8 +123,8 @@ describe('useStepNavigation', () => {
 });
 
 describe('useFormField', () => {
-  it('필드 값과 updateField를 반환한다', () => {
-    const { result } = renderHook(() =>
+  it('필드 값과 updateField를 반환한다', async () => {
+    const { result } = await renderHook(() =>
       useFormField<SignupState, 'name'>('name', (sel) => mockUseSignupStore(sel))
     );
 
@@ -132,12 +132,12 @@ describe('useFormField', () => {
     expect(typeof result.current.updateField).toBe('function');
   });
 
-  it('updateField 호출 시 setField가 실행된다', () => {
-    const { result } = renderHook(() =>
+  it('updateField 호출 시 setField가 실행된다', async () => {
+    const { result } = await renderHook(() =>
       useFormField<SignupState, 'name'>('name', (sel) => mockUseSignupStore(sel))
     );
 
-    act(() => {
+    await act(() => {
       result.current.updateField('김철수');
     });
 
@@ -146,41 +146,41 @@ describe('useFormField', () => {
 });
 
 describe('convenience hooks', () => {
-  it('useResetPasswordCurrentStep은 reset store의 currentStep을 반환한다', () => {
-    const { result } = renderHook(() => useResetPasswordCurrentStep());
+  it('useResetPasswordCurrentStep은 reset store의 currentStep을 반환한다', async () => {
+    const { result } = await renderHook(() => useResetPasswordCurrentStep());
     expect(result.current).toBe('phoneNumber');
   });
 
-  it('useResetPasswordStepNavigation은 reset store의 네비게이션 함수를 반환한다', () => {
-    const { result } = renderHook(() => useResetPasswordStepNavigation());
-    act(() => result.current.resetStore());
+  it('useResetPasswordStepNavigation은 reset store의 네비게이션 함수를 반환한다', async () => {
+    const { result } = await renderHook(() => useResetPasswordStepNavigation());
+    await act(() => result.current.resetStore());
     expect(mockResetState.resetStore).toHaveBeenCalled();
   });
 
-  it('useSigninResetStore는 signin store의 resetStore를 반환한다', () => {
-    const { result } = renderHook(() => useSigninResetStore());
-    act(() => result.current());
+  it('useSigninResetStore는 signin store의 resetStore를 반환한다', async () => {
+    const { result } = await renderHook(() => useSigninResetStore());
+    await act(() => result.current());
     expect(mockSigninState.resetStore).toHaveBeenCalled();
   });
 
-  it('useSignupResetStore는 signup store의 resetStore를 반환한다', () => {
-    const { result } = renderHook(() => useSignupResetStore());
-    act(() => result.current());
+  it('useSignupResetStore는 signup store의 resetStore를 반환한다', async () => {
+    const { result } = await renderHook(() => useSignupResetStore());
+    await act(() => result.current());
     expect(mockSignupState.resetStore).toHaveBeenCalled();
   });
 
-  it('useSignupFormField는 signup store의 필드 값을 반환한다', () => {
-    const { result } = renderHook(() => useSignupFormField('nickname'));
+  it('useSignupFormField는 signup store의 필드 값을 반환한다', async () => {
+    const { result } = await renderHook(() => useSignupFormField('nickname'));
     expect(result.current.value).toBe('gildong');
   });
 
-  it('useSigninFormField는 signin store의 필드 값을 반환한다', () => {
-    const { result } = renderHook(() => useSigninFormField('nickname'));
+  it('useSigninFormField는 signin store의 필드 값을 반환한다', async () => {
+    const { result } = await renderHook(() => useSigninFormField('nickname'));
     expect(result.current.value).toBe('user');
   });
 
-  it('useResetPasswordFormField는 reset store의 필드 값을 반환한다', () => {
-    const { result } = renderHook(() => useResetPasswordFormField('newPassword'));
+  it('useResetPasswordFormField는 reset store의 필드 값을 반환한다', async () => {
+    const { result } = await renderHook(() => useResetPasswordFormField('newPassword'));
     expect(result.current.value).toBe('new1!');
   });
 });

@@ -24,9 +24,9 @@ const setupNavigation = () => {
     }),
   };
   mockUseNavigation.mockReturnValue(navigation);
-  const fireBeforeRemove = () => {
+  const fireBeforeRemove = async () => {
     const event = { preventDefault: jest.fn(), data: { action: { type: 'GO_BACK' } } };
-    act(() => listener?.(event));
+    await act(() => listener?.(event));
     return event;
   };
   return { navigation, fireBeforeRemove };
@@ -35,56 +35,56 @@ const setupNavigation = () => {
 describe('useLeaveConfirm', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('확인이 필요 없으면 화면을 떠나는 것을 막지 않고 스와이프 제스처를 켜 둔다', () => {
+  it('확인이 필요 없으면 화면을 떠나는 것을 막지 않고 스와이프 제스처를 켜 둔다', async () => {
     const { navigation, fireBeforeRemove } = setupNavigation();
-    const { result } = renderHook(() => useLeaveConfirm(false));
+    const { result } = await renderHook(() => useLeaveConfirm(false));
 
-    const event = fireBeforeRemove();
+    const event = await fireBeforeRemove();
 
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(result.current.isConfirmVisible).toBe(false);
     expect(navigation.setOptions).toHaveBeenCalledWith({ gestureEnabled: true });
   });
 
-  it('작성 중이면 떠나는 것을 막고 확인 모달을 띄우며 스와이프 제스처를 끈다', () => {
+  it('작성 중이면 떠나는 것을 막고 확인 모달을 띄우며 스와이프 제스처를 끈다', async () => {
     const { navigation, fireBeforeRemove } = setupNavigation();
-    const { result } = renderHook(() => useLeaveConfirm(true));
+    const { result } = await renderHook(() => useLeaveConfirm(true));
 
-    const event = fireBeforeRemove();
+    const event = await fireBeforeRemove();
 
     expect(event.preventDefault).toHaveBeenCalled();
     expect(result.current.isConfirmVisible).toBe(true);
     expect(navigation.setOptions).toHaveBeenCalledWith({ gestureEnabled: false });
   });
 
-  it('나가기를 확인하면 막아둔 이동을 그대로 실행한다', () => {
+  it('나가기를 확인하면 막아둔 이동을 그대로 실행한다', async () => {
     const { navigation, fireBeforeRemove } = setupNavigation();
-    const { result } = renderHook(() => useLeaveConfirm(true));
+    const { result } = await renderHook(() => useLeaveConfirm(true));
 
-    fireBeforeRemove();
-    act(() => result.current.confirmLeave());
+    await fireBeforeRemove();
+    await act(() => result.current.confirmLeave());
 
     expect(result.current.isConfirmVisible).toBe(false);
     expect(navigation.dispatch).toHaveBeenCalledWith({ type: 'GO_BACK' });
   });
 
-  it('취소하면 모달만 닫고 이동하지 않는다', () => {
+  it('취소하면 모달만 닫고 이동하지 않는다', async () => {
     const { navigation, fireBeforeRemove } = setupNavigation();
-    const { result } = renderHook(() => useLeaveConfirm(true));
+    const { result } = await renderHook(() => useLeaveConfirm(true));
 
-    fireBeforeRemove();
-    act(() => result.current.cancelLeave());
+    await fireBeforeRemove();
+    await act(() => result.current.cancelLeave());
 
     expect(result.current.isConfirmVisible).toBe(false);
     expect(navigation.dispatch).not.toHaveBeenCalled();
   });
 
-  it('allowLeave 이후에는 작성 중이어도 확인 없이 떠난다', () => {
+  it('allowLeave 이후에는 작성 중이어도 확인 없이 떠난다', async () => {
     const { fireBeforeRemove } = setupNavigation();
-    const { result } = renderHook(() => useLeaveConfirm(true));
+    const { result } = await renderHook(() => useLeaveConfirm(true));
 
-    act(() => result.current.allowLeave());
-    const event = fireBeforeRemove();
+    await act(() => result.current.allowLeave());
+    const event = await fireBeforeRemove();
 
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(result.current.isConfirmVisible).toBe(false);

@@ -56,8 +56,8 @@ beforeEach(() => {
 });
 
 describe('NameStep — 렌더링', () => {
-  it('타이틀, 설명, 입력 필드를 렌더링한다', () => {
-    const { getByText, getByPlaceholderText } = render(<NameStep />);
+  it('타이틀, 설명, 입력 필드를 렌더링한다', async () => {
+    const { getByText, getByPlaceholderText } = await render(<NameStep />);
 
     expect(getByText('회원가입')).toBeTruthy();
     expect(getByText('이름을 입력해주세요')).toBeTruthy();
@@ -67,11 +67,11 @@ describe('NameStep — 렌더링', () => {
 
 describe('NameStep — 유효성 검사', () => {
   it('빈 값으로 다음 클릭 시 에러 메시지를 표시한다', async () => {
-    const { getByTestId, getAllByText } = render(<NameStep />);
+    const { getByTestId, getAllByText } = await render(<NameStep />);
 
     expect(getAllByText('이름을 입력해주세요')).toHaveLength(1);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getAllByText('이름을 입력해주세요')).toHaveLength(2);
@@ -80,10 +80,10 @@ describe('NameStep — 유효성 검사', () => {
   });
 
   it('허용되지 않는 특수문자가 포함되면 에러 메시지를 표시한다', async () => {
-    const { getByTestId, getByText, getByPlaceholderText } = render(<NameStep />);
+    const { getByTestId, getByText, getByPlaceholderText } = await render(<NameStep />);
 
-    fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동@!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동@!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('한글, 영문, 숫자만 입력 가능합니다')).toBeTruthy();
@@ -92,23 +92,23 @@ describe('NameStep — 유효성 검사', () => {
   });
 
   it('입력 변경 시 기존 에러가 초기화된다', async () => {
-    const { getByTestId, getAllByText, getByPlaceholderText } = render(<NameStep />);
+    const { getByTestId, getAllByText, getByPlaceholderText } = await render(<NameStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
     await waitFor(() => expect(getAllByText('이름을 입력해주세요')).toHaveLength(2));
 
-    fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
+    await fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
 
     expect(getAllByText('이름을 입력해주세요')).toHaveLength(1);
   });
 });
 
 describe('NameStep — 다음 단계로 이동', () => {
-  it('유효한 이름 입력 시 updateField와 nextStep이 호출된다', () => {
-    const { getByPlaceholderText, getByTestId } = render(<NameStep />);
+  it('유효한 이름 입력 시 updateField와 nextStep이 호출된다', async () => {
+    const { getByPlaceholderText, getByTestId } = await render(<NameStep />);
 
-    fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockUpdateField).toHaveBeenCalledWith('홍길동');
     expect(mockRouterPush).toHaveBeenCalledWith('/signup/nickname');
@@ -116,10 +116,10 @@ describe('NameStep — 다음 단계로 이동', () => {
 });
 
 describe('NameStep — 뒤로가기', () => {
-  it('뒤로 버튼 클릭 시 resetStore를 호출하고 이전 화면으로 이동한다', () => {
-    const { getByTestId } = render(<NameStep />);
+  it('뒤로 버튼 클릭 시 resetStore를 호출하고 이전 화면으로 이동한다', async () => {
+    const { getByTestId } = await render(<NameStep />);
 
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(mockResetStore).toHaveBeenCalled();
     expect(mockRouterBack).toHaveBeenCalled();
@@ -127,22 +127,22 @@ describe('NameStep — 뒤로가기', () => {
 });
 
 describe('NameStep — 키보드 제출', () => {
-  it('키보드 제출(onSubmitEditing) 시 유효한 값이면 다음 단계로 이동한다', () => {
-    const { getByPlaceholderText } = render(<NameStep />);
+  it('키보드 제출(onSubmitEditing) 시 유효한 값이면 다음 단계로 이동한다', async () => {
+    const { getByPlaceholderText } = await render(<NameStep />);
 
     const input = getByPlaceholderText('본인의 이름을 입력해주세요');
-    fireEvent.changeText(input, '홍길동');
-    fireEvent(input, 'onSubmitEditing');
+    await fireEvent.changeText(input, '홍길동');
+    await fireEvent(input, 'onSubmitEditing');
 
     expect(mockUpdateField).toHaveBeenCalledWith('홍길동');
     expect(mockRouterPush).toHaveBeenCalledWith('/signup/nickname');
   });
 
-  it('키보드 제출(onSubmitEditing) 시 빈 값이면 다음 단계로 이동하지 않는다', () => {
-    const { getByPlaceholderText } = render(<NameStep />);
+  it('키보드 제출(onSubmitEditing) 시 빈 값이면 다음 단계로 이동하지 않는다', async () => {
+    const { getByPlaceholderText } = await render(<NameStep />);
 
     const input = getByPlaceholderText('본인의 이름을 입력해주세요');
-    fireEvent(input, 'onSubmitEditing');
+    await fireEvent(input, 'onSubmitEditing');
 
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
@@ -153,10 +153,10 @@ describe('NameStep — 예외 처리', () => {
     mockUpdateField.mockImplementation(() => {
       throw new Error('일반 에러 메시지');
     });
-    const { getByTestId, getByText, getByPlaceholderText } = render(<NameStep />);
+    const { getByTestId, getByText, getByPlaceholderText } = await render(<NameStep />);
 
-    fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('일반 에러 메시지')).toBeTruthy();
@@ -168,10 +168,10 @@ describe('NameStep — 예외 처리', () => {
     mockUpdateField.mockImplementation(() => {
       throw 'string error';
     });
-    const { getByTestId, getByText, getByPlaceholderText } = render(<NameStep />);
+    const { getByTestId, getByText, getByPlaceholderText } = await render(<NameStep />);
 
-    fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('본인의 이름을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('유효하지 않은 이름입니다')).toBeTruthy();

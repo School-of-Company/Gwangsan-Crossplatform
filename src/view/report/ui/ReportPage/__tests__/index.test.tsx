@@ -103,32 +103,32 @@ beforeEach(() => {
 });
 
 describe('ReportPage', () => {
-  it('"신고하기" 헤더를 표시한다', () => {
-    const { getByTestId } = render(<ReportPage />);
+  it('"신고하기" 헤더를 표시한다', async () => {
+    const { getByTestId } = await render(<ReportPage />);
 
     expect(getByTestId('header-title').props.children).toBe('신고하기');
   });
 
-  it('쿼리 파라미터의 productId/memberId를 숫자로 바꿔 useReport에 전달한다', () => {
-    render(<ReportPage />);
+  it('쿼리 파라미터의 productId/memberId를 숫자로 바꿔 useReport에 전달한다', async () => {
+    await render(<ReportPage />);
 
     expect(mockUseReport).toHaveBeenCalledWith(
       expect.objectContaining({ productId: 1, memberId: 42 })
     );
   });
 
-  it('memberId만 있으면 productId 없이 useReport를 호출한다', () => {
+  it('memberId만 있으면 productId 없이 useReport를 호출한다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ memberId: '42' });
 
-    render(<ReportPage />);
+    await render(<ReportPage />);
 
     expect(mockUseReport).toHaveBeenCalledWith(
       expect.objectContaining({ productId: undefined, memberId: 42 })
     );
   });
 
-  it('신고가 성공하면 이전 화면으로 돌아간다', () => {
-    render(<ReportPage />);
+  it('신고가 성공하면 이전 화면으로 돌아간다', async () => {
+    await render(<ReportPage />);
 
     const { onSuccess } = mockUseReport.mock.calls[0][0];
     onSuccess();
@@ -136,64 +136,64 @@ describe('ReportPage', () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
-  it('canSubmit=false이면 제출 버튼이 비활성화된다', () => {
-    const { getByTestId } = render(<ReportPage />);
+  it('canSubmit=false이면 제출 버튼이 비활성화된다', async () => {
+    const { getByTestId } = await render(<ReportPage />);
 
     expect(getByTestId('report-submit-button').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('canSubmit=true이면 제출 버튼이 활성화된다', () => {
+  it('canSubmit=true이면 제출 버튼이 활성화된다', async () => {
     mockUseReport.mockReturnValue(makeUseReportReturn({ canSubmit: true }));
 
-    const { getByTestId } = render(<ReportPage />);
+    const { getByTestId } = await render(<ReportPage />);
 
     expect(getByTestId('report-submit-button').props.accessibilityState.disabled).toBe(false);
   });
 
-  it('isLoading=true이면 "신고 처리 중..." 텍스트를 표시한다', () => {
+  it('isLoading=true이면 "신고 처리 중..." 텍스트를 표시한다', async () => {
     mockUseReport.mockReturnValue(makeUseReportReturn({ isLoading: true }));
 
-    const { getByText } = render(<ReportPage />);
+    const { getByText } = await render(<ReportPage />);
 
     expect(getByText('신고 처리 중...')).toBeTruthy();
   });
 
-  it('이미지 업로드 중이면 "이미지 업로드 중..." 텍스트를 표시한다', () => {
+  it('이미지 업로드 중이면 "이미지 업로드 중..." 텍스트를 표시한다', async () => {
     mockUseReport.mockReturnValue(
       makeUseReportReturn({
         imageUploadState: { hasUploadingImages: true, hasFailedImages: false },
       })
     );
 
-    const { getByText } = render(<ReportPage />);
+    const { getByText } = await render(<ReportPage />);
 
     expect(getByText('이미지 업로드 중...')).toBeTruthy();
   });
 
-  it('이미지 업로드 실패 시 "이미지 업로드 실패" 텍스트를 표시한다', () => {
+  it('이미지 업로드 실패 시 "이미지 업로드 실패" 텍스트를 표시한다', async () => {
     mockUseReport.mockReturnValue(
       makeUseReportReturn({
         imageUploadState: { hasUploadingImages: false, hasFailedImages: true },
       })
     );
 
-    const { getByText } = render(<ReportPage />);
+    const { getByText } = await render(<ReportPage />);
 
     expect(getByText('이미지 업로드 실패')).toBeTruthy();
   });
 
-  it('드롭다운 선택 시 setReportType이 호출된다', () => {
+  it('드롭다운 선택 시 setReportType이 호출된다', async () => {
     const setReportType = jest.fn();
     mockUseReport.mockReturnValue(makeUseReportReturn({ setReportType }));
 
-    const { getByTestId } = render(<ReportPage />);
+    const { getByTestId } = await render(<ReportPage />);
 
-    fireEvent.press(getByTestId('dropdown'));
+    await fireEvent.press(getByTestId('dropdown'));
 
     expect(setReportType).toHaveBeenCalledWith('SPAM_AD');
   });
 
-  it('reportType과 contents가 모두 있으면 제출 시 trim된 내용으로 handleSubmit이 호출된다', () => {
+  it('reportType과 contents가 모두 있으면 제출 시 trim된 내용으로 handleSubmit이 호출된다', async () => {
     const handleSubmit = jest.fn();
     mockUseReport.mockReturnValue(
       makeUseReportReturn({
@@ -204,27 +204,27 @@ describe('ReportPage', () => {
       })
     );
 
-    const { getByTestId } = render(<ReportPage />);
+    const { getByTestId } = await render(<ReportPage />);
 
-    fireEvent.press(getByTestId('report-submit-button'));
+    await fireEvent.press(getByTestId('report-submit-button'));
 
     expect(handleSubmit).toHaveBeenCalledWith('SPAM_AD', '신고 내용입니다');
   });
 
-  it('reportType이 없으면 제출해도 handleSubmit이 호출되지 않는다', () => {
+  it('reportType이 없으면 제출해도 handleSubmit이 호출되지 않는다', async () => {
     const handleSubmit = jest.fn();
     mockUseReport.mockReturnValue(
       makeUseReportReturn({ reportType: null, contents: '내용', canSubmit: true, handleSubmit })
     );
 
-    const { getByTestId } = render(<ReportPage />);
+    const { getByTestId } = await render(<ReportPage />);
 
-    fireEvent.press(getByTestId('report-submit-button'));
+    await fireEvent.press(getByTestId('report-submit-button'));
 
     expect(handleSubmit).not.toHaveBeenCalled();
   });
 
-  it('contents가 공백뿐이면 제출해도 handleSubmit이 호출되지 않는다', () => {
+  it('contents가 공백뿐이면 제출해도 handleSubmit이 호출되지 않는다', async () => {
     const handleSubmit = jest.fn();
     mockUseReport.mockReturnValue(
       makeUseReportReturn({
@@ -235,22 +235,22 @@ describe('ReportPage', () => {
       })
     );
 
-    const { getByTestId } = render(<ReportPage />);
+    const { getByTestId } = await render(<ReportPage />);
 
-    fireEvent.press(getByTestId('report-submit-button'));
+    await fireEvent.press(getByTestId('report-submit-button'));
 
     expect(handleSubmit).not.toHaveBeenCalled();
   });
 
-  it('이미지 업로드 결과가 useReport로 전달된다', () => {
+  it('이미지 업로드 결과가 useReport로 전달된다', async () => {
     const setImageIds = jest.fn();
     const setImageUploadState = jest.fn();
     mockUseReport.mockReturnValue(makeUseReportReturn({ setImageIds, setImageUploadState }));
 
-    const { getByTestId } = render(<ReportPage />);
+    const { getByTestId } = await render(<ReportPage />);
 
-    fireEvent.press(getByTestId('image-ids-trigger'));
-    fireEvent.press(getByTestId('upload-state-trigger'));
+    await fireEvent.press(getByTestId('image-ids-trigger'));
+    await fireEvent.press(getByTestId('upload-state-trigger'));
 
     expect(setImageIds).toHaveBeenCalledWith([1, 2]);
     expect(setImageUploadState).toHaveBeenCalledWith(

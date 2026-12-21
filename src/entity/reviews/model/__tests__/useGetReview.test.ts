@@ -26,15 +26,15 @@ describe('useGetReview', () => {
     };
     mockGetReview.mockResolvedValue(reviewData);
 
-    const { result } = renderHookWithProviders(() => useGetReview('1'));
+    const { result } = await renderHookWithProviders(() => useGetReview('1'));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockGetReview).toHaveBeenCalledWith('1');
     expect(result.current.data).toEqual(reviewData);
   });
 
-  it('id가 빈 문자열이면 쿼리가 비활성화된다', () => {
-    const { result } = renderHookWithProviders(() => useGetReview(''));
+  it('id가 빈 문자열이면 쿼리가 비활성화된다', async () => {
+    const { result } = await renderHookWithProviders(() => useGetReview(''));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetReview).not.toHaveBeenCalled();
@@ -43,7 +43,7 @@ describe('useGetReview', () => {
   it('queryKey가 [reviews, detail, id]이다', async () => {
     mockGetReview.mockResolvedValue({});
 
-    const { queryClient } = renderHookWithProviders(() => useGetReview('5'));
+    const { queryClient } = await renderHookWithProviders(() => useGetReview('5'));
 
     await waitFor(() =>
       expect(queryClient.getQueryState(['reviews', 'detail', '5'])).toBeDefined()

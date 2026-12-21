@@ -9,8 +9,8 @@ jest.mock('~/entity/auth/api/sendSms', () => ({ sendSms: jest.fn() }));
 jest.mock('~/entity/auth/api/verifySms', () => ({ verifySms: jest.fn() }));
 
 describe('useSignupPhoneVerification', () => {
-  it('initialPhoneNumber와 initialVerificationCode를 usePhoneVerification에 전달한다', () => {
-    const { result } = renderHook(() =>
+  it('initialPhoneNumber와 initialVerificationCode를 usePhoneVerification에 전달한다', async () => {
+    const { result } = await renderHook(() =>
       useSignupPhoneVerification({
         initialPhoneNumber: '01012345678',
         initialVerificationCode: '123456',
@@ -23,8 +23,8 @@ describe('useSignupPhoneVerification', () => {
     expect(typeof result.current.verifyCode).toBe('function');
   });
 
-  it('기본값으로 초기화된다', () => {
-    const { result } = renderHook(() => useSignupPhoneVerification({}));
+  it('기본값으로 초기화된다', async () => {
+    const { result } = await renderHook(() => useSignupPhoneVerification({}));
 
     expect(result.current.phoneNumber).toBe('');
     expect(result.current.verificationCode).toBe('');

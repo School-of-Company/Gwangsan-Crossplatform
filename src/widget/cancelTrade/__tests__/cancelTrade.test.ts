@@ -23,63 +23,65 @@ beforeEach(() => jest.clearAllMocks());
 // src/widget/cancelTrade/api/__tests__/cancelTrade.api.test.ts 에서 수행한다.
 
 describe('useCancelTrade', () => {
-  it('초기 상태: reason은 빈 문자열, imageIds는 빈 배열이다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('초기 상태: reason은 빈 문자열, imageIds는 빈 배열이다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
     expect(result.current.reason).toBe('');
     expect(result.current.imageIds).toEqual([]);
   });
 
-  it('setReason으로 reason을 업데이트한다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('setReason으로 reason을 업데이트한다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('취소 사유입니다');
     });
 
     expect(result.current.reason).toBe('취소 사유입니다');
   });
 
-  it('setImageIds로 imageIds를 업데이트한다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('setImageIds로 imageIds를 업데이트한다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setImageIds([10, 20]);
     });
 
     expect(result.current.imageIds).toEqual([10, 20]);
   });
 
-  it('reason이 비어있고 productId가 있으면 canSubmit이 false이다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('reason이 비어있고 productId가 있으면 canSubmit이 false이다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
     expect(result.current.canSubmit).toBe(false);
   });
 
-  it('reason이 공백만 있고 productId가 있으면 canSubmit이 false이다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('reason이 공백만 있고 productId가 있으면 canSubmit이 false이다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('   ');
     });
 
     expect(result.current.canSubmit).toBe(false);
   });
 
-  it('productId가 없으면 reason이 있어도 canSubmit이 false이다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: undefined }));
+  it('productId가 없으면 reason이 있어도 canSubmit이 false이다', async () => {
+    const { result } = await renderHookWithProviders(() =>
+      useCancelTrade({ productId: undefined })
+    );
 
-    act(() => {
+    await act(() => {
       result.current.setReason('충분한 사유');
     });
 
     expect(result.current.canSubmit).toBe(false);
   });
 
-  it('reason이 있으면 canSubmit이 true이다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('reason이 있으면 canSubmit이 true이다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('충분한 사유');
     });
 
@@ -90,9 +92,11 @@ describe('useCancelTrade', () => {
     mockCancelTrade.mockResolvedValue({ cancelled: false });
     const onSuccess = jest.fn();
 
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 5, onSuccess }));
+    const { result } = await renderHookWithProviders(() =>
+      useCancelTrade({ productId: 5, onSuccess })
+    );
 
-    act(() => {
+    await act(() => {
       result.current.setReason('취소 사유');
     });
 
@@ -112,12 +116,12 @@ describe('useCancelTrade', () => {
     mockCancelTrade.mockResolvedValue({ cancelled: true });
     const onSuccess = jest.fn();
 
-    const { result, queryClient } = renderHookWithProviders(() =>
+    const { result, queryClient } = await renderHookWithProviders(() =>
       useCancelTrade({ productId: 5, onSuccess })
     );
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-    act(() => {
+    await act(() => {
       result.current.setReason('취소 사유');
     });
 
@@ -138,9 +142,9 @@ describe('useCancelTrade', () => {
   it('handleSubmit 실패 시 에러 Toast를 표시한다', async () => {
     mockCancelTrade.mockRejectedValue(new Error('취소 실패'));
 
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 5 }));
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 5 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
     });
 
@@ -158,9 +162,9 @@ describe('useCancelTrade', () => {
   it('handleSubmit non-Error 실패 시 기본 오류 메시지 Toast를 표시한다', async () => {
     mockCancelTrade.mockRejectedValue('string error');
 
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 5 }));
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 5 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
     });
 
@@ -179,15 +183,15 @@ describe('useCancelTrade', () => {
     );
   });
 
-  it('resetForm으로 상태를 초기화한다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('resetForm으로 상태를 초기화한다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
       result.current.setImageIds([1]);
     });
 
-    act(() => {
+    await act(() => {
       result.current.resetForm();
     });
 
@@ -196,13 +200,15 @@ describe('useCancelTrade', () => {
   });
 
   it('productId가 없으면 handleSubmit 시 에러 Toast를 표시한다', async () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: undefined }));
+    const { result } = await renderHookWithProviders(() =>
+      useCancelTrade({ productId: undefined })
+    );
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
     });
 
-    act(() => {
+    await act(() => {
       result.current.handleSubmit('사유');
     });
 
@@ -211,10 +217,10 @@ describe('useCancelTrade', () => {
     );
   });
 
-  it('setImageUploadState로 imageUploadState를 업데이트한다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('setImageUploadState로 imageUploadState를 업데이트한다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setImageUploadState({
         totalImages: 0,
         uploadingCount: 0,
@@ -233,10 +239,10 @@ describe('useCancelTrade', () => {
     });
   });
 
-  it('imageUploadState.hasUploadingImages=true이면 canSubmit이 false이다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('imageUploadState.hasUploadingImages=true이면 canSubmit이 false이다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
       result.current.setImageUploadState({
         totalImages: 1,
@@ -250,10 +256,10 @@ describe('useCancelTrade', () => {
     expect(result.current.canSubmit).toBe(false);
   });
 
-  it('imageUploadState.hasFailedImages=true이면 canSubmit이 false이다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('imageUploadState.hasFailedImages=true이면 canSubmit이 false이다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
       result.current.setImageUploadState({
         totalImages: 1,
@@ -267,10 +273,10 @@ describe('useCancelTrade', () => {
     expect(result.current.canSubmit).toBe(false);
   });
 
-  it('이미지 업로드 중이면 handleSubmit 시 대기 Toast를 표시한다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('이미지 업로드 중이면 handleSubmit 시 대기 Toast를 표시한다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
       result.current.setImageUploadState({
         totalImages: 1,
@@ -281,7 +287,7 @@ describe('useCancelTrade', () => {
       });
     });
 
-    act(() => {
+    await act(() => {
       result.current.handleSubmit('사유');
     });
 
@@ -293,10 +299,10 @@ describe('useCancelTrade', () => {
     );
   });
 
-  it('이미지 업로드 실패 상태이면 handleSubmit 시 실패 Toast를 표시한다', () => {
-    const { result } = renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
+  it('이미지 업로드 실패 상태이면 handleSubmit 시 실패 Toast를 표시한다', async () => {
+    const { result } = await renderHookWithProviders(() => useCancelTrade({ productId: 1 }));
 
-    act(() => {
+    await act(() => {
       result.current.setReason('사유');
       result.current.setImageUploadState({
         totalImages: 1,
@@ -307,7 +313,7 @@ describe('useCancelTrade', () => {
       });
     });
 
-    act(() => {
+    await act(() => {
       result.current.handleSubmit('사유');
     });
 

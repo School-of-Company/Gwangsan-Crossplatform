@@ -80,7 +80,7 @@ afterEach(() => {
 
 describe('useGlobalChatNotifications', () => {
   it('connects the socket when disconnected and a token is available', async () => {
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
 
     await waitFor(() => expect(mockChatSocket.connect).toHaveBeenCalledTimes(1));
   });
@@ -88,7 +88,7 @@ describe('useGlobalChatNotifications', () => {
   it('does not attempt to reconnect when already connected', async () => {
     mockChatSocket.isConnected = true;
 
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     await Promise.resolve();
 
     expect(mockGetData).not.toHaveBeenCalled();
@@ -98,25 +98,25 @@ describe('useGlobalChatNotifications', () => {
   it('does not connect when there is no stored access token', async () => {
     mockGetData.mockResolvedValue(null);
 
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
 
     await waitFor(() => expect(mockGetData).toHaveBeenCalledWith('accessToken'));
     expect(mockChatSocket.connect).not.toHaveBeenCalled();
   });
 
-  it('registers the receiveMessage listener on mount and removes it on unmount', () => {
-    const { unmount } = renderHook(() => useGlobalChatNotifications());
+  it('registers the receiveMessage listener on mount and removes it on unmount', async () => {
+    const { unmount } = await renderHook(() => useGlobalChatNotifications());
 
     expect(mockChatSocket.on).toHaveBeenCalledWith('receiveMessage', expect.any(Function));
     const handler = mockChatSocket.on.mock.calls[0][1];
 
-    unmount();
+    await unmount();
 
     expect(mockChatSocket.off).toHaveBeenCalledWith('receiveMessage', handler);
   });
 
   it('does not notify for messages the server marked as isMine', async () => {
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     const handler = mockChatSocket.on.mock.calls[0][1];
 
     await handler({ ...baseMessage, isMine: true });
@@ -126,7 +126,7 @@ describe('useGlobalChatNotifications', () => {
 
   it('does not notify for messages in the room currently being viewed', async () => {
     mockUsePathname.mockReturnValue('/chatting/5');
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     const handler = mockChatSocket.on.mock.calls[0][1];
 
     await handler(baseMessage);
@@ -135,7 +135,7 @@ describe('useGlobalChatNotifications', () => {
   });
 
   it('schedules a notification for messages from other users in other rooms', async () => {
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     const handler = mockChatSocket.on.mock.calls[0][1];
 
     await handler(baseMessage);
@@ -151,7 +151,7 @@ describe('useGlobalChatNotifications', () => {
   });
 
   it('SYSTEM 메시지는 서버 푸시와 겹치므로 로컬 알림을 만들지 않는다', async () => {
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     const handler = mockChatSocket.on.mock.calls[0][1];
 
     await handler({
@@ -164,7 +164,7 @@ describe('useGlobalChatNotifications', () => {
   });
 
   it('shows an image placeholder body for IMAGE messages', async () => {
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     const handler = mockChatSocket.on.mock.calls[0][1];
 
     await handler({ ...baseMessage, messageType: 'IMAGE', content: null });
@@ -176,7 +176,7 @@ describe('useGlobalChatNotifications', () => {
 
   it('나간 방(최신 목록에 없는 roomId)에서 온 메시지는 알림을 만들지 않는다', async () => {
     mockGetChatRooms.mockResolvedValue([{ roomId: 999 }]); // baseMessage.roomId(5)는 없음
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     const handler = mockChatSocket.on.mock.calls[0][1];
 
     await handler(baseMessage);
@@ -187,7 +187,7 @@ describe('useGlobalChatNotifications', () => {
 
   it('최신 목록 조회가 실패하면 나감 여부를 알 수 없으니 알림을 그대로 띄운다', async () => {
     mockGetChatRooms.mockRejectedValue(new Error('네트워크 오류'));
-    renderHook(() => useGlobalChatNotifications());
+    await renderHook(() => useGlobalChatNotifications());
     const handler = mockChatSocket.on.mock.calls[0][1];
 
     await handler(baseMessage);
@@ -197,7 +197,7 @@ describe('useGlobalChatNotifications', () => {
 
   describe('채팅 목록 재조회 빈도 제한', () => {
     it('다른 방 메시지가 연달아 와도 간격 안에서는 목록을 한 번만 받는다', async () => {
-      renderHook(() => useGlobalChatNotifications());
+      await renderHook(() => useGlobalChatNotifications());
       const handler = mockChatSocket.on.mock.calls[0][1];
 
       await handler(baseMessage);
@@ -213,7 +213,7 @@ describe('useGlobalChatNotifications', () => {
       try {
         const queryClient = createQueryClient();
         const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
-        renderHook(() => useGlobalChatNotifications(), { queryClient });
+        await renderHook(() => useGlobalChatNotifications(), { queryClient });
         const handler = mockChatSocket.on.mock.calls[0][1];
 
         await handler(baseMessage);
@@ -234,7 +234,7 @@ describe('useGlobalChatNotifications', () => {
       mockGetChatRooms
         .mockResolvedValueOnce([{ roomId: 5 }])
         .mockResolvedValue([{ roomId: 5 }, { roomId: 7 }]);
-      renderHook(() => useGlobalChatNotifications());
+      await renderHook(() => useGlobalChatNotifications());
       const handler = mockChatSocket.on.mock.calls[0][1];
 
       await handler(baseMessage);
@@ -249,7 +249,7 @@ describe('useGlobalChatNotifications', () => {
 
   describe('AppState 연동', () => {
     it('앱이 foreground로 돌아오면 뱃지를 초기화한다', async () => {
-      renderHook(() => useGlobalChatNotifications());
+      await renderHook(() => useGlobalChatNotifications());
       // 마운트 시점의 재연결 시도(getData().then(...))가 아직 진행 중인 채로
       // clearAllMocks가 실행되면, 그 pending microtask가 나중에 실행되며
       // mockChatSocket.connect 호출 횟수를 오염시킨다 — 먼저 정착시킨다.
@@ -263,7 +263,7 @@ describe('useGlobalChatNotifications', () => {
     });
 
     it('background/inactive로 전환되면 아무 것도 하지 않는다', async () => {
-      renderHook(() => useGlobalChatNotifications());
+      await renderHook(() => useGlobalChatNotifications());
       // 마운트 시점의 재연결 시도(getData().then(...))가 아직 진행 중인 채로
       // clearAllMocks가 실행되면, 그 pending microtask가 나중에 실행되며
       // mockChatSocket.connect 호출 횟수를 오염시킨다 — 먼저 정착시킨다.
@@ -277,7 +277,7 @@ describe('useGlobalChatNotifications', () => {
     });
 
     it('foreground 복귀 시 연결이 끊겨 있고 토큰이 있으면 재연결한다', async () => {
-      renderHook(() => useGlobalChatNotifications());
+      await renderHook(() => useGlobalChatNotifications());
       // 마운트 시점의 재연결 시도(getData().then(...))가 아직 진행 중인 채로
       // clearAllMocks가 실행되면, 그 pending microtask가 나중에 실행되며
       // mockChatSocket.connect 호출 횟수를 오염시킨다 — 먼저 정착시킨다.
@@ -291,7 +291,7 @@ describe('useGlobalChatNotifications', () => {
     });
 
     it('foreground 복귀 시 이미 연결되어 있으면 재연결을 시도하지 않는다', async () => {
-      renderHook(() => useGlobalChatNotifications());
+      await renderHook(() => useGlobalChatNotifications());
       // 마운트 시점의 재연결 시도(getData().then(...))가 아직 진행 중인 채로
       // clearAllMocks가 실행되면, 그 pending microtask가 나중에 실행되며
       // mockChatSocket.connect 호출 횟수를 오염시킨다 — 먼저 정착시킨다.
@@ -306,7 +306,7 @@ describe('useGlobalChatNotifications', () => {
     });
 
     it('foreground 복귀 시 토큰이 없으면 재연결하지 않는다', async () => {
-      renderHook(() => useGlobalChatNotifications());
+      await renderHook(() => useGlobalChatNotifications());
       // 마운트 시점의 재연결 시도(getData().then(...))가 아직 진행 중인 채로
       // clearAllMocks가 실행되면, 그 pending microtask가 나중에 실행되며
       // mockChatSocket.connect 호출 횟수를 오염시킨다 — 먼저 정착시킨다.

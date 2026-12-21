@@ -56,8 +56,8 @@ const latestColumns = () => {
   return { period, hour, minute };
 };
 
-const drag = (column: any, translationY: number, velocityY = 0) => {
-  act(() => {
+const drag = async (column: any, translationY: number, velocityY = 0) => {
+  await act(() => {
     column._onStart();
     column._onUpdate({ translationY });
     column._onEnd({ velocityY });
@@ -65,15 +65,19 @@ const drag = (column: any, translationY: number, velocityY = 0) => {
 };
 
 describe('ReservationTimeSheet', () => {
-  it('isVisible=false이면 TimeWheels를 마운트하지 않는다', () => {
-    const { queryByText } = render(<ReservationTimeSheet {...defaultProps} isVisible={false} />);
+  it('isVisible=false이면 TimeWheels를 마운트하지 않는다', async () => {
+    const { queryByText } = await render(
+      <ReservationTimeSheet {...defaultProps} isVisible={false} />
+    );
 
     expect(queryByText('오전')).toBeNull();
     expect(queryByText('확인')).toBeNull();
   });
 
-  it('isVisible=true이면 오전/오후, 시, 분 휠 라벨을 렌더링한다', () => {
-    const { getByText } = render(<ReservationTimeSheet {...defaultProps} selectedTime="09:00" />);
+  it('isVisible=true이면 오전/오후, 시, 분 휠 라벨을 렌더링한다', async () => {
+    const { getByText } = await render(
+      <ReservationTimeSheet {...defaultProps} selectedTime="09:00" />
+    );
 
     expect(getByText('오전')).toBeTruthy();
     expect(getByText('오후')).toBeTruthy();
@@ -83,14 +87,14 @@ describe('ReservationTimeSheet', () => {
     expect(getByText('55분')).toBeTruthy();
   });
 
-  it('시트를 직접 닫으면(오버레이) onClose만 호출되고 onSelect는 호출되지 않는다', () => {
+  it('시트를 직접 닫으면(오버레이) onClose만 호출되고 onSelect는 호출되지 않는다', async () => {
     const onClose = jest.fn();
     const onSelect = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ReservationTimeSheet {...defaultProps} onClose={onClose} onSelect={onSelect} />
     );
 
-    fireEvent.press(getByTestId('sheet-close'));
+    await fireEvent.press(getByTestId('sheet-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
@@ -107,10 +111,10 @@ describe('ReservationTimeSheet', () => {
       ['09:58', '09:00'],
     ];
 
-    it.each(cases)('selectedTime=%s -> 확인 시 onSelect(%s)', (selectedTime, expected) => {
+    it.each(cases)('selectedTime=%s -> 확인 시 onSelect(%s)', async (selectedTime, expected) => {
       const onSelect = jest.fn();
       const onClose = jest.fn();
-      const { getByText } = render(
+      const { getByText } = await render(
         <ReservationTimeSheet
           {...defaultProps}
           selectedTime={selectedTime}
@@ -119,7 +123,7 @@ describe('ReservationTimeSheet', () => {
         />
       );
 
-      fireEvent.press(getByText('확인'));
+      await fireEvent.press(getByText('확인'));
 
       expect(onSelect).toHaveBeenCalledWith(expected);
       expect(onClose).toHaveBeenCalledTimes(1);
@@ -127,37 +131,41 @@ describe('ReservationTimeSheet', () => {
   });
 
   describe('휠 드래그', () => {
-    it('한 칸 위로 끌면 다음 항목이 선택된다 (오전 → 오후)', () => {
+    it('한 칸 위로 끌면 다음 항목이 선택된다 (오전 → 오후)', async () => {
       const onSelect = jest.fn();
-      const { getByText } = render(<ReservationTimeSheet {...defaultProps} onSelect={onSelect} />);
+      const { getByText } = await render(
+        <ReservationTimeSheet {...defaultProps} onSelect={onSelect} />
+      );
 
-      drag(latestColumns().period, -44);
-      fireEvent.press(getByText('확인'));
+      await drag(latestColumns().period, -44);
+      await fireEvent.press(getByText('확인'));
 
       expect(onSelect).toHaveBeenCalledWith('21:00');
     });
 
-    it('범위를 넘겨 끌면 처음/마지막 항목에서 멈춘다', () => {
+    it('범위를 넘겨 끌면 처음/마지막 항목에서 멈춘다', async () => {
       const onSelect = jest.fn();
-      const { getByText } = render(
+      const { getByText } = await render(
         <ReservationTimeSheet {...defaultProps} selectedTime="15:30" onSelect={onSelect} />
       );
 
-      drag(latestColumns().hour, -10000);
-      drag(latestColumns().minute, 10000);
-      fireEvent.press(getByText('확인'));
+      await drag(latestColumns().hour, -10000);
+      await drag(latestColumns().minute, 10000);
+      await fireEvent.press(getByText('확인'));
 
       // 시: 마지막 항목(12시), 분: 첫 항목(00분). 오후 12시는 12:00이다.
       expect(onSelect).toHaveBeenCalledWith('12:00');
     });
 
-    it('손을 뗄 때의 속도만큼 더 넘어가 안착한다', () => {
+    it('손을 뗄 때의 속도만큼 더 넘어가 안착한다', async () => {
       const onSelect = jest.fn();
-      const { getByText } = render(<ReservationTimeSheet {...defaultProps} onSelect={onSelect} />);
+      const { getByText } = await render(
+        <ReservationTimeSheet {...defaultProps} onSelect={onSelect} />
+      );
 
       // 한 칸(44) 끌고 위로 빠르게 놓으면 0.15 * 300 = 45만큼 더 나가 두 칸째(10분)에 멈춘다.
-      drag(latestColumns().minute, -44, -300);
-      fireEvent.press(getByText('확인'));
+      await drag(latestColumns().minute, -44, -300);
+      await fireEvent.press(getByText('확인'));
 
       expect(onSelect).toHaveBeenCalledWith('09:10');
     });

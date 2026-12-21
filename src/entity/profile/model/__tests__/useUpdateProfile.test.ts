@@ -23,7 +23,7 @@ describe('useUpdateProfile', () => {
   it('성공 시 profile 쿼리를 invalidate하고 성공 Toast를 표시하고 뒤로 이동한다', async () => {
     mockUpdateProfile.mockResolvedValue({ success: true });
 
-    const { result, queryClient } = renderHookWithProviders(() => useUpdateProfile());
+    const { result, queryClient } = await renderHookWithProviders(() => useUpdateProfile());
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     await act(async () => {
@@ -42,7 +42,7 @@ describe('useUpdateProfile', () => {
   it('실패 시 에러 Toast를 표시하고 뒤로 이동하지 않는다', async () => {
     mockUpdateProfile.mockRejectedValue(new Error('서버 오류'));
 
-    const { result } = renderHookWithProviders(() => useUpdateProfile());
+    const { result } = await renderHookWithProviders(() => useUpdateProfile());
 
     await act(async () => {
       result.current.mutate(payload);
@@ -66,7 +66,7 @@ describe('useUpdateProfile', () => {
       gwangsan: 0,
     };
 
-    const { result, queryClient } = renderHookWithProviders(() => useUpdateProfile());
+    const { result, queryClient } = await renderHookWithProviders(() => useUpdateProfile());
     queryClient.setQueryData(['myProfile', 'current'], cached);
     queryClient.setQueryData(['profile', '7'], cached);
 

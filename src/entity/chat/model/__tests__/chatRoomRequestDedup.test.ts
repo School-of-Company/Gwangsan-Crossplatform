@@ -64,7 +64,7 @@ describe('채팅방 진입 요청 중복 제거', () => {
     const deferred = deferredResponse();
     mockGetChatRoomData.mockReturnValue(deferred.promise);
 
-    const { result } = renderHookWithProviders(() => useChatRoomScreen());
+    const { result } = await renderHookWithProviders(() => useChatRoomScreen());
     deferred.resolve(roomResponse);
 
     await waitFor(() => expect(result.current.messages.data).toHaveLength(1));
@@ -84,7 +84,7 @@ describe('채팅방 진입 요청 중복 제거', () => {
       staleTime: 30 * 1000,
     });
 
-    const { result } = renderHookWithProviders(() => useChatRoomScreen(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useChatRoomScreen(), { queryClient });
     deferred.resolve(roomResponse);
     await prefetch;
 
@@ -97,7 +97,9 @@ describe('채팅방 진입 요청 중복 제거', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     queryClient.setQueryData(chatRoomDataKeys.room(ROOM_ID), { product: null, messages: [] });
 
-    const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID), { queryClient });
+    const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID), {
+      queryClient,
+    });
 
     await waitFor(() => expect(result.current.data).toHaveLength(1));
     expect(mockGetChatRoomData).toHaveBeenCalledTimes(1);
@@ -123,7 +125,7 @@ describe('이전 메시지 페이지 로드', () => {
       .mockResolvedValueOnce({ product: null, messages: latest })
       .mockResolvedValueOnce({ product: null, messages: older });
 
-    const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+    const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
     await waitFor(() => expect(result.current.data).toHaveLength(CHAT_MESSAGE_PAGE_SIZE));
     expect(result.current.hasNextPage).toBe(true);
 
@@ -147,7 +149,7 @@ describe('이전 메시지 페이지 로드', () => {
       .mockResolvedValueOnce({ product: null, messages: makeMessages(29, 5) });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-    const { result, unmount } = renderHookWithProviders(() => useChatMessages(ROOM_ID), {
+    const { result, unmount } = await renderHookWithProviders(() => useChatMessages(ROOM_ID), {
       queryClient,
     });
     await waitFor(() => expect(result.current.hasNextPage).toBe(true));
@@ -158,7 +160,7 @@ describe('이전 메시지 페이지 로드', () => {
       queryClient.getQueryData<ChatMessagePages>(chatMessageKeys.room(ROOM_ID))?.pages
     ).toHaveLength(2);
 
-    unmount();
+    await unmount();
 
     const cached = queryClient.getQueryData<ChatMessagePages>(chatMessageKeys.room(ROOM_ID));
     expect(cached?.pages).toHaveLength(1);

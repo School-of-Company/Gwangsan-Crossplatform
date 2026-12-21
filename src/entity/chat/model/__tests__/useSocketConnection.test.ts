@@ -60,34 +60,34 @@ describe('useSocketConnection', () => {
     mockUseFocusEffect.mockImplementation((cb: () => void) => cb());
   });
 
-  it('초기 connectionState를 socketService로부터 가져온다', () => {
+  it('초기 connectionState를 socketService로부터 가져온다', async () => {
     const socketService = createMockSocketService({ connectionState: 'connected' });
-    const { result } = renderHook(() => useSocketConnection({ socketService }));
+    const { result } = await renderHook(() => useSocketConnection({ socketService }));
 
     expect(result.current.connectionState).toBe('connected');
     expect(result.current.isConnected).toBe(true);
   });
 
-  it('마운트 시 connect/disconnect/connect_error 핸들러를 등록하고 언마운트 시 해제한다', () => {
+  it('마운트 시 connect/disconnect/connect_error 핸들러를 등록하고 언마운트 시 해제한다', async () => {
     const socketService = createMockSocketService();
-    const { unmount } = renderHook(() => useSocketConnection({ socketService }));
+    const { unmount } = await renderHook(() => useSocketConnection({ socketService }));
 
     expect(socketService.on).toHaveBeenCalledWith('connect', expect.any(Function));
     expect(socketService.on).toHaveBeenCalledWith('disconnect', expect.any(Function));
     expect(socketService.on).toHaveBeenCalledWith('connect_error', expect.any(Function));
 
-    unmount();
+    await unmount();
 
     expect(socketService.off).toHaveBeenCalledWith('connect', expect.any(Function));
     expect(socketService.off).toHaveBeenCalledWith('disconnect', expect.any(Function));
     expect(socketService.off).toHaveBeenCalledWith('connect_error', expect.any(Function));
   });
 
-  it('connect 이벤트가 발생하면 connectionState가 connected로 바뀐다', () => {
+  it('connect 이벤트가 발생하면 connectionState가 connected로 바뀐다', async () => {
     const socketService = createMockSocketService();
-    const { result } = renderHook(() => useSocketConnection({ socketService }));
+    const { result } = await renderHook(() => useSocketConnection({ socketService }));
 
-    act(() => {
+    await act(() => {
       socketService.__trigger('connect');
     });
 
@@ -95,25 +95,25 @@ describe('useSocketConnection', () => {
     expect(result.current.isConnected).toBe(true);
   });
 
-  it('disconnect 이벤트가 발생하면 connectionState가 disconnected로 바뀐다', () => {
+  it('disconnect 이벤트가 발생하면 connectionState가 disconnected로 바뀐다', async () => {
     const socketService = createMockSocketService();
-    const { result } = renderHook(() => useSocketConnection({ socketService }));
+    const { result } = await renderHook(() => useSocketConnection({ socketService }));
 
-    act(() => {
+    await act(() => {
       socketService.__trigger('connect');
     });
-    act(() => {
+    await act(() => {
       socketService.__trigger('disconnect', 'transport close');
     });
 
     expect(result.current.connectionState).toBe('disconnected');
   });
 
-  it('connect_error 이벤트가 발생하면 connectionState가 disconnected로 바뀐다', () => {
+  it('connect_error 이벤트가 발생하면 connectionState가 disconnected로 바뀐다', async () => {
     const socketService = createMockSocketService();
-    const { result } = renderHook(() => useSocketConnection({ socketService }));
+    const { result } = await renderHook(() => useSocketConnection({ socketService }));
 
-    act(() => {
+    await act(() => {
       socketService.__trigger('connect_error', new Error('fail'));
     });
 
@@ -122,23 +122,23 @@ describe('useSocketConnection', () => {
 
   it('autoConnect가 true이고 연결되어 있지 않으면 마운트 시 connect를 호출한다', async () => {
     const socketService = createMockSocketService({ isConnected: false });
-    renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
 
     await waitFor(() => {
       expect(socketService.connect).toHaveBeenCalled();
     });
   });
 
-  it('autoConnect가 false이면 마운트 시 connect를 호출하지 않는다', () => {
+  it('autoConnect가 false이면 마운트 시 connect를 호출하지 않는다', async () => {
     const socketService = createMockSocketService({ isConnected: false });
-    renderHook(() => useSocketConnection({ socketService, autoConnect: false }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: false }));
 
     expect(socketService.connect).not.toHaveBeenCalled();
   });
 
-  it('이미 연결된 상태면 자동 connect를 시도하지 않는다', () => {
+  it('이미 연결된 상태면 자동 connect를 시도하지 않는다', async () => {
     const socketService = createMockSocketService({ isConnected: true });
-    renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
 
     expect(socketService.connect).not.toHaveBeenCalled();
   });
@@ -149,16 +149,16 @@ describe('useSocketConnection', () => {
       connect: jest.fn().mockRejectedValue(new Error('boom')),
     });
 
-    renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
 
     await waitFor(() => {
       expect(logger.error).toHaveBeenCalledWith('Socket connect failed', expect.any(Error));
     });
   });
 
-  it('화면 포커스 시 연결되어 있지 않으면 connect를 시도한다 (useFocusEffect)', () => {
+  it('화면 포커스 시 연결되어 있지 않으면 connect를 시도한다 (useFocusEffect)', async () => {
     const socketService = createMockSocketService({ isConnected: false });
-    renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
 
     expect(mockUseFocusEffect).toHaveBeenCalled();
     expect(socketService.connect).toHaveBeenCalled();
@@ -166,13 +166,13 @@ describe('useSocketConnection', () => {
 
   it('앱이 background/inactive에서 active로 전환되면 재연결을 시도한다', async () => {
     const socketService = createMockSocketService({ isConnected: false });
-    renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
     (socketService.connect as jest.Mock).mockClear();
 
-    act(() => {
+    await act(() => {
       appStateListener?.('background');
     });
-    act(() => {
+    await act(() => {
       appStateListener?.('active');
     });
 
@@ -181,15 +181,15 @@ describe('useSocketConnection', () => {
     });
   });
 
-  it('앱이 background에서 active로 전환되어도 이미 연결되어 있으면 재연결을 시도하지 않는다', () => {
+  it('앱이 background에서 active로 전환되어도 이미 연결되어 있으면 재연결을 시도하지 않는다', async () => {
     const socketService = createMockSocketService({ isConnected: true });
-    renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
     (socketService.connect as jest.Mock).mockClear();
 
-    act(() => {
+    await act(() => {
       appStateListener?.('background');
     });
-    act(() => {
+    await act(() => {
       appStateListener?.('active');
     });
 
@@ -198,15 +198,15 @@ describe('useSocketConnection', () => {
 
   it('앱 상태 전환에 의한 재연결이 실패하면 logger.error를 호출한다', async () => {
     const socketService = createMockSocketService({ isConnected: false });
-    renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
+    await renderHook(() => useSocketConnection({ socketService, autoConnect: true }));
     (socketService.connect as jest.Mock).mockClear();
     (logger.error as jest.Mock).mockClear();
     (socketService.connect as jest.Mock).mockRejectedValue(new Error('reconnect boom'));
 
-    act(() => {
+    await act(() => {
       appStateListener?.('background');
     });
-    act(() => {
+    await act(() => {
       appStateListener?.('active');
     });
 
@@ -215,18 +215,18 @@ describe('useSocketConnection', () => {
     });
   });
 
-  it('앱 상태 변화 리스너는 언마운트 시 해제된다', () => {
+  it('앱 상태 변화 리스너는 언마운트 시 해제된다', async () => {
     const socketService = createMockSocketService();
-    const { unmount } = renderHook(() => useSocketConnection({ socketService }));
+    const { unmount } = await renderHook(() => useSocketConnection({ socketService }));
 
-    unmount();
+    await unmount();
 
     expect(removeListener).toHaveBeenCalled();
   });
 
-  it('connect/disconnect 호출은 socketService에 위임된다', () => {
+  it('connect/disconnect 호출은 socketService에 위임된다', async () => {
     const socketService = createMockSocketService();
-    const { result } = renderHook(() => useSocketConnection({ socketService }));
+    const { result } = await renderHook(() => useSocketConnection({ socketService }));
 
     result.current.connect();
     result.current.disconnect();

@@ -65,44 +65,44 @@ beforeEach(() => {
 });
 
 describe('MyMessage', () => {
-  it('content가 없으면 아무것도 렌더링하지 않는다', () => {
+  it('content가 없으면 아무것도 렌더링하지 않는다', async () => {
     mockRenderMessageContent.mockReturnValue(null);
 
-    const { toJSON } = render(<MyMessage message={makeMessage()} />);
+    const { toJSON } = await render(<MyMessage message={makeMessage()} />);
 
     expect(toJSON()).toBeNull();
   });
 
-  it('메시지 내용을 렌더링한다', () => {
-    const { getByText } = render(<MyMessage message={makeMessage()} />);
+  it('메시지 내용을 렌더링한다', async () => {
+    const { getByText } = await render(<MyMessage message={makeMessage()} />);
 
     expect(getByText('안녕하세요')).toBeTruthy();
   });
 
-  it('포맷된 시간을 렌더링한다', () => {
-    const { getByText } = render(<MyMessage message={makeMessage()} />);
+  it('포맷된 시간을 렌더링한다', async () => {
+    const { getByText } = await render(<MyMessage message={makeMessage()} />);
 
     expect(getByText('오후 3:00')).toBeTruthy();
   });
 
-  it('status가 PENDING이어도 낙관적으로 전송됨을 표시한다', () => {
-    const { getByText } = render(
+  it('status가 PENDING이어도 낙관적으로 전송됨을 표시한다', async () => {
+    const { getByText } = await render(
       <MyMessage message={makeMessage({ status: MESSAGE_STATUS.PENDING, checked: false })} isLast />
     );
 
     expect(getByText('전송됨')).toBeTruthy();
   });
 
-  it('status가 SENDING이어도 낙관적으로 전송됨을 표시한다', () => {
-    const { getByText } = render(
+  it('status가 SENDING이어도 낙관적으로 전송됨을 표시한다', async () => {
+    const { getByText } = await render(
       <MyMessage message={makeMessage({ status: MESSAGE_STATUS.SENDING, checked: false })} isLast />
     );
 
     expect(getByText('전송됨')).toBeTruthy();
   });
 
-  it('status가 FAILED이면 에러 아이콘과 재전송 버튼을 표시한다', () => {
-    const { getByTestId, getByText } = render(
+  it('status가 FAILED이면 에러 아이콘과 재전송 버튼을 표시한다', async () => {
+    const { getByTestId, getByText } = await render(
       <MyMessage message={makeMessage({ status: MESSAGE_STATUS.FAILED })} />
     );
 
@@ -110,8 +110,8 @@ describe('MyMessage', () => {
     expect(getByText('재전송')).toBeTruthy();
   });
 
-  it('status가 SENT이고 읽지 않았으면 전송됨을 표시하고 재전송 버튼이 없다', () => {
-    const { getByText, queryByText } = render(
+  it('status가 SENT이고 읽지 않았으면 전송됨을 표시하고 재전송 버튼이 없다', async () => {
+    const { getByText, queryByText } = await render(
       <MyMessage message={makeMessage({ status: MESSAGE_STATUS.SENT, checked: false })} isLast />
     );
 
@@ -119,16 +119,16 @@ describe('MyMessage', () => {
     expect(queryByText('재전송')).toBeNull();
   });
 
-  it('status가 SENT이고 읽었으면 읽음을 표시한다', () => {
-    const { getByText } = render(
+  it('status가 SENT이고 읽었으면 읽음을 표시한다', async () => {
+    const { getByText } = await render(
       <MyMessage message={makeMessage({ status: MESSAGE_STATUS.SENT, checked: true })} isLast />
     );
 
     expect(getByText('읽음')).toBeTruthy();
   });
 
-  it('마지막 메시지가 아니면 전송됨/읽음을 표시하지 않는다', () => {
-    const { queryByText } = render(
+  it('마지막 메시지가 아니면 전송됨/읽음을 표시하지 않는다', async () => {
+    const { queryByText } = await render(
       <MyMessage
         message={makeMessage({ status: MESSAGE_STATUS.SENT, checked: true })}
         isLast={false}
@@ -139,59 +139,61 @@ describe('MyMessage', () => {
     expect(queryByText('전송됨')).toBeNull();
   });
 
-  it('재전송 버튼을 누르면 tempId로 retry가 호출된다', () => {
-    const { getByText } = render(
+  it('재전송 버튼을 누르면 tempId로 retry가 호출된다', async () => {
+    const { getByText } = await render(
       <MyMessage
         message={makeMessage({ status: MESSAGE_STATUS.FAILED, tempId: 'temp-1' } as any)}
       />
     );
 
-    fireEvent.press(getByText('재전송'));
+    await fireEvent.press(getByText('재전송'));
 
     expect(mockRetry).toHaveBeenCalledWith('temp-1');
   });
 
-  it('tempId가 없으면 재전송 버튼을 눌러도 retry가 호출되지 않는다', () => {
-    const { getByText } = render(
+  it('tempId가 없으면 재전송 버튼을 눌러도 retry가 호출되지 않는다', async () => {
+    const { getByText } = await render(
       <MyMessage message={makeMessage({ status: MESSAGE_STATUS.FAILED })} />
     );
 
-    fireEvent.press(getByText('재전송'));
+    await fireEvent.press(getByText('재전송'));
 
     expect(mockRetry).not.toHaveBeenCalled();
   });
 
   describe('수정/삭제', () => {
-    it('길게 누르면 메뉴에서 같은 자리에 띄울 수 있도록 말풍선의 화면상 위치와 함께 호출한다', () => {
+    it('길게 누르면 메뉴에서 같은 자리에 띄울 수 있도록 말풍선의 화면상 위치와 함께 호출한다', async () => {
       const onLongPress = jest.fn();
       const message = makeMessage();
       mockMeasureAnchor.mockImplementation(
         (_node: unknown, onMeasured: (anchor: unknown) => void) =>
           onMeasured({ x: 120, y: 400, width: 200, height: 48 })
       );
-      const { getByTestId } = render(<MyMessage message={message} onLongPress={onLongPress} />);
+      const { getByTestId } = await render(
+        <MyMessage message={message} onLongPress={onLongPress} />
+      );
 
-      fireEvent(getByTestId('my-message-bubble-1'), 'longPress');
+      await fireEvent(getByTestId('my-message-bubble-1'), 'longPress');
 
       expect(onLongPress).toHaveBeenCalledWith(message, { x: 120, y: 400, width: 200, height: 48 });
     });
 
-    it('onLongPress가 없으면 말풍선을 길게 눌러도 반응하지 않는다', () => {
-      const { getByTestId } = render(<MyMessage message={makeMessage()} />);
+    it('onLongPress가 없으면 말풍선을 길게 눌러도 반응하지 않는다', async () => {
+      const { getByTestId } = await render(<MyMessage message={makeMessage()} />);
 
       expect(getByTestId('my-message-bubble-1').props.accessibilityHint).toBeUndefined();
     });
 
-    it('수정된 메시지에는 (수정됨)을 표시한다', () => {
-      const { getByText } = render(
+    it('수정된 메시지에는 (수정됨)을 표시한다', async () => {
+      const { getByText } = await render(
         <MyMessage message={makeMessage({ editedAt: '2026-07-08T07:00:00.000Z' })} />
       );
 
       expect(getByText('(수정됨)')).toBeTruthy();
     });
 
-    it('수정하지 않은 메시지에는 (수정됨)을 표시하지 않는다', () => {
-      const { queryByText } = render(<MyMessage message={makeMessage()} />);
+    it('수정하지 않은 메시지에는 (수정됨)을 표시하지 않는다', async () => {
+      const { queryByText } = await render(<MyMessage message={makeMessage()} />);
 
       expect(queryByText('(수정됨)')).toBeNull();
     });

@@ -14,11 +14,11 @@ beforeEach(() => {
   (useUploadImage as jest.Mock).mockReturnValue({ mutateAsync: mockMutateAsync });
 });
 
-const render = (images: string[] = [], overrides = {}) => {
+const render = async (images: string[] = [], overrides = {}) => {
   const onImagesChange = jest.fn();
   const onImageIdsChange = jest.fn();
   const onUploadStateChange = jest.fn();
-  const hook = renderHook(
+  const hook = await renderHook(
     ({ current }: { current: string[] }) =>
       useImageUploadState({
         images: current,
@@ -38,7 +38,7 @@ describe('useImageUploadState', () => {
     mockMutateAsync
       .mockResolvedValueOnce({ imageId: 1, imageUrl: 'https://cdn/1.jpg' })
       .mockResolvedValueOnce({ imageId: 2, imageUrl: 'https://cdn/2.jpg' });
-    const { result, onImagesChange, onImageIdsChange } = render();
+    const { result, onImagesChange, onImageIdsChange } = await render();
 
     await act(async () => {
       await result.current.handleImagesSelected([{ uri: 'a' }, { uri: 'b' }]);
@@ -53,9 +53,9 @@ describe('useImageUploadState', () => {
 
   it('업로드 중이면 uploadState에 반영한다', async () => {
     mockMutateAsync.mockReturnValue(new Promise(() => {}));
-    const { result, onUploadStateChange } = render();
+    const { result, onUploadStateChange } = await render();
 
-    act(() => {
+    await act(() => {
       result.current.handleImagesSelected([{ uri: 'a' }]);
     });
 
@@ -69,15 +69,15 @@ describe('useImageUploadState', () => {
     jest.useFakeTimers();
     try {
       mockMutateAsync.mockRejectedValue(new Error('fail'));
-      const { result, rerender, onImagesChange } = render();
+      const { result, rerender, onImagesChange } = await render();
 
       await act(async () => {
         await result.current.handleImagesSelected([{ uri: 'a' }]);
       });
       expect(result.current.getImageStatus('a')?.status).toBe('failed');
-      rerender({ current: ['a'] });
+      await rerender({ current: ['a'] });
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1500);
       });
 
@@ -90,7 +90,7 @@ describe('useImageUploadState', () => {
 
   it('같은 원본(assetId)을 다시 고르면 중복으로 본다', async () => {
     mockMutateAsync.mockResolvedValue({ imageId: 1, imageUrl: 'u' });
-    const { result } = render();
+    const { result } = await render();
 
     await act(async () => {
       await result.current.handleImagesSelected([{ uri: 'tmp-1', assetId: 'asset-1' }]);

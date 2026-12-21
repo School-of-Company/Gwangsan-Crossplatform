@@ -48,8 +48,8 @@ beforeEach(() => {
 
 describe('useChatRoomController', () => {
   describe('초기 상태', () => {
-    it('messages, isLoading, isError, connectionState를 반환한다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('messages, isLoading, isError, connectionState를 반환한다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -59,16 +59,16 @@ describe('useChatRoomController', () => {
       expect(result.current.connectionState).toBe('connected');
     });
 
-    it('flatListRef를 반환한다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('flatListRef를 반환한다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
       expect(result.current.flatListRef).toBeDefined();
     });
 
-    it('markRoomAsRead 함수를 반환한다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('markRoomAsRead 함수를 반환한다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -77,17 +77,17 @@ describe('useChatRoomController', () => {
   });
 
   describe('otherUserInfo', () => {
-    it('캐시에 roomData가 없으면 extractOtherUserInfo를 사용한다', () => {
+    it('캐시에 roomData가 없으면 extractOtherUserInfo를 사용한다', async () => {
       mockExtractOtherUserInfo.mockReturnValue({ nickname: '광산주민', id: 42 });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
       expect(result.current.otherUserInfo).toEqual({ nickname: '광산주민', id: 42 });
     });
 
-    it('캐시에 해당 room이 있으면 member 정보를 우선 사용한다', () => {
+    it('캐시에 해당 room이 있으면 member 정보를 우선 사용한다', async () => {
       const preloadedClient = createQueryClient();
       preloadedClient.setQueryData(
         ['chatRooms', 'list'],
@@ -99,7 +99,7 @@ describe('useChatRoomController', () => {
         ]
       );
 
-      const { result } = renderHookWithProviders(
+      const { result } = await renderHookWithProviders(
         () => useChatRoomController({ roomId: 'room-1' as any }),
         { queryClient: preloadedClient }
       );
@@ -109,28 +109,28 @@ describe('useChatRoomController', () => {
   });
 
   describe('connectionState', () => {
-    it('disconnected 상태를 반환한다', () => {
+    it('disconnected 상태를 반환한다', async () => {
       mockUseChatSocket.mockReturnValue({
         sendMessage: jest.fn(),
         markRoomAsRead: jest.fn(),
         connectionState: 'disconnected',
       });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
       expect(result.current.connectionState).toBe('disconnected');
     });
 
-    it('connecting 상태를 반환한다', () => {
+    it('connecting 상태를 반환한다', async () => {
       mockUseChatSocket.mockReturnValue({
         sendMessage: jest.fn(),
         markRoomAsRead: jest.fn(),
         connectionState: 'connecting',
       });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -139,11 +139,11 @@ describe('useChatRoomController', () => {
   });
 
   describe('messageHandlers.sendMessage', () => {
-    it('imageIds가 있으면 IMAGE 타입으로 resilientSendMessage를 호출한다', () => {
+    it('imageIds가 있으면 IMAGE 타입으로 resilientSendMessage를 호출한다', async () => {
       const mockResilientSend = jest.fn();
       mockUseResilientMessageSender.mockReturnValue({ sendMessage: mockResilientSend });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -152,11 +152,11 @@ describe('useChatRoomController', () => {
       expect(mockResilientSend).toHaveBeenCalledWith('내용', 'IMAGE', [1, 2], undefined);
     });
 
-    it('imageIds가 없고 content가 있으면 TEXT 타입으로 resilientSendMessage를 호출한다', () => {
+    it('imageIds가 없고 content가 있으면 TEXT 타입으로 resilientSendMessage를 호출한다', async () => {
       const mockResilientSend = jest.fn();
       mockUseResilientMessageSender.mockReturnValue({ sendMessage: mockResilientSend });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -165,11 +165,11 @@ describe('useChatRoomController', () => {
       expect(mockResilientSend).toHaveBeenCalledWith('안녕하세요', 'TEXT', []);
     });
 
-    it('content가 null이고 imageIds도 없으면 resilientSendMessage를 호출하지 않는다', () => {
+    it('content가 null이고 imageIds도 없으면 resilientSendMessage를 호출하지 않는다', async () => {
       const mockResilientSend = jest.fn();
       mockUseResilientMessageSender.mockReturnValue({ sendMessage: mockResilientSend });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -178,11 +178,11 @@ describe('useChatRoomController', () => {
       expect(mockResilientSend).not.toHaveBeenCalled();
     });
 
-    it('content가 빈 문자열이고 imageIds도 없으면 resilientSendMessage를 호출하지 않는다', () => {
+    it('content가 빈 문자열이고 imageIds도 없으면 resilientSendMessage를 호출하지 않는다', async () => {
       const mockResilientSend = jest.fn();
       mockUseResilientMessageSender.mockReturnValue({ sendMessage: mockResilientSend });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -193,24 +193,24 @@ describe('useChatRoomController', () => {
   });
 
   describe('scrollToEnd', () => {
-    it('scrollToEnd 함수를 반환한다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('scrollToEnd 함수를 반환한다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
       expect(typeof result.current.scrollToEnd).toBe('function');
     });
 
-    it('flatListRef가 없어도 scrollToEnd 호출 시 오류가 없다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('flatListRef가 없어도 scrollToEnd 호출 시 오류가 없다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
       result.current.scrollToEnd(false);
     });
 
-    it('scrollToEnd는 inverted 목록의 맨 아래(offset 0)로 스크롤한다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('scrollToEnd는 inverted 목록의 맨 아래(offset 0)로 스크롤한다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
       const scrollToOffsetSpy = jest.fn();
@@ -221,7 +221,7 @@ describe('useChatRoomController', () => {
       expect(scrollToOffsetSpy).toHaveBeenCalledWith({ offset: 0, animated: true });
     });
 
-    it('메시지가 도착해도 스스로 강제 스크롤하지 않는다(바닥 근처 판단은 목록이 한다)', () => {
+    it('메시지가 도착해도 스스로 강제 스크롤하지 않는다(바닥 근처 판단은 목록이 한다)', async () => {
       jest.useFakeTimers();
       try {
         mockUseChatMessagesEntity.mockReturnValue({
@@ -230,7 +230,7 @@ describe('useChatRoomController', () => {
           isError: false,
         });
 
-        const { result } = renderHookWithProviders(() =>
+        const { result } = await renderHookWithProviders(() =>
           useChatRoomController({ roomId: 'room-1' as any })
         );
         const scrollToOffsetSpy = jest.fn();
@@ -246,7 +246,7 @@ describe('useChatRoomController', () => {
   });
 
   describe('olderMessages', () => {
-    it('이전 페이지가 있으면 load가 fetchNextPage를 부른다', () => {
+    it('이전 페이지가 있으면 load가 fetchNextPage를 부른다', async () => {
       const fetchNextPage = jest.fn();
       mockUseChatMessagesEntity.mockReturnValue({
         data: [],
@@ -257,7 +257,7 @@ describe('useChatRoomController', () => {
         fetchNextPage,
       });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
       result.current.olderMessages.load();
@@ -266,7 +266,7 @@ describe('useChatRoomController', () => {
       expect(fetchNextPage).toHaveBeenCalledTimes(1);
     });
 
-    it('불러오는 중이거나 더 없으면 다시 요청하지 않는다', () => {
+    it('불러오는 중이거나 더 없으면 다시 요청하지 않는다', async () => {
       const fetchNextPage = jest.fn();
       mockUseChatMessagesEntity.mockReturnValue({
         data: [],
@@ -277,7 +277,7 @@ describe('useChatRoomController', () => {
         fetchNextPage,
       });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
       result.current.olderMessages.load();
@@ -288,7 +288,7 @@ describe('useChatRoomController', () => {
   });
 
   describe('isBlockedByOtherUser', () => {
-    it('useChatSocket의 isBlockedByOtherUser를 그대로 반환한다', () => {
+    it('useChatSocket의 isBlockedByOtherUser를 그대로 반환한다', async () => {
       mockUseChatSocket.mockReturnValue({
         sendMessage: jest.fn(),
         markRoomAsRead: jest.fn(),
@@ -296,7 +296,7 @@ describe('useChatRoomController', () => {
         isBlockedByOtherUser: true,
       });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
@@ -305,27 +305,27 @@ describe('useChatRoomController', () => {
   });
 
   describe('isLoading / isError', () => {
-    it('isLoading=true를 반환한다', () => {
+    it('isLoading=true를 반환한다', async () => {
       mockUseChatMessagesEntity.mockReturnValue({ data: [], isLoading: true, isError: false });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
       expect(result.current.isLoading).toBe(true);
     });
 
-    it('isError=true를 반환한다', () => {
+    it('isError=true를 반환한다', async () => {
       mockUseChatMessagesEntity.mockReturnValue({ data: [], isLoading: false, isError: true });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 
       expect(result.current.isError).toBe(true);
     });
 
-    it('엔티티 쿼리의 refetch를 그대로 반환한다', () => {
+    it('엔티티 쿼리의 refetch를 그대로 반환한다', async () => {
       const refetch = jest.fn();
       mockUseChatMessagesEntity.mockReturnValue({
         data: [],
@@ -334,7 +334,7 @@ describe('useChatRoomController', () => {
         refetch,
       });
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useChatRoomController({ roomId: 'room-1' as any })
       );
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { fireEvent, waitFor, act } from '@testing-library/react-native';
 import { ActionSheetIOS, Alert, Platform, TouchableOpacity } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { renderWithProviders } from '~/test-utils';
+import { renderWithProviders, getAllByType, queryAllByType } from '~/test-utils';
 import ImageUploader from '../index';
 import { useUploadImage } from '~/shared/model/useUploadImage';
 import { logger } from '~/shared/lib/logger';
@@ -89,108 +89,105 @@ const StatefulImageUploader = ({
 };
 
 // 버튼 쿼리 헬퍼 (TouchableOpacity accessibilityRole 미설정 환경 대응)
-const getButtons = (container: ReturnType<typeof renderWithProviders>) =>
-  container.UNSAFE_getAllByType(TouchableOpacity);
+const getButtons = () => getAllByType(TouchableOpacity);
 
 describe('ImageUploader', () => {
   describe('렌더링', () => {
-    it('title을 렌더링한다', () => {
-      const { getByText } = renderWithProviders(<ImageUploader title="사진 업로드" />);
+    it('title을 렌더링한다', async () => {
+      const { getByText } = await renderWithProviders(<ImageUploader title="사진 업로드" />);
       expect(getByText('사진 업로드')).toBeTruthy();
     });
 
-    it('기본 title은 "사진첨부"이다', () => {
-      const { getByText } = renderWithProviders(<ImageUploader />);
+    it('기본 title은 "사진첨부"이다', async () => {
+      const { getByText } = await renderWithProviders(<ImageUploader />);
       expect(getByText('사진첨부')).toBeTruthy();
     });
 
-    it('images prop으로 이미지 2개와 첨부 버튼을 렌더링한다', () => {
-      const container = renderWithProviders(
-        <ImageUploader images={['file://a.jpg', 'file://b.jpg']} />
-      );
+    it('images prop으로 이미지 2개와 첨부 버튼을 렌더링한다', async () => {
+      await renderWithProviders(<ImageUploader images={['file://a.jpg', 'file://b.jpg']} />);
       // 이미지 버튼 2개 + 첨부 버튼 1개
-      expect(getButtons(container)).toHaveLength(3);
+      expect(getButtons()).toHaveLength(3);
     });
 
-    it('readonly=true이면 첨부 버튼이 렌더링되지 않는다', () => {
-      const container = renderWithProviders(<ImageUploader images={['file://a.jpg']} readonly />);
+    it('readonly=true이면 첨부 버튼이 렌더링되지 않는다', async () => {
+      await renderWithProviders(<ImageUploader images={['file://a.jpg']} readonly />);
       // 첨부 버튼도 삭제 배지도 없다
-      expect(container.UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
+      expect(queryAllByType(TouchableOpacity)).toHaveLength(0);
     });
 
-    it('maxImages 도달 시 첨부 버튼이 렌더링되지 않는다', () => {
-      const container = renderWithProviders(
+    it('maxImages 도달 시 첨부 버튼이 렌더링되지 않는다', async () => {
+      await renderWithProviders(
         <ImageUploader images={['file://a.jpg', 'file://b.jpg']} maxImages={2} />
       );
-      expect(getButtons(container)).toHaveLength(2);
+      expect(getButtons()).toHaveLength(2);
     });
 
-    it('현재 이미지 개수와 최대 개수를 "n/max" 형태로 표시한다', () => {
-      const { getByText } = renderWithProviders(
+    it('현재 이미지 개수와 최대 개수를 "n/max" 형태로 표시한다', async () => {
+      const { getByText } = await renderWithProviders(
         <ImageUploader images={['file://a.jpg', 'file://b.jpg']} maxImages={5} />
       );
       expect(getByText('2/5')).toBeTruthy();
     });
 
-    it('이미지가 없으면 "0/max"로 표시한다', () => {
-      const { getByText } = renderWithProviders(<ImageUploader maxImages={5} />);
+    it('이미지가 없으면 "0/max"로 표시한다', async () => {
+      const { getByText } = await renderWithProviders(<ImageUploader maxImages={5} />);
       expect(getByText('0/5')).toBeTruthy();
     });
   });
 
   describe('썸네일 삭제', () => {
-    it('사진을 한 번 누르면 휴지통만 나타나고 삭제되지 않는다', () => {
+    it('사진을 한 번 누르면 휴지통만 나타나고 삭제되지 않는다', async () => {
       const onImagesChange = jest.fn();
-      const { getByLabelText, getByTestId, queryByTestId } = renderWithProviders(
+      const { getByLabelText, getByTestId, queryByTestId } = await renderWithProviders(
         <ImageUploader images={['file://a.jpg']} onImagesChange={onImagesChange} />
       );
 
       expect(queryByTestId('image-uploader-trash-0')).toBeNull();
-      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+      await fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
 
       expect(getByTestId('image-uploader-trash-0')).toBeTruthy();
       expect(onImagesChange).not.toHaveBeenCalled();
     });
 
-    it('휴지통이 나타난 상태에서 한 번 더 누르면 삭제된다', () => {
+    it('휴지통이 나타난 상태에서 한 번 더 누르면 삭제된다', async () => {
       const onImagesChange = jest.fn();
-      const { getByLabelText } = renderWithProviders(
+      const { getByLabelText } = await renderWithProviders(
         <ImageUploader images={['file://a.jpg']} onImagesChange={onImagesChange} />
       );
 
-      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
-      fireEvent.press(getByLabelText('사진 1 삭제'));
+      await fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+      await fireEvent.press(getByLabelText('사진 1 삭제'));
 
       expect(onImagesChange).toHaveBeenCalledWith([]);
     });
 
-    it('다른 사진을 누르면 휴지통이 그 사진으로 옮겨가고 아무것도 삭제되지 않는다', () => {
+    it('다른 사진을 누르면 휴지통이 그 사진으로 옮겨가고 아무것도 삭제되지 않는다', async () => {
       const onImagesChange = jest.fn();
-      const { getByLabelText, getByTestId, queryByTestId } = renderWithProviders(
+      const { getByLabelText, getByTestId, queryByTestId } = await renderWithProviders(
         <ImageUploader images={['file://a.jpg', 'file://b.jpg']} onImagesChange={onImagesChange} />
       );
 
-      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
-      fireEvent.press(getByLabelText('사진 2, 누르면 삭제 버튼 표시'));
+      await fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+      await fireEvent.press(getByLabelText('사진 2, 누르면 삭제 버튼 표시'));
 
       expect(queryByTestId('image-uploader-trash-0')).toBeNull();
       expect(getByTestId('image-uploader-trash-1')).toBeTruthy();
       expect(onImagesChange).not.toHaveBeenCalled();
     });
 
-    it('사진 추가 버튼을 누르면 표시된 휴지통이 사라진다', () => {
-      const { getByLabelText, queryByTestId } = renderWithProviders(
+    it('사진 추가 버튼을 누르면 표시된 휴지통이 사라진다', async () => {
+      const { getByLabelText, queryByTestId } = await renderWithProviders(
         <ImageUploader images={['file://a.jpg']} />
       );
 
-      fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
-      fireEvent.press(getByLabelText('사진 추가'));
+      await fireEvent.press(getByLabelText('사진 1, 누르면 삭제 버튼 표시'));
+      await fireEvent.press(getByLabelText('사진 추가'));
 
       expect(queryByTestId('image-uploader-trash-0')).toBeNull();
     });
 
-    it('readonly이면 삭제 배지가 없다', () => {
-      const { queryByLabelText } = renderWithProviders(
+    it('readonly이면 삭제 배지가 없다', async () => {
+      const { queryByLabelText } = await renderWithProviders(
         <ImageUploader images={['file://a.jpg']} readonly />
       );
       expect(queryByLabelText('사진 1 삭제')).toBeNull();
@@ -198,9 +195,9 @@ describe('ImageUploader', () => {
   });
 
   describe('pickImage', () => {
-    it('첨부 버튼 탭 시 ActionSheetIOS가 열린다', () => {
-      const container = renderWithProviders(<ImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+    it('첨부 버튼 탭 시 ActionSheetIOS가 열린다', async () => {
+      await renderWithProviders(<ImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       expect(ActionSheetIOS.showActionSheetWithOptions).toHaveBeenCalledWith(
         expect.objectContaining({ options: ['취소', '갤러리에서 선택', '카메라로 촬영'] }),
@@ -214,8 +211,8 @@ describe('ImageUploader', () => {
       const Toast = require('react-native-toast-message');
       mockRequestGalleryPermission.mockResolvedValue({ granted: false });
 
-      const container = renderWithProviders(<ImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => {
         expect(Toast.show).toHaveBeenCalledWith(
@@ -229,8 +226,8 @@ describe('ImageUploader', () => {
       mockLaunchGallery.mockResolvedValue({ canceled: true, assets: [] });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(<ImageUploader onImagesChange={onImagesChange} />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader onImagesChange={onImagesChange} />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(mockLaunchGallery).toHaveBeenCalled());
       expect(onImagesChange).not.toHaveBeenCalled();
@@ -248,11 +245,11 @@ describe('ImageUploader', () => {
 
       const onImagesChange = jest.fn();
       const onImageIdsChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <ImageUploader onImagesChange={onImagesChange} onImageIdsChange={onImageIdsChange} />
       );
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(onImageIdsChange).toHaveBeenCalledWith([10]));
       expect(onImagesChange).toHaveBeenCalledWith(['file://photo.jpg']);
@@ -275,15 +272,13 @@ describe('ImageUploader', () => {
         });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
-        <StatefulImageUploader onImagesChange={onImagesChange} />
-      );
+      await renderWithProviders(<StatefulImageUploader onImagesChange={onImagesChange} />);
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
       await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
 
       onImagesChange.mockClear();
-      fireEvent.press(getButtons(container)[getButtons(container).length - 1]);
+      await fireEvent.press(getButtons()[getButtons().length - 1]);
 
       await waitFor(() =>
         expect(Toast.show).toHaveBeenCalledWith(
@@ -303,15 +298,13 @@ describe('ImageUploader', () => {
       });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
-        <StatefulImageUploader onImagesChange={onImagesChange} />
-      );
+      await renderWithProviders(<StatefulImageUploader onImagesChange={onImagesChange} />);
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
       await waitFor(() => expect(onImagesChange).toHaveBeenCalledWith(['file://same.jpg']));
 
       onImagesChange.mockClear();
-      fireEvent.press(getButtons(container)[getButtons(container).length - 1]);
+      await fireEvent.press(getButtons()[getButtons().length - 1]);
 
       await waitFor(() =>
         expect(Toast.show).toHaveBeenCalledWith(
@@ -323,8 +316,8 @@ describe('ImageUploader', () => {
   });
 
   describe('업로드 결과 토스트', () => {
-    it('장마다 토스트를 띄우지 않도록 업로드 훅의 토스트를 끈다', () => {
-      renderWithProviders(<ImageUploader />);
+    it('장마다 토스트를 띄우지 않도록 업로드 훅의 토스트를 끈다', async () => {
+      await renderWithProviders(<ImageUploader />);
 
       expect(mockUseUploadImage).toHaveBeenCalledWith({ showToast: false });
     });
@@ -342,8 +335,8 @@ describe('ImageUploader', () => {
         assets: [1, 2, 3, 4, 5].map((n) => ({ uri: `file://${n}.jpg`, assetId: `a${n}` })),
       });
 
-      const container = renderWithProviders(<StatefulImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<StatefulImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(5));
       await waitFor(() => expect(Toast.show).toHaveBeenCalledTimes(1));
@@ -370,8 +363,8 @@ describe('ImageUploader', () => {
         assets: [1, 2, 3].map((n) => ({ uri: `file://${n}.jpg`, assetId: `a${n}` })),
       });
 
-      const container = renderWithProviders(<StatefulImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<StatefulImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(Toast.show).toHaveBeenCalledTimes(1));
       expect(Toast.show).toHaveBeenCalledWith(
@@ -389,8 +382,8 @@ describe('ImageUploader', () => {
       mockRequestGalleryPermission.mockResolvedValue({ granted: true });
       mockLaunchGallery.mockResolvedValue({ canceled: false, assets: [{ uri: 'file://one.jpg' }] });
 
-      const container = renderWithProviders(<StatefulImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<StatefulImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(Toast.show).toHaveBeenCalledTimes(1));
       expect(Toast.show).toHaveBeenCalledWith(
@@ -404,11 +397,11 @@ describe('ImageUploader', () => {
       mockRequestGalleryPermission.mockResolvedValue({ granted: true });
       mockLaunchGallery.mockResolvedValue({ canceled: true, assets: [] });
 
-      const container = renderWithProviders(
+      await renderWithProviders(
         <ImageUploader images={['file://a.jpg', 'file://b.jpg']} maxImages={5} />
       );
-      const buttons = getButtons(container);
-      fireEvent.press(buttons[buttons.length - 1]);
+      const buttons = getButtons();
+      await fireEvent.press(buttons[buttons.length - 1]);
 
       await waitFor(() =>
         expect(mockLaunchGallery).toHaveBeenCalledWith(
@@ -440,13 +433,13 @@ describe('ImageUploader', () => {
 
       const onImagesChange = jest.fn();
       const onImageIdsChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <StatefulImageUploader
           onImagesChange={onImagesChange}
           onImageIdsChange={onImageIdsChange}
         />
       );
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(onImageIdsChange).toHaveBeenLastCalledWith([1, 2, 3]));
       expect(onImagesChange).toHaveBeenCalledTimes(1);
@@ -474,14 +467,12 @@ describe('ImageUploader', () => {
         });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
-        <StatefulImageUploader onImagesChange={onImagesChange} />
-      );
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<StatefulImageUploader onImagesChange={onImagesChange} />);
+      await fireEvent.press(getButtons()[0]);
       await waitFor(() => expect(onImagesChange).toHaveBeenCalledWith(['file://tmp-1.jpg']));
-      await waitFor(() => expect(getButtons(container)).toHaveLength(2));
+      await waitFor(() => expect(getButtons()).toHaveLength(2));
 
-      fireEvent.press(getButtons(container)[1]);
+      await fireEvent.press(getButtons()[1]);
 
       await waitFor(() =>
         expect(onImagesChange).toHaveBeenLastCalledWith(['file://tmp-1.jpg', 'file://tmp-3.jpg'])
@@ -503,11 +494,11 @@ describe('ImageUploader', () => {
       });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <ImageUploader images={['file://a.jpg']} maxImages={3} onImagesChange={onImagesChange} />
       );
-      const buttons = getButtons(container);
-      fireEvent.press(buttons[buttons.length - 1]);
+      const buttons = getButtons();
+      await fireEvent.press(buttons[buttons.length - 1]);
 
       await waitFor(() =>
         expect(onImagesChange).toHaveBeenCalledWith([
@@ -533,8 +524,8 @@ describe('ImageUploader', () => {
       });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(<ImageUploader onImagesChange={onImagesChange} />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader onImagesChange={onImagesChange} />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(onImagesChange).toHaveBeenCalledWith(['file://camera.jpg']));
       expect(mockLaunchCamera).toHaveBeenCalledWith(
@@ -552,8 +543,8 @@ describe('ImageUploader', () => {
       const Toast = require('react-native-toast-message');
       mockRequestCameraPermission.mockResolvedValue({ granted: false });
 
-      const container = renderWithProviders(<ImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => {
         expect(Toast.show).toHaveBeenCalledWith(
@@ -573,9 +564,9 @@ describe('ImageUploader', () => {
       });
 
       const onImageIdsChange = jest.fn();
-      const container = renderWithProviders(<ImageUploader onImageIdsChange={onImageIdsChange} />);
+      await renderWithProviders(<ImageUploader onImageIdsChange={onImageIdsChange} />);
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(onImageIdsChange).toHaveBeenCalledWith([20]));
     });
@@ -585,8 +576,8 @@ describe('ImageUploader', () => {
       mockLaunchCamera.mockResolvedValue({ canceled: true, assets: [] });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(<ImageUploader onImagesChange={onImagesChange} />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader onImagesChange={onImagesChange} />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(mockLaunchCamera).toHaveBeenCalled());
       expect(onImagesChange).not.toHaveBeenCalled();
@@ -603,11 +594,11 @@ describe('ImageUploader', () => {
       });
 
       const onUploadStateChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <StatefulImageUploader onUploadStateChange={onUploadStateChange} />
       );
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() =>
         expect(onUploadStateChange).toHaveBeenCalledWith(
@@ -626,19 +617,17 @@ describe('ImageUploader', () => {
       });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
-        <StatefulImageUploader onImagesChange={onImagesChange} />
-      );
+      await renderWithProviders(<StatefulImageUploader onImagesChange={onImagesChange} />);
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() => expect(onImagesChange).toHaveBeenCalledWith(['file://photo.jpg']));
       onImagesChange.mockClear();
 
       // 업로드 실패(마이크로태스크)가 처리되어 'failed' 상태가 될 때까지 대기
-      await waitFor(() => expect(getButtons(container)).toHaveLength(2));
+      await waitFor(() => expect(getButtons()).toHaveLength(2));
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1500);
       });
 
@@ -656,25 +645,23 @@ describe('ImageUploader', () => {
       });
 
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
-        <StatefulImageUploader onImagesChange={onImagesChange} />
-      );
+      await renderWithProviders(<StatefulImageUploader onImagesChange={onImagesChange} />);
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
       await waitFor(() => expect(onImagesChange).toHaveBeenCalledWith(['file://photo.jpg']));
 
       // 업로드 실패로 상태가 'failed'가 될 때까지 대기한 뒤, 자동 제거 타이머(1.5초)가
       // 실행되기 전에 사용자가 직접 이미지를 두 번 탭(휴지통 표시 → 삭제)해 제거한다.
-      await waitFor(() => expect(getButtons(container)).toHaveLength(2));
+      await waitFor(() => expect(getButtons()).toHaveLength(2));
       onImagesChange.mockClear();
-      fireEvent.press(getButtons(container)[0]);
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
+      await fireEvent.press(getButtons()[0]);
       expect(onImagesChange).toHaveBeenCalledWith([]);
       onImagesChange.mockClear();
 
       // 자동 제거 타이머가 실행되어도(imagesRef에 이미 uri가 없으므로) 더 이상
       // onImagesChange가 호출되지 않는다.
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1700);
       });
       expect(onImagesChange).not.toHaveBeenCalled();
@@ -690,11 +677,11 @@ describe('ImageUploader', () => {
       });
 
       const onUploadStateChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <StatefulImageUploader onUploadStateChange={onUploadStateChange} />
       );
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() =>
         expect(onUploadStateChange).toHaveBeenCalledWith(
@@ -717,15 +704,15 @@ describe('ImageUploader', () => {
         { imageId: 2, imageUrl: 'file://b.jpg' },
       ];
       const onUploadStateChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <StatefulImageUploader
           initialImages={initialImages}
           onUploadStateChange={onUploadStateChange}
         />
       );
 
-      const buttons = getButtons(container);
-      fireEvent.press(buttons[buttons.length - 1]);
+      const buttons = getButtons();
+      await fireEvent.press(buttons[buttons.length - 1]);
 
       await waitFor(() =>
         expect(onUploadStateChange).toHaveBeenCalledWith(
@@ -736,26 +723,26 @@ describe('ImageUploader', () => {
   });
 
   describe('이미지 제거', () => {
-    it('이미지를 두 번 탭하면 onImagesChange가 빈 배열로 호출된다', () => {
+    it('이미지를 두 번 탭하면 onImagesChange가 빈 배열로 호출된다', async () => {
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <ImageUploader images={['file://a.jpg']} onImagesChange={onImagesChange} />
       );
 
       // 첫 번째 버튼은 이미지 버튼
-      fireEvent.press(getButtons(container)[0]);
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
+      await fireEvent.press(getButtons()[0]);
 
       expect(onImagesChange).toHaveBeenCalledWith([]);
     });
 
-    it('readonly=true이면 삭제 배지가 없어 onImagesChange가 호출되지 않는다', () => {
+    it('readonly=true이면 삭제 배지가 없어 onImagesChange가 호출되지 않는다', async () => {
       const onImagesChange = jest.fn();
-      const container = renderWithProviders(
+      await renderWithProviders(
         <ImageUploader images={['file://a.jpg']} readonly onImagesChange={onImagesChange} />
       );
 
-      expect(container.UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
+      expect(queryAllByType(TouchableOpacity)).toHaveLength(0);
 
       expect(onImagesChange).not.toHaveBeenCalled();
     });
@@ -773,11 +760,9 @@ describe('ImageUploader', () => {
       });
 
       const onUploadStateChange = jest.fn();
-      const container = renderWithProviders(
-        <ImageUploader onUploadStateChange={onUploadStateChange} />
-      );
+      await renderWithProviders(<ImageUploader onUploadStateChange={onUploadStateChange} />);
 
-      fireEvent.press(getButtons(container)[0]);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() =>
         expect(onUploadStateChange).toHaveBeenCalledWith(
@@ -788,14 +773,14 @@ describe('ImageUploader', () => {
   });
 
   describe('initialImages 지연 업데이트', () => {
-    it('마운트 이후 initialImages가 비동기로 채워지면 imageStatuses를 초기화한다', () => {
+    it('마운트 이후 initialImages가 비동기로 채워지면 imageStatuses를 초기화한다', async () => {
       const onUploadStateChange = jest.fn();
-      const { rerender } = renderWithProviders(
+      const { rerender } = await renderWithProviders(
         <ImageUploader initialImages={[]} onUploadStateChange={onUploadStateChange} />
       );
 
       const laterImages: ImageType[] = [{ imageId: 1, imageUrl: 'https://example.com/x.jpg' }];
-      rerender(
+      await rerender(
         <ImageUploader initialImages={laterImages} onUploadStateChange={onUploadStateChange} />
       );
 
@@ -804,10 +789,10 @@ describe('ImageUploader', () => {
       );
     });
 
-    it('imageStatuses가 이미 채워져 있으면 initialImages 갱신을 다시 반영하지 않는다', () => {
+    it('imageStatuses가 이미 채워져 있으면 initialImages 갱신을 다시 반영하지 않는다', async () => {
       const onUploadStateChange = jest.fn();
       const initial: ImageType[] = [{ imageId: 1, imageUrl: 'https://example.com/a.jpg' }];
-      const { rerender } = renderWithProviders(
+      const { rerender } = await renderWithProviders(
         <ImageUploader initialImages={initial} onUploadStateChange={onUploadStateChange} />
       );
 
@@ -815,7 +800,9 @@ describe('ImageUploader', () => {
         { imageId: 1, imageUrl: 'https://example.com/a.jpg' },
         { imageId: 2, imageUrl: 'https://example.com/b.jpg' },
       ];
-      rerender(<ImageUploader initialImages={changed} onUploadStateChange={onUploadStateChange} />);
+      await rerender(
+        <ImageUploader initialImages={changed} onUploadStateChange={onUploadStateChange} />
+      );
 
       // 최초 마운트에서 이미 imageStatuses.length > 0이었으므로 effect의 재초기화 조건이 성립하지 않는다.
       expect(onUploadStateChange).toHaveBeenLastCalledWith(
@@ -830,8 +817,8 @@ describe('ImageUploader', () => {
       const galleryError = new Error('gallery boom');
       mockLaunchGallery.mockRejectedValue(galleryError);
 
-      const container = renderWithProviders(<ImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() =>
         expect(logger.error).toHaveBeenCalledWith('이미지 선택 중 오류', galleryError)
@@ -844,8 +831,8 @@ describe('ImageUploader', () => {
       const cameraError = new Error('camera boom');
       mockLaunchCamera.mockRejectedValue(cameraError);
 
-      const container = renderWithProviders(<ImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       await waitFor(() =>
         expect(logger.error).toHaveBeenCalledWith('카메라 촬영 중 오류', cameraError)
@@ -860,12 +847,12 @@ describe('ImageUploader', () => {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     });
 
-    it('안드로이드에서는 Alert.alert로 선택지를 표시한다', () => {
+    it('안드로이드에서는 Alert.alert로 선택지를 표시한다', async () => {
       Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
       const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
-      const container = renderWithProviders(<ImageUploader />);
-      fireEvent.press(getButtons(container)[0]);
+      await renderWithProviders(<ImageUploader />);
+      await fireEvent.press(getButtons()[0]);
 
       expect(alertSpy).toHaveBeenCalledWith(
         '사진 선택',
