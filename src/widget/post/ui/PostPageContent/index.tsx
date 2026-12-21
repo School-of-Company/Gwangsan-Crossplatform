@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { MiniProfile } from '~/entity/post';
-import { Button, SlideIndicator } from '~/shared/ui';
+import { Button, ReservedBadge, SlideIndicator } from '~/shared/ui';
 import type { PostDetailResponse } from '~/entity/post';
 import { CachedImage } from '~/shared/ui/CachedImage';
 
@@ -110,11 +110,7 @@ export const PostPageContent: React.FC<PostPageContentProps> = ({
         <View className="gap-4 p-4">
           <View className="flex-row items-center gap-2">
             <Text className="shrink text-titleSmall text-foreground">{data.title}</Text>
-            {data.isReserved && (
-              <Text testID="post-reserved-tag" className="caption text-gray-500">
-                예약중
-              </Text>
-            )}
+            {data.isReserved && <ReservedBadge testID="post-reserved-tag" />}
           </View>
           <Text className="text-body3 text-foreground">{data.gwangsan} 광산</Text>
           <Text className="text-foreground">{data.content}</Text>

@@ -77,7 +77,7 @@ describe('useMessageSync', () => {
 
   const renderSync = async (queryClient?: QueryClient) => {
     const options = queryClient ? { queryClient } : {};
-    const rendered = renderHookWithProviders(
+    const rendered = await renderHookWithProviders(
       () =>
         useMessageSync({
           currentRoomId: ROOM_ID,
@@ -95,7 +95,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleConnect();
       });
 
@@ -104,11 +104,13 @@ describe('useMessageSync', () => {
     });
 
     it('chatRoomQueryKey가 없어도 currentRoomId의 chatRoomData와 메시지는 invalidate한다', async () => {
-      const rendered = renderHookWithProviders(() => useMessageSync({ currentRoomId: ROOM_ID }));
+      const rendered = await renderHookWithProviders(() =>
+        useMessageSync({ currentRoomId: ROOM_ID })
+      );
       await act(async () => {});
       const invalidateSpy = jest.spyOn(rendered.queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         rendered.result.current.handleConnect();
       });
 
@@ -119,13 +121,13 @@ describe('useMessageSync', () => {
     });
 
     it('currentRoomId가 없으면 chatRoomData를 invalidate하지 않는다', async () => {
-      const rendered = renderHookWithProviders(() =>
+      const rendered = await renderHookWithProviders(() =>
         useMessageSync({ chatRoomQueryKey: CHAT_ROOM_KEY })
       );
       await act(async () => {});
       const invalidateSpy = jest.spyOn(rendered.queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         rendered.result.current.handleConnect();
       });
 
@@ -139,7 +141,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(makeMessage());
       });
 
@@ -154,7 +156,7 @@ describe('useMessageSync', () => {
 
       // senderId는 상대방(OTHER_USER_ID)이어도 서버가 isMine:true를 명시했다면 그대로 따른다 —
       // 클라이언트가 로컬 세션 캐시로 재계산하지 않는다.
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(makeMessage({ senderId: OTHER_USER_ID, isMine: true }));
       });
 
@@ -167,7 +169,7 @@ describe('useMessageSync', () => {
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
       // senderId는 나(MY_USER_ID)여도 서버가 isMine:false를 명시했다면 그대로 따른다.
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(makeMessage({ senderId: MY_USER_ID, isMine: false }));
       });
 
@@ -180,7 +182,7 @@ describe('useMessageSync', () => {
       const msg = makeMessage({ messageId: 1 });
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([msg]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(msg);
       });
 
@@ -194,7 +196,7 @@ describe('useMessageSync', () => {
       const earlier = makeMessage({ messageId: 2, createdAt: '2024-01-01T09:00:00Z' });
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([later]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(earlier);
       });
 
@@ -207,7 +209,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(makeMessage({ roomId: 999 }));
       });
 
@@ -216,13 +218,13 @@ describe('useMessageSync', () => {
     });
 
     it('currentRoomId가 없는 전역 소켓 인스턴스에서도 echo를 그 방의 메시지 캐시에 반영한다(#626)', async () => {
-      const rendered = renderHookWithProviders(() =>
+      const rendered = await renderHookWithProviders(() =>
         useMessageSync({ chatRoomQueryKey: CHAT_ROOM_KEY })
       );
       await act(async () => {});
       rendered.queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         rendered.result.current.handleReceiveMessage(
           makeMessage({ roomId: ROOM_ID, senderId: MY_USER_ID, isMine: true })
         );
@@ -243,13 +245,13 @@ describe('useMessageSync', () => {
         removeMessage,
       });
 
-      const rendered = renderHookWithProviders(() =>
+      const rendered = await renderHookWithProviders(() =>
         useMessageSync({ chatRoomQueryKey: CHAT_ROOM_KEY })
       );
       await act(async () => {});
       rendered.queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         rendered.result.current.handleReceiveMessage(
           makeMessage({
             roomId: ROOM_ID,
@@ -269,7 +271,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(chatMessageKeys.room(OTHER_ROOM_ID), asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({ roomId: OTHER_ROOM_ID, senderId: MY_USER_ID, isMine: true })
         );
@@ -288,7 +290,7 @@ describe('useMessageSync', () => {
         makeRoomListItem({ roomId: OTHER_ROOM_ID, messageId: 1, unreadMessageCount: 2 }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({ messageId: 2, roomId: OTHER_ROOM_ID, senderId: OTHER_USER_ID })
         );
@@ -307,7 +309,7 @@ describe('useMessageSync', () => {
         makeRoomListItem({ roomId: OTHER_ROOM_ID, messageId: 1, unreadMessageCount: 2 }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 2,
@@ -334,7 +336,7 @@ describe('useMessageSync', () => {
         makeRoomListItem({ roomId: OTHER_ROOM_ID, messageId: 1, unreadMessageCount: 2 }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({ messageId: 2, roomId: OTHER_ROOM_ID, senderId: MY_USER_ID, isMine: true })
         );
@@ -352,7 +354,7 @@ describe('useMessageSync', () => {
         makeRoomListItem({ messageId: 1, unreadMessageCount: 5 }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(makeMessage({ messageId: 2, senderId: OTHER_USER_ID }));
       });
 
@@ -375,7 +377,7 @@ describe('useMessageSync', () => {
         }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 7,
@@ -407,7 +409,7 @@ describe('useMessageSync', () => {
         }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 5,
@@ -436,7 +438,7 @@ describe('useMessageSync', () => {
         }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 5,
@@ -463,7 +465,7 @@ describe('useMessageSync', () => {
         makeRoomListItem({ roomId: OTHER_ROOM_ID, messageId: 1 }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({ messageId: 42, roomId: OTHER_ROOM_ID, senderId: OTHER_USER_ID })
         );
@@ -479,7 +481,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem({ messageId: 1 })]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({ messageId: 2, content: '새 메시지', createdAt: '2024-01-02T00:00:00Z' })
         );
@@ -496,7 +498,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem({ messageId: 1 })]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 2,
@@ -525,7 +527,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             roomId: ROOM_ID,
@@ -552,7 +554,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             roomId: ROOM_ID,
@@ -584,7 +586,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             roomId: ROOM_ID,
@@ -628,7 +630,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             roomId: ROOM_ID,
@@ -664,7 +666,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 55,
@@ -689,7 +691,7 @@ describe('useMessageSync', () => {
         { ...makeRoomListItem(), roomId: 999, messageId: 1 },
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 2,
@@ -712,11 +714,9 @@ describe('useMessageSync', () => {
     it('유효하지 않은 메시지 객체를 무시한다', async () => {
       const { result } = await renderSync();
 
-      expect(() => {
-        act(() => {
-          result.current.handleReceiveMessage(null as unknown as ChatMessageResponse);
-        });
-      }).not.toThrow();
+      await act(() => {
+        result.current.handleReceiveMessage(null as unknown as ChatMessageResponse);
+      });
     });
 
     it('현재 방의 상대방 메시지 수신 시 markChatAsRead(자동) 실패하면 logger.error를 호출한다', async () => {
@@ -763,7 +763,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             roomId: ROOM_ID,
@@ -796,7 +796,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             roomId: ROOM_ID,
@@ -821,27 +821,23 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      expect(() => {
-        act(() => {
-          result.current.handleReceiveMessage(makeMessage());
-        });
-      }).not.toThrow();
+      await act(() => {
+        result.current.handleReceiveMessage(makeMessage());
+      });
 
       expect(consoleErrorSpy).toHaveBeenCalledWith('handleReceiveMessage error', expect.any(Error));
     });
 
     it('chatRoomQueryKey가 없으면 방 목록 캐시를 건드리지 않는다', async () => {
-      const rendered = renderHookWithProviders(() =>
+      const rendered = await renderHookWithProviders(() =>
         useMessageSync({ currentRoomId: ROOM_ID, chatMessageQueryKey: CHAT_MSG_KEY })
       );
       await act(async () => {});
       rendered.queryClient.setQueryData(CHAT_MSG_KEY, asPages([]));
 
-      expect(() => {
-        act(() => {
-          rendered.result.current.handleReceiveMessage(makeMessage());
-        });
-      }).not.toThrow();
+      await act(() => {
+        rendered.result.current.handleReceiveMessage(makeMessage());
+      });
 
       const cachedMessages = flattenMessagePages(
         rendered.queryClient.getQueryData<ChatMessagePages>(CHAT_MSG_KEY)
@@ -857,7 +853,7 @@ describe('useMessageSync', () => {
         makeRoomListItem({ roomId: 2, messageId: 1, lastMessage: '방2 메시지' }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({
             messageId: 99,
@@ -881,7 +877,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem()]);
 
-      act(() => {
+      await act(() => {
         result.current.handleUpdateRoomList({
           roomId: ROOM_ID,
           lastMessage: '새 메시지',
@@ -900,7 +896,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem()]);
 
-      act(() => {
+      await act(() => {
         result.current.handleUpdateRoomList({
           roomId: 999,
           lastMessage: '다른 방 메시지',
@@ -914,11 +910,13 @@ describe('useMessageSync', () => {
     });
 
     it('chatRoomQueryKey가 없으면 캐시를 변경하지 않는다', async () => {
-      const rendered = renderHookWithProviders(() => useMessageSync({ currentRoomId: ROOM_ID }));
+      const rendered = await renderHookWithProviders(() =>
+        useMessageSync({ currentRoomId: ROOM_ID })
+      );
       await act(async () => {});
       rendered.queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem()]);
 
-      act(() => {
+      await act(() => {
         rendered.result.current.handleUpdateRoomList({
           roomId: ROOM_ID,
           lastMessage: '새 메시지',
@@ -934,7 +932,7 @@ describe('useMessageSync', () => {
     it('캐시 데이터가 없으면 undefined를 반환한다', async () => {
       const { result, queryClient } = await renderSync();
 
-      act(() => {
+      await act(() => {
         result.current.handleUpdateRoomList({
           roomId: ROOM_ID,
           lastMessage: '새 메시지',
@@ -955,7 +953,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(ROOM_DATA_KEY, { product: { id: 1, isCompleted: false } });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -974,7 +972,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, isReserved: false },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -994,7 +992,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, isReserved: true },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1011,7 +1009,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(ROOM_DATA_KEY, { product: { id: 1, isCompleted: false } });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: 999,
           productId: 1,
@@ -1028,7 +1026,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(ROOM_DATA_KEY, { product: null });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1046,7 +1044,7 @@ describe('useMessageSync', () => {
       queryClient.setQueryData(ROOM_DATA_KEY, { product: null });
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1063,7 +1061,7 @@ describe('useMessageSync', () => {
       queryClient.setQueryData(ROOM_DATA_KEY, { product: { id: 1, isCompleted: false } });
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1082,7 +1080,7 @@ describe('useMessageSync', () => {
       queryClient.setQueryData(ROOM_DATA_KEY, { product: { id: 1, isCompleted: false } });
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1103,7 +1101,7 @@ describe('useMessageSync', () => {
       });
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1122,7 +1120,7 @@ describe('useMessageSync', () => {
       });
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1142,7 +1140,7 @@ describe('useMessageSync', () => {
       });
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1161,7 +1159,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, createdAt: null },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1180,7 +1178,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, isCompletable: true },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1199,7 +1197,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, isCompletable: true },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1218,7 +1216,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, createdAt: '2024-01-01T00:00:00Z' },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1237,7 +1235,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, createdAt: '2024-01-01T00:00:00Z' },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1256,7 +1254,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, isSeller: true, isCompletable: false },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1276,7 +1274,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false, isSeller: true, isCompletable: false },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1297,7 +1295,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: false },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: OTHER_ROOM_ID,
           productId: 1,
@@ -1319,7 +1317,7 @@ describe('useMessageSync', () => {
         product: { id: 1, isCompleted: true, isCompletable: false },
       });
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1341,7 +1339,7 @@ describe('useMessageSync', () => {
         }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1366,7 +1364,7 @@ describe('useMessageSync', () => {
         }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1383,7 +1381,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem({ product: undefined as never })]);
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1403,7 +1401,7 @@ describe('useMessageSync', () => {
       ]);
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1422,7 +1420,7 @@ describe('useMessageSync', () => {
       queryClient.setQueryData(CHAT_ROOM_KEY, [{ roomId: ROOM_ID }]);
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1438,7 +1436,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1451,26 +1449,26 @@ describe('useMessageSync', () => {
     });
 
     it('chatRoomQueryKey가 없으면 목록 캐시 처리는 하지 않지만, product가 없던 chatRoomData는 여전히 invalidate한다', async () => {
-      const rendered = renderHookWithProviders(() => useMessageSync({ currentRoomId: ROOM_ID }));
+      const rendered = await renderHookWithProviders(() =>
+        useMessageSync({ currentRoomId: ROOM_ID })
+      );
       await act(async () => {});
       const invalidateSpy = jest.spyOn(rendered.queryClient, 'invalidateQueries');
 
-      expect(() => {
-        act(() => {
-          rendered.result.current.handleTransactionStateChanged({
-            roomId: ROOM_ID,
-            productId: 1,
-            isCompleted: true,
-            createdAt: '2024-01-01T00:00:00Z',
-          });
+      await act(() => {
+        rendered.result.current.handleTransactionStateChanged({
+          roomId: ROOM_ID,
+          productId: 1,
+          isCompleted: true,
+          createdAt: '2024-01-01T00:00:00Z',
         });
-      }).not.toThrow();
+      });
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['chatRoomData', ROOM_ID] });
       expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: CHAT_ROOM_KEY });
     });
 
     it('currentRoomId가 없는 목록 화면에서도 목록 캐시를 갱신한다', async () => {
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useMessageSync({ chatRoomQueryKey: CHAT_ROOM_KEY })
       );
       await act(async () => {});
@@ -1481,7 +1479,7 @@ describe('useMessageSync', () => {
         }),
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1507,7 +1505,7 @@ describe('useMessageSync', () => {
         otherRoom,
       ]);
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1529,7 +1527,7 @@ describe('useMessageSync', () => {
       ];
       queryClient.setQueryData(CHAT_ROOM_KEY, rooms);
 
-      act(() => {
+      await act(() => {
         result.current.handleTransactionStateChanged({
           roomId: ROOM_ID,
           productId: 1,
@@ -1596,7 +1594,7 @@ describe('useMessageSync', () => {
     it('chatMessageQueryKey가 없으면 chatMessageKeys.room(roomId) fallback으로 메시지를 조회한다', async () => {
       mockMarkChatAsRead.mockResolvedValue(undefined);
 
-      const rendered = renderHookWithProviders(() =>
+      const rendered = await renderHookWithProviders(() =>
         useMessageSync({
           currentRoomId: ROOM_ID,
           chatRoomQueryKey: CHAT_ROOM_KEY,
@@ -1622,7 +1620,9 @@ describe('useMessageSync', () => {
     });
 
     it('chatRoomQueryKey가 없으면 아무것도 하지 않는다', async () => {
-      const rendered = renderHookWithProviders(() => useMessageSync({ currentRoomId: ROOM_ID }));
+      const rendered = await renderHookWithProviders(() =>
+        useMessageSync({ currentRoomId: ROOM_ID })
+      );
       await act(async () => {});
 
       await act(async () => {
@@ -1690,7 +1690,7 @@ describe('useMessageSync', () => {
         asPages([makeMessage({ messageId: 1, content: '원래' })])
       );
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageUpdated({
           roomId: ROOM_ID,
           messageId: 1,
@@ -1708,7 +1708,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem({ messageId: 1 })]);
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageUpdated({
           roomId: ROOM_ID,
           messageId: '1',
@@ -1726,7 +1726,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem({ messageId: 5 })]);
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageUpdated({
           roomId: ROOM_ID,
           messageId: 1,
@@ -1749,7 +1749,7 @@ describe('useMessageSync', () => {
         asPages([makeMessage({ messageId: 1 }), makeMessage({ messageId: 2 })])
       );
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageDeleted({ roomId: ROOM_ID, messageId: 1 });
       });
 
@@ -1765,7 +1765,7 @@ describe('useMessageSync', () => {
       queryClient.setQueryData(CHAT_ROOM_KEY, [makeRoomListItem({ messageId: 2 })]);
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageDeleted({ roomId: ROOM_ID, messageId: 2 });
       });
 
@@ -1776,7 +1776,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       queryClient.setQueryData(CHAT_MSG_KEY, asPages([makeMessage({ messageId: 1 })]));
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageDeleted(undefined as never);
       });
 
@@ -1808,7 +1808,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       seedTwoPages(queryClient);
 
-      act(() => {
+      await act(() => {
         result.current.handleReceiveMessage(
           makeMessage({ messageId: 5, createdAt: '2024-01-01T10:05:00Z' })
         );
@@ -1824,7 +1824,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       seedTwoPages(queryClient);
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageUpdated({
           roomId: ROOM_ID,
           messageId: '1',
@@ -1842,7 +1842,7 @@ describe('useMessageSync', () => {
       const { result, queryClient } = await renderSync();
       seedTwoPages(queryClient);
 
-      act(() => {
+      await act(() => {
         result.current.handleMessageDeleted({ roomId: ROOM_ID, messageId: 2 });
       });
 

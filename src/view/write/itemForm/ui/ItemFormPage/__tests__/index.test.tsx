@@ -2,7 +2,8 @@ import React from 'react';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { renderWithProviders } from '~/test-utils';
+import { AxiosError } from 'axios';
+import { renderWithProviders, queryAllByType, getPressHandler } from '~/test-utils';
 import { createItem } from '~/entity/write/itemForm/api/createItem';
 import { getItem } from '~/entity/post/api/getItem';
 import { editPost } from '~/entity/post/api/editPost';
@@ -15,7 +16,7 @@ const mockNavigation = {
 };
 
 jest.mock('expo-router', () => ({
-  router: { replace: jest.fn(), back: jest.fn(), push: jest.fn() },
+  router: { replace: jest.fn(), back: jest.fn(), push: jest.fn(), canGoBack: jest.fn(() => true) },
   useLocalSearchParams: jest.fn(),
   useNavigation: () => mockNavigation,
 }));
@@ -100,10 +101,10 @@ const makePostDetail = (overrides: Partial<Record<string, unknown>> = {}) => ({
   ...overrides,
 });
 
-const fillRequiredFields = (getByPlaceholderText: any) => {
-  fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '테스트 제목');
-  fireEvent.changeText(getByPlaceholderText('내용을 작성해주세요'), '테스트 내용');
-  fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '1000');
+const fillRequiredFields = async (getByPlaceholderText: any) => {
+  await fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '테스트 제목');
+  await fireEvent.changeText(getByPlaceholderText('내용을 작성해주세요'), '테스트 내용');
+  await fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '1000');
 };
 
 beforeEach(() => {
@@ -113,8 +114,8 @@ beforeEach(() => {
 
 describe('ItemFormPage', () => {
   describe('초기 렌더링', () => {
-    it('필수 입력 필드와 등록 버튼을 렌더링한다', () => {
-      const { getByPlaceholderText, getByText } = renderWithProviders(<ItemFormPage />);
+    it('필수 입력 필드와 등록 버튼을 렌더링한다', async () => {
+      const { getByPlaceholderText, getByText } = await renderWithProviders(<ItemFormPage />);
 
       expect(getByPlaceholderText('주제를 작성해주세요')).toBeTruthy();
       expect(getByPlaceholderText('내용을 작성해주세요')).toBeTruthy();
@@ -124,31 +125,31 @@ describe('ItemFormPage', () => {
   });
 
   describe('폼 검증', () => {
-    it('필수 값이 비어있으면 제출해도 등록 API가 호출되지 않는다', () => {
+    it('필수 값이 비어있으면 제출해도 등록 API가 호출되지 않는다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByText } = renderWithProviders(<ItemFormPage />);
+      const { getByText } = await renderWithProviders(<ItemFormPage />);
 
-      fireEvent.press(getByText('등록하기'));
+      await fireEvent.press(getByText('등록하기'));
 
       expect(mockCreateItem).not.toHaveBeenCalled();
     });
 
-    it('일부 필드만 채워도 등록 버튼이 비활성화되어 제출되지 않는다', () => {
+    it('일부 필드만 채워도 등록 버튼이 비활성화되어 제출되지 않는다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText, getByText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText, getByText } = await renderWithProviders(<ItemFormPage />);
 
-      fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '제목만 입력');
-      fireEvent.press(getByText('등록하기'));
+      await fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '제목만 입력');
+      await fireEvent.press(getByText('등록하기'));
 
       expect(mockCreateItem).not.toHaveBeenCalled();
     });
 
-    it('물건 나눔(OBJECT + GIVER)인 경우 이미지가 없으면 제출되지 않는다', () => {
+    it('물건 나눔(OBJECT + GIVER)인 경우 이미지가 없으면 제출되지 않는다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'OBJECT', mode: 'GIVER' });
-      const { getByPlaceholderText, getByText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText, getByText } = await renderWithProviders(<ItemFormPage />);
 
-      fillRequiredFields(getByPlaceholderText);
-      fireEvent.press(getByText('등록하기'));
+      await fillRequiredFields(getByPlaceholderText);
+      await fireEvent.press(getByText('등록하기'));
 
       expect(mockCreateItem).not.toHaveBeenCalled();
     });
@@ -156,13 +157,13 @@ describe('ItemFormPage', () => {
     it('물건 나눔(OBJECT + GIVER)에서 이미지를 추가하면 제출할 수 있다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'OBJECT', mode: 'GIVER' });
       mockCreateItem.mockResolvedValue({ id: 1 });
-      const { getByPlaceholderText, getByText, getByTestId } = renderWithProviders(
+      const { getByPlaceholderText, getByText, getByTestId } = await renderWithProviders(
         <ItemFormPage />
       );
 
-      fillRequiredFields(getByPlaceholderText);
-      fireEvent.press(getByTestId('add-image-button'));
-      fireEvent.press(getByText('등록하기'));
+      await fillRequiredFields(getByPlaceholderText);
+      await fireEvent.press(getByTestId('add-image-button'));
+      await fireEvent.press(getByText('등록하기'));
 
       await waitFor(() => expect(mockCreateItem).toHaveBeenCalledTimes(1));
       expect(mockCreateItem).toHaveBeenCalledWith(
@@ -170,26 +171,26 @@ describe('ItemFormPage', () => {
       );
     });
 
-    it('필수 값이 비어 있으면 버튼 위에 첫 번째로 부족한 항목을 알려준다', () => {
+    it('필수 값이 비어 있으면 버튼 위에 첫 번째로 부족한 항목을 알려준다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText, getByTestId, queryByTestId } = renderWithProviders(
+      const { getByPlaceholderText, getByTestId, queryByTestId } = await renderWithProviders(
         <ItemFormPage />
       );
 
       expect(getByTestId('item-form-disabled-reason').props.children).toBe('주제를 입력해 주세요.');
 
-      fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '제목');
+      await fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '제목');
       expect(getByTestId('item-form-disabled-reason').props.children).toBe('내용을 입력해 주세요.');
 
-      fillRequiredFields(getByPlaceholderText);
+      await fillRequiredFields(getByPlaceholderText);
       expect(queryByTestId('item-form-disabled-reason')).toBeNull();
     });
 
-    it('물건 나눔에서 사진이 없으면 사진이 필요하다고 알려준다', () => {
+    it('물건 나눔에서 사진이 없으면 사진이 필요하다고 알려준다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'OBJECT', mode: 'GIVER' });
-      const { getByPlaceholderText, getByTestId } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText, getByTestId } = await renderWithProviders(<ItemFormPage />);
 
-      fillRequiredFields(getByPlaceholderText);
+      await fillRequiredFields(getByPlaceholderText);
 
       expect(getByTestId('item-form-disabled-reason').props.children).toBe(
         '팔아요 글에는 사진을 1장 이상 올려 주세요.'
@@ -198,80 +199,80 @@ describe('ItemFormPage', () => {
 
     it('광산이 음수여도 제출된다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText, getByText, queryByTestId } = renderWithProviders(
+      const { getByPlaceholderText, getByText, queryByTestId } = await renderWithProviders(
         <ItemFormPage />
       );
 
-      fillRequiredFields(getByPlaceholderText);
-      fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '-500');
-      fireEvent.press(getByText('등록하기'));
+      await fillRequiredFields(getByPlaceholderText);
+      await fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '-500');
+      await fireEvent.press(getByText('등록하기'));
 
       expect(queryByTestId('gwangsan-error')).toBeNull();
       await waitFor(() => expect(mockCreateItem).toHaveBeenCalledTimes(1));
       expect(mockCreateItem).toHaveBeenCalledWith(expect.objectContaining({ gwangsan: -500 }));
     });
 
-    it('광산에 "-"만 입력하면 오류 문구를 보여주고 제출되지 않는다', () => {
+    it('광산에 "-"만 입력하면 오류 문구를 보여주고 제출되지 않는다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText, getByTestId, getByText } = renderWithProviders(
+      const { getByPlaceholderText, getByTestId, getByText } = await renderWithProviders(
         <ItemFormPage />
       );
 
-      fillRequiredFields(getByPlaceholderText);
-      fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '-');
-      fireEvent.press(getByText('등록하기'));
+      await fillRequiredFields(getByPlaceholderText);
+      await fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '-');
+      await fireEvent.press(getByText('등록하기'));
 
       expect(getByTestId('gwangsan-error').props.children).toBe('광산을 숫자로 입력해 주세요.');
       expect(mockCreateItem).not.toHaveBeenCalled();
     });
 
-    it('광산이 서버 최댓값(2,147,483,647)을 넘으면 제출되지 않는다', () => {
+    it('광산이 서버 최댓값(2,147,483,647)을 넘으면 제출되지 않는다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText, getByTestId, getByText } = renderWithProviders(
+      const { getByPlaceholderText, getByTestId, getByText } = await renderWithProviders(
         <ItemFormPage />
       );
 
-      fillRequiredFields(getByPlaceholderText);
-      fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '2147483648');
-      fireEvent.press(getByText('등록하기'));
+      await fillRequiredFields(getByPlaceholderText);
+      await fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '2147483648');
+      await fireEvent.press(getByText('등록하기'));
 
       expect(getByTestId('gwangsan-error')).toBeTruthy();
       expect(mockCreateItem).not.toHaveBeenCalled();
     });
 
-    it('주제 입력은 서버 제한인 20자로 제한된다', () => {
-      const { getByPlaceholderText } = renderWithProviders(<ItemFormPage />);
+    it('주제 입력은 서버 제한인 20자로 제한된다', async () => {
+      const { getByPlaceholderText } = await renderWithProviders(<ItemFormPage />);
 
       expect(getByPlaceholderText('주제를 작성해주세요').props.maxLength).toBe(20);
     });
 
-    it('광산 입력 시 숫자가 아닌 문자는 제거된다', () => {
+    it('광산 입력 시 숫자가 아닌 문자는 제거된다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText } = await renderWithProviders(<ItemFormPage />);
 
       const gwangsanInput = getByPlaceholderText('광산을 입력해주세요');
-      fireEvent.changeText(gwangsanInput, 'a1b2c3');
+      await fireEvent.changeText(gwangsanInput, 'a1b2c3');
 
       expect(gwangsanInput.props.value).toBe('123');
     });
 
-    it('광산 입력은 맨 앞의 "-" 하나만 남긴다', () => {
+    it('광산 입력은 맨 앞의 "-" 하나만 남긴다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText } = await renderWithProviders(<ItemFormPage />);
 
       const gwangsanInput = getByPlaceholderText('광산을 입력해주세요');
-      fireEvent.changeText(gwangsanInput, '--1-2');
+      await fireEvent.changeText(gwangsanInput, '--1-2');
 
       expect(gwangsanInput.props.value).toBe('-12');
     });
 
-    it('광산 입력에 포커스가 가면 스크롤을 맨 아래로 이동시킨다', () => {
+    it('광산 입력에 포커스가 가면 스크롤을 맨 아래로 이동시킨다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText } = await renderWithProviders(<ItemFormPage />);
 
       const gwangsanInput = getByPlaceholderText('광산을 입력해주세요');
 
-      expect(() => fireEvent(gwangsanInput, 'focus')).not.toThrow();
+      await fireEvent(gwangsanInput, 'focus');
     });
   });
 
@@ -284,30 +285,30 @@ describe('ItemFormPage', () => {
       return calls.filter(([name]) => name === 'beforeRemove').at(-1)?.[1];
     };
 
-    it('입력한 내용이 있으면 뒤로가기를 막고 확인 모달을 띄운다', () => {
+    it('입력한 내용이 있으면 뒤로가기를 막고 확인 모달을 띄운다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      const { getByPlaceholderText, getByText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText, getByText } = await renderWithProviders(<ItemFormPage />);
 
-      fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '제목');
+      await fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '제목');
 
       const preventDefault = jest.fn();
-      act(() => {
+      await act(() => {
         getBeforeRemoveListener()?.({ preventDefault, data: { action: { type: 'GO_BACK' } } });
       });
 
       expect(preventDefault).toHaveBeenCalled();
       expect(getByText('나가기')).toBeTruthy();
 
-      fireEvent.press(getByText('나가기'));
+      await fireEvent.press(getByText('나가기'));
       expect(mockNavigation.dispatch).toHaveBeenCalledWith({ type: 'GO_BACK' });
     });
 
-    it('아무것도 입력하지 않았으면 확인 없이 나간다', () => {
+    it('아무것도 입력하지 않았으면 확인 없이 나간다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
-      renderWithProviders(<ItemFormPage />);
+      await renderWithProviders(<ItemFormPage />);
 
       const preventDefault = jest.fn();
-      act(() => {
+      await act(() => {
         getBeforeRemoveListener()?.({ preventDefault, data: { action: { type: 'GO_BACK' } } });
       });
 
@@ -317,12 +318,12 @@ describe('ItemFormPage', () => {
     it('수정 모드에서 기존 값 그대로면 확인 없이 나간다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ id: '5' });
       mockGetItem.mockResolvedValue(makePostDetail());
-      const { findByDisplayValue } = renderWithProviders(<ItemFormPage />);
+      const { findByDisplayValue } = await renderWithProviders(<ItemFormPage />);
 
       await findByDisplayValue('기존 제목');
 
       const preventDefault = jest.fn();
-      act(() => {
+      await act(() => {
         getBeforeRemoveListener()?.({ preventDefault, data: { action: { type: 'GO_BACK' } } });
       });
 
@@ -334,10 +335,10 @@ describe('ItemFormPage', () => {
     it('모든 필드를 채우고 제출하면 등록 API가 호출되고 성공 토스트와 함께 메인으로 이동한다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
       mockCreateItem.mockResolvedValue({ id: 1 });
-      const { getByPlaceholderText, getByText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText, getByText } = await renderWithProviders(<ItemFormPage />);
 
-      fillRequiredFields(getByPlaceholderText);
-      fireEvent.press(getByText('등록하기'));
+      await fillRequiredFields(getByPlaceholderText);
+      await fireEvent.press(getByText('등록하기'));
 
       await waitFor(() => expect(mockCreateItem).toHaveBeenCalledTimes(1));
 
@@ -364,15 +365,16 @@ describe('ItemFormPage', () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
       let resolveCreate: (value: unknown) => void = () => {};
       mockCreateItem.mockReturnValue(new Promise((resolve) => (resolveCreate = resolve)));
-      const { getByPlaceholderText, getByText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText, getByText } = await renderWithProviders(<ItemFormPage />);
 
-      fillRequiredFields(getByPlaceholderText);
+      await fillRequiredFields(getByPlaceholderText);
       const submitButton = getByText('등록하기');
       // 하나의 act 안에서 누르면 그 사이에 리렌더가 없어 같은 프레임의 연타와 같다
-      act(() => {
-        fireEvent.press(submitButton);
-        fireEvent.press(submitButton);
-        fireEvent.press(submitButton);
+      const press = getPressHandler(submitButton);
+      await act(() => {
+        press();
+        press();
+        press();
       });
 
       await waitFor(() => expect(mockCreateItem).toHaveBeenCalledTimes(1));
@@ -386,10 +388,10 @@ describe('ItemFormPage', () => {
     it('등록 API가 실패하면 에러 토스트를 표시하고 화면 이동은 하지 않는다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ type: 'SERVICE', mode: 'GIVER' });
       mockCreateItem.mockRejectedValue(new Error('네트워크 오류'));
-      const { getByPlaceholderText, getByText } = renderWithProviders(<ItemFormPage />);
+      const { getByPlaceholderText, getByText } = await renderWithProviders(<ItemFormPage />);
 
-      fillRequiredFields(getByPlaceholderText);
-      fireEvent.press(getByText('등록하기'));
+      await fillRequiredFields(getByPlaceholderText);
+      await fireEvent.press(getByText('등록하기'));
 
       await waitFor(() => expect(mockCreateItem).toHaveBeenCalledTimes(1));
 
@@ -415,20 +417,20 @@ describe('ItemFormPage', () => {
   // direct call into a non-exported handler.
 
   describe('수정 모드 (id 파라미터가 있는 경우)', () => {
-    it('게시글 조회 중에는 로딩 스피너를 보여준다', () => {
+    it('게시글 조회 중에는 로딩 스피너를 보여준다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ id: '5' });
       mockGetItem.mockReturnValue(new Promise(() => {})); // never resolves
-      const { queryByText, UNSAFE_root } = renderWithProviders(<ItemFormPage />);
+      const { queryByText } = await renderWithProviders(<ItemFormPage />);
 
       expect(queryByText('등록하기')).toBeNull();
-      expect(UNSAFE_root.findAllByType(require('react-native').ActivityIndicator)).toHaveLength(1);
+      expect(queryAllByType(require('react-native').ActivityIndicator)).toHaveLength(1);
     });
 
     it('게시글 조회에 실패하면 에러 문구를 보여준다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ id: '5' });
       mockGetItem.mockRejectedValue(new Error('not found'));
 
-      const { findByText } = renderWithProviders(<ItemFormPage />);
+      const { findByText } = await renderWithProviders(<ItemFormPage />);
 
       expect(await findByText('게시글을 불러오는데 실패했습니다.')).toBeTruthy();
     });
@@ -437,8 +439,8 @@ describe('ItemFormPage', () => {
       mockUseLocalSearchParams.mockReturnValue({ id: '5' });
       mockGetItem.mockRejectedValue(new Error('not found'));
 
-      const { findByText } = renderWithProviders(<ItemFormPage />);
-      fireEvent.press(await findByText('다시 시도'));
+      const { findByText } = await renderWithProviders(<ItemFormPage />);
+      await fireEvent.press(await findByText('다시 시도'));
 
       await waitFor(() => expect(mockGetItem).toHaveBeenCalledTimes(2));
     });
@@ -451,7 +453,7 @@ describe('ItemFormPage', () => {
         })
       );
 
-      const { findByText, getByPlaceholderText } = renderWithProviders(<ItemFormPage />);
+      const { findByText, getByPlaceholderText } = await renderWithProviders(<ItemFormPage />);
 
       expect(await findByText('수정하기')).toBeTruthy();
       expect(getByPlaceholderText('주제를 작성해주세요').props.value).toBe('기존 제목');
@@ -466,10 +468,10 @@ describe('ItemFormPage', () => {
       mockGetItem.mockResolvedValue(makePostDetail());
       mockEditPost.mockResolvedValue({ id: 5 });
 
-      const { findByText, getByText } = renderWithProviders(<ItemFormPage />);
+      const { findByText, getByText } = await renderWithProviders(<ItemFormPage />);
       await findByText('수정하기');
 
-      fireEvent.press(getByText('수정하기'));
+      await fireEvent.press(getByText('수정하기'));
 
       await waitFor(() => expect(mockEditPost).toHaveBeenCalledTimes(1));
       expect(mockEditPost).toHaveBeenCalledWith(
@@ -478,6 +480,46 @@ describe('ItemFormPage', () => {
       );
       expect(mockCreateItem).not.toHaveBeenCalled();
       await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/main' }));
+    });
+
+    it('수정 중에 예약·거래 완료돼 서버가 409로 거절하면 안내 후 상세로 돌아간다', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: '5' });
+      mockGetItem.mockResolvedValue(makePostDetail());
+      const message = '예약 중이거나 거래가 완료된 게시글은 수정할 수 없습니다.';
+      mockEditPost.mockRejectedValue(
+        new AxiosError(message, 'ERR_BAD_REQUEST', undefined, null, {
+          status: 409,
+          data: { status: 409, message },
+          statusText: '',
+          headers: {},
+          config: { headers: {} } as any,
+        })
+      );
+
+      const { findByText, getByText } = await renderWithProviders(<ItemFormPage />);
+      await findByText('수정하기');
+      await fireEvent.press(getByText('수정하기'));
+
+      await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+      expect(mockRouterReplace).not.toHaveBeenCalled();
+      expect(Toast.show).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'error', text1: '수정 실패', text2: message })
+      );
+    });
+
+    it('409가 아닌 수정 실패는 화면에 남는다', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: '5' });
+      mockGetItem.mockResolvedValue(makePostDetail());
+      mockEditPost.mockRejectedValue(new Error('네트워크 오류'));
+
+      const { findByText, getByText } = await renderWithProviders(<ItemFormPage />);
+      await findByText('수정하기');
+      await fireEvent.press(getByText('수정하기'));
+
+      await waitFor(() => expect(mockEditPost).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(Toast.show).toHaveBeenCalled());
+      expect(router.back).not.toHaveBeenCalled();
+      expect(mockRouterReplace).not.toHaveBeenCalled();
     });
   });
 });

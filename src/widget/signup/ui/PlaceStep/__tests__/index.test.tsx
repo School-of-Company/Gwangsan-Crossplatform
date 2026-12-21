@@ -51,31 +51,31 @@ beforeEach(() => {
 });
 
 describe('PlaceStep — 렌더링', () => {
-  it('타이틀, 설명, 드롭다운 placeholder를 렌더링한다', () => {
+  it('타이틀, 설명, 드롭다운 placeholder를 렌더링한다', async () => {
     // description과 드롭다운 placeholder 문구가 동일하므로 발생 횟수로 검증한다.
-    const { getByText, getAllByText } = render(<PlaceStep />);
+    const { getByText, getAllByText } = await render(<PlaceStep />);
 
     expect(getByText('회원가입')).toBeTruthy();
     expect(getAllByText('지점을 선택해주세요')).toHaveLength(2);
   });
 
-  it('초기 placeId가 있으면 해당 지점명을 표시한다', () => {
+  it('초기 placeId가 있으면 해당 지점명을 표시한다', async () => {
     mockUseSignupFormField.mockReturnValue({ value: 4, updateField: mockUpdateField });
 
-    const { getByText } = render(<PlaceStep />);
+    const { getByText } = await render(<PlaceStep />);
 
     expect(getByText('신창지점')).toBeTruthy();
   });
 });
 
 describe('PlaceStep — 지점 선택', () => {
-  it('드롭다운 클릭 시 지점 목록이 표시되고 선택할 수 있다', () => {
-    const { getAllByText, getByText, queryByText } = render(<PlaceStep />);
+  it('드롭다운 클릭 시 지점 목록이 표시되고 선택할 수 있다', async () => {
+    const { getAllByText, getByText, queryByText } = await render(<PlaceStep />);
 
-    fireEvent.press(getAllByText('지점을 선택해주세요')[1]);
+    await fireEvent.press(getAllByText('지점을 선택해주세요')[1]);
     expect(getByText('신창지점')).toBeTruthy();
 
-    fireEvent.press(getByText('신창지점'));
+    await fireEvent.press(getByText('신창지점'));
 
     expect(getByText('신창지점')).toBeTruthy();
     expect(queryByText('고실마을지점')).toBeNull();
@@ -84,9 +84,9 @@ describe('PlaceStep — 지점 선택', () => {
 
 describe('PlaceStep — 유효성 검사', () => {
   it('지점을 선택하지 않고 다음 클릭 시 에러 메시지를 표시한다', async () => {
-    const { getByTestId, getAllByText } = render(<PlaceStep />);
+    const { getByTestId, getAllByText } = await render(<PlaceStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getAllByText('지점을 선택해주세요')).toHaveLength(3);
@@ -97,15 +97,15 @@ describe('PlaceStep — 유효성 검사', () => {
 
 describe('PlaceStep — 에러 초기화', () => {
   it('에러가 표시된 상태에서 지점을 다시 선택하면 에러가 초기화된다', async () => {
-    const { getByTestId, getAllByText, getByText } = render(<PlaceStep />);
+    const { getByTestId, getAllByText, getByText } = await render(<PlaceStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
     await waitFor(() => {
       expect(getAllByText('지점을 선택해주세요')).toHaveLength(3);
     });
 
-    fireEvent.press(getAllByText('지점을 선택해주세요')[1]);
-    fireEvent.press(getByText('신창지점'));
+    await fireEvent.press(getAllByText('지점을 선택해주세요')[1]);
+    await fireEvent.press(getByText('신창지점'));
 
     // 지점 선택 후 드롭다운 라벨이 '신창지점'으로 바뀌어 description 문구만 남는다.
     expect(getAllByText('지점을 선택해주세요')).toHaveLength(1);
@@ -114,12 +114,12 @@ describe('PlaceStep — 에러 초기화', () => {
 });
 
 describe('PlaceStep — 다음 단계로 이동', () => {
-  it('지점을 선택한 뒤 다음 클릭 시 updateField와 nextStep이 호출된다', () => {
-    const { getAllByText, getByText, getByTestId } = render(<PlaceStep />);
+  it('지점을 선택한 뒤 다음 클릭 시 updateField와 nextStep이 호출된다', async () => {
+    const { getAllByText, getByText, getByTestId } = await render(<PlaceStep />);
 
-    fireEvent.press(getAllByText('지점을 선택해주세요')[1]);
-    fireEvent.press(getByText('신창지점'));
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getAllByText('지점을 선택해주세요')[1]);
+    await fireEvent.press(getByText('신창지점'));
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockUpdateField).toHaveBeenCalledWith(4);
     expect(mockRouterPush).toHaveBeenCalledWith('/signup/specialties');

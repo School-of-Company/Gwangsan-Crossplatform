@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { getPressHandler } from '~/test-utils';
 import { router } from 'expo-router';
 import * as Sentry from '@sentry/react-native';
 import { signinWithDeviceInfo } from '~/entity/auth/api/signin';
@@ -92,25 +93,25 @@ beforeEach(() => {
 });
 
 describe('PasswordStep — 유효성 검사', () => {
-  it('비밀번호가 비어있으면 다음 버튼이 비활성화된다', () => {
-    const { getByTestId } = render(<PasswordStep />);
+  it('비밀번호가 비어있으면 다음 버튼이 비활성화된다', async () => {
+    const { getByTestId } = await render(<PasswordStep />);
 
     expect(getByTestId('next-button').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('비밀번호를 입력하면 다음 버튼이 활성화된다', () => {
-    const { getByTestId } = render(<PasswordStep />);
+  it('비밀번호를 입력하면 다음 버튼이 활성화된다', async () => {
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
 
     expect(getByTestId('next-button').props.accessibilityState.disabled).toBe(false);
   });
 
   it('비밀번호가 너무 짧으면 에러 메시지를 표시하고 로그인을 시도하지 않는다', async () => {
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'abc');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'abc');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByTestId('error-message')).toBeTruthy();
@@ -126,10 +127,10 @@ describe('PasswordStep — 로그인 성공', () => {
       refreshToken: 'ref-token',
     });
 
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(mockSigninWithDeviceInfo).toHaveBeenCalledWith({
@@ -150,10 +151,10 @@ describe('PasswordStep — 로그인 성공', () => {
       refreshToken: 'ref-token',
     });
 
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(mockRouterReplace).toHaveBeenCalledWith('/main');
@@ -169,10 +170,10 @@ describe('PasswordStep — 로그인 성공', () => {
     });
     mockCanDismiss.mockReturnValue(true);
 
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(mockDismissAll).toHaveBeenCalled());
   });
@@ -185,14 +186,15 @@ describe('PasswordStep — 로그인 성공', () => {
       })
     );
 
-    const { getByTestId, getByText } = render(<PasswordStep />);
+    const { getByTestId, getByText } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    const press = getPressHandler(getByTestId('next-button'));
+    await act(() => press());
 
     await waitFor(() => expect(getByText('로그인 중...')).toBeTruthy());
 
-    resolvePromise({ accessToken: 'a', refreshToken: 'b' });
+    await act(async () => resolvePromise({ accessToken: 'a', refreshToken: 'b' }));
 
     await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/main'));
   });
@@ -202,10 +204,10 @@ describe('PasswordStep — 로그인 실패', () => {
   it('로그인 실패 시 에러 메시지를 표시한다', async () => {
     mockSigninWithDeviceInfo.mockRejectedValue(new Error('로그인 실패'));
 
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByTestId('error-message')).toBeTruthy();
@@ -213,11 +215,11 @@ describe('PasswordStep — 로그인 실패', () => {
     expect(mockRouterReplace).not.toHaveBeenCalledWith('/main');
   });
 
-  it('공백만 있는 비밀번호로 제출해도 로그인을 시도하지 않는다', () => {
-    const { getByTestId } = render(<PasswordStep />);
+  it('공백만 있는 비밀번호로 제출해도 로그인을 시도하지 않는다', async () => {
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), '   ');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), '   ');
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockSigninWithDeviceInfo).not.toHaveBeenCalled();
   });
@@ -233,10 +235,10 @@ describe('PasswordStep — 채팅 소켓 연결 실패', () => {
     });
     chatSocket.connect.mockRejectedValueOnce(new Error('소켓 연결 실패'));
 
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/main'));
     await waitFor(() =>
@@ -257,20 +259,21 @@ describe('PasswordStep — 중복 제출 방지', () => {
       })
     );
 
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    const press = getPressHandler(getByTestId('next-button'));
+    await act(() => press());
 
     await waitFor(() => expect(mockSigninWithDeviceInfo).toHaveBeenCalledTimes(1));
 
     // 로딩 중에는 next-button이 disabled 상태가 되어 재클릭해도 onPress가 호출되지 않는다
     expect(getByTestId('next-button').props.accessibilityState.disabled).toBe(true);
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockSigninWithDeviceInfo).toHaveBeenCalledTimes(1);
 
-    resolvePromise({ accessToken: 'a', refreshToken: 'b' });
+    await act(async () => resolvePromise({ accessToken: 'a', refreshToken: 'b' }));
     await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/main'));
   });
 });
@@ -279,14 +282,14 @@ describe('PasswordStep — 에러 초기화', () => {
   it('에러가 표시된 상태에서 비밀번호를 다시 입력하면 에러가 사라진다', async () => {
     mockSigninWithDeviceInfo.mockRejectedValue(new Error('로그인 실패'));
 
-    const { getByTestId, queryByTestId } = render(<PasswordStep />);
+    const { getByTestId, queryByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(getByTestId('error-message')).toBeTruthy());
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password2!');
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password2!');
 
     expect(queryByTestId('error-message')).toBeNull();
   });
@@ -299,10 +302,10 @@ describe('PasswordStep — 키보드 제출(onSubmitEditing)', () => {
       refreshToken: 'ref-token',
     });
 
-    const { getByTestId } = render(<PasswordStep />);
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
-    fireEvent(getByTestId('PasswordStep-password-input'), 'submitEditing');
+    await fireEvent.changeText(getByTestId('PasswordStep-password-input'), 'password1!');
+    await fireEvent(getByTestId('PasswordStep-password-input'), 'submitEditing');
 
     await waitFor(() => {
       expect(mockSigninWithDeviceInfo).toHaveBeenCalledWith({
@@ -312,10 +315,10 @@ describe('PasswordStep — 키보드 제출(onSubmitEditing)', () => {
     });
   });
 
-  it('빈 비밀번호로 키보드 제출 시 로그인을 시도하지 않는다', () => {
-    const { getByTestId } = render(<PasswordStep />);
+  it('빈 비밀번호로 키보드 제출 시 로그인을 시도하지 않는다', async () => {
+    const { getByTestId } = await render(<PasswordStep />);
 
-    fireEvent(getByTestId('PasswordStep-password-input'), 'submitEditing');
+    await fireEvent(getByTestId('PasswordStep-password-input'), 'submitEditing');
 
     expect(mockSigninWithDeviceInfo).not.toHaveBeenCalled();
   });

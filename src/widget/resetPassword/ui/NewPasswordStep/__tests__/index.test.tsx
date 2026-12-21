@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { getPressHandler } from '~/test-utils';
 import { router } from 'expo-router';
 import { resetPassword } from '~/entity/auth/api/resetPassword';
 import {
@@ -91,27 +92,27 @@ beforeEach(() => {
 });
 
 describe('NewPasswordStep — 유효성 검사', () => {
-  it('비밀번호를 입력하지 않으면 다음 버튼이 비활성화된다', () => {
-    const { getByTestId } = render(<NewPasswordStep />);
+  it('비밀번호를 입력하지 않으면 다음 버튼이 비활성화된다', async () => {
+    const { getByTestId } = await render(<NewPasswordStep />);
 
     expect(getByTestId('next-button').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('비밀번호와 확인란을 모두 입력하면 다음 버튼이 활성화된다', () => {
-    const { getByTestId } = render(<NewPasswordStep />);
+  it('비밀번호와 확인란을 모두 입력하면 다음 버튼이 활성화된다', async () => {
+    const { getByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
 
     expect(getByTestId('next-button').props.accessibilityState.disabled).toBe(false);
   });
 
   it('비밀번호가 너무 짧으면 에러 메시지를 표시한다', async () => {
-    const { getByTestId, getAllByTestId } = render(<NewPasswordStep />);
+    const { getByTestId, getAllByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'abc');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'abc');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'abc');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'abc');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getAllByTestId('error-message').length).toBeGreaterThan(0);
@@ -120,11 +121,11 @@ describe('NewPasswordStep — 유효성 검사', () => {
   });
 
   it('비밀번호와 확인란이 다르면 에러 메시지를 표시한다', async () => {
-    const { getByTestId, getAllByTestId } = render(<NewPasswordStep />);
+    const { getByTestId, getAllByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password2!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password2!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getAllByTestId('error-message').length).toBeGreaterThan(0);
@@ -133,15 +134,15 @@ describe('NewPasswordStep — 유효성 검사', () => {
   });
 
   it('비밀번호 에러가 표시된 후 다시 입력하면 비밀번호 에러가 사라진다', async () => {
-    const { getByTestId, getAllByTestId, queryAllByTestId } = render(<NewPasswordStep />);
+    const { getByTestId, getAllByTestId, queryAllByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'abc');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'abc');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'abc');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'abc');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(getAllByTestId('error-message').length).toBeGreaterThan(0));
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
 
     expect(queryAllByTestId('error-message').length).toBe(0);
   });
@@ -152,11 +153,11 @@ describe('NewPasswordStep — 유효성 검사', () => {
       throw new Error('일반 에러');
     });
 
-    const { getByTestId } = render(<NewPasswordStep />);
+    const { getByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(mockResetPassword).toHaveBeenCalled());
 
@@ -171,11 +172,11 @@ describe('NewPasswordStep — 유효성 검사', () => {
       },
     } as unknown as ReturnType<typeof passwordConfirmSchema>);
 
-    const { getByTestId } = render(<NewPasswordStep />);
+    const { getByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(mockResetPassword).toHaveBeenCalled());
 
@@ -183,15 +184,15 @@ describe('NewPasswordStep — 유효성 검사', () => {
   });
 
   it('확인란 불일치 에러가 표시된 후 다시 입력하면 확인란 에러가 사라진다', async () => {
-    const { getByTestId, getAllByTestId, queryAllByTestId } = render(<NewPasswordStep />);
+    const { getByTestId, getAllByTestId, queryAllByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password2!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password2!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(getAllByTestId('error-message').length).toBeGreaterThan(0));
 
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
 
     expect(queryAllByTestId('error-message').length).toBe(0);
   });
@@ -201,11 +202,11 @@ describe('NewPasswordStep — 비밀번호 재설정 제출', () => {
   it('성공 시 resetPassword를 호출하고 성공 AlertModal을 표시한다', async () => {
     mockResetPassword.mockResolvedValue({});
 
-    const { getByTestId, getByText } = render(<NewPasswordStep />);
+    const { getByTestId, getByText } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(mockResetPassword).toHaveBeenCalledWith({
@@ -226,11 +227,11 @@ describe('NewPasswordStep — 비밀번호 재설정 제출', () => {
   it('성공 AlertModal 확인 클릭 시 resetStore와 router.replace가 호출된다', async () => {
     mockResetPassword.mockResolvedValue({});
 
-    const { getByTestId, getByText } = render(<NewPasswordStep />);
+    const { getByTestId, getByText } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() =>
       expect(
@@ -240,7 +241,7 @@ describe('NewPasswordStep — 비밀번호 재설정 제출', () => {
       ).toBeTruthy()
     );
 
-    fireEvent.press(getByText('확인'));
+    await fireEvent.press(getByText('확인'));
 
     expect(mockResetStore).toHaveBeenCalled();
     expect(mockRouterReplace).toHaveBeenCalledWith('/signin/nickname');
@@ -249,11 +250,11 @@ describe('NewPasswordStep — 비밀번호 재설정 제출', () => {
   it('실패 시 실패 AlertModal을 표시한다', async () => {
     mockResetPassword.mockRejectedValue(new Error('서버 오류'));
 
-    const { getByTestId, getByText } = render(<NewPasswordStep />);
+    const { getByTestId, getByText } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('비밀번호 재설정 실패\n서버 오류')).toBeTruthy();
@@ -264,11 +265,11 @@ describe('NewPasswordStep — 비밀번호 재설정 제출', () => {
   it('Error 인스턴스가 아닌 값으로 실패해도 기본 실패 메시지를 표시한다', async () => {
     mockResetPassword.mockRejectedValue('문자열 거부 사유');
 
-    const { getByTestId, getByText } = render(<NewPasswordStep />);
+    const { getByTestId, getByText } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(
@@ -285,36 +286,37 @@ describe('NewPasswordStep — 비밀번호 재설정 제출', () => {
       })
     );
 
-    const { getByTestId, getByText } = render(<NewPasswordStep />);
+    const { getByTestId, getByText } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    const press = getPressHandler(getByTestId('next-button'));
+    await act(() => press());
 
     await waitFor(() => expect(getByText('설정 중...')).toBeTruthy());
 
-    resolvePromise();
+    await act(async () => resolvePromise());
 
     await waitFor(() => expect(getByText('비밀번호 재설정')).toBeTruthy());
   });
 });
 
 describe('NewPasswordStep — 키보드 제출(onSubmitEditing)', () => {
-  it('새 비밀번호 입력 후 제출하면 비밀번호 재입력 필드로 포커스를 이동시킨다', () => {
-    const { getByTestId } = render(<NewPasswordStep />);
+  it('새 비밀번호 입력 후 제출하면 비밀번호 재입력 필드로 포커스를 이동시킨다', async () => {
+    const { getByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    expect(() => fireEvent(getByTestId('새 비밀번호'), 'submitEditing')).not.toThrow();
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent(getByTestId('새 비밀번호'), 'submitEditing');
   });
 
   it('비밀번호와 확인란을 모두 입력 후 확인란에서 제출하면 재설정을 시도한다', async () => {
     mockResetPassword.mockResolvedValue({});
 
-    const { getByTestId } = render(<NewPasswordStep />);
+    const { getByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent(getByTestId('비밀번호 재입력'), 'submitEditing');
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent(getByTestId('비밀번호 재입력'), 'submitEditing');
 
     await waitFor(() => {
       expect(mockResetPassword).toHaveBeenCalledWith({
@@ -324,20 +326,20 @@ describe('NewPasswordStep — 키보드 제출(onSubmitEditing)', () => {
     });
   });
 
-  it('확인란이 비어있는 상태로 제출하면 재설정을 시도하지 않는다', () => {
-    const { getByTestId } = render(<NewPasswordStep />);
+  it('확인란이 비어있는 상태로 제출하면 재설정을 시도하지 않는다', async () => {
+    const { getByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
-    fireEvent(getByTestId('비밀번호 재입력'), 'submitEditing');
+    await fireEvent.changeText(getByTestId('새 비밀번호'), 'password1!');
+    await fireEvent(getByTestId('비밀번호 재입력'), 'submitEditing');
 
     expect(mockResetPassword).not.toHaveBeenCalled();
   });
 
-  it('비밀번호 필드가 비어있는 상태로 확인란에서 제출하면 재설정을 시도하지 않는다', () => {
-    const { getByTestId } = render(<NewPasswordStep />);
+  it('비밀번호 필드가 비어있는 상태로 확인란에서 제출하면 재설정을 시도하지 않는다', async () => {
+    const { getByTestId } = await render(<NewPasswordStep />);
 
-    fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
-    fireEvent(getByTestId('비밀번호 재입력'), 'submitEditing');
+    await fireEvent.changeText(getByTestId('비밀번호 재입력'), 'password1!');
+    await fireEvent(getByTestId('비밀번호 재입력'), 'submitEditing');
 
     expect(mockResetPassword).not.toHaveBeenCalled();
   });

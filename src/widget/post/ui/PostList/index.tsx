@@ -9,7 +9,8 @@ import {
 import Post from '~/shared/ui/Post';
 import { ProductType } from '~/shared/types/type';
 import { ModeType } from '~/shared/types/mode';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused } from 'expo-router';
 import { useGetPosts, returnValue, Category } from '~/entity/post';
 import { useGetBlockList } from '~/entity/profile';
 import { VirtualList } from 'scrolloop/native';
@@ -35,6 +36,7 @@ export default function PostList({ category, type }: { category: Category; type:
   const [listHeight, setListHeight] = useState(0);
   const { fontScale } = useWindowDimensions();
   const currentMode = category ? returnValue(category) : undefined;
+  const isFocused = useIsFocused();
 
   const {
     data: postsData = [],
@@ -42,7 +44,20 @@ export default function PostList({ category, type }: { category: Category; type:
     isLoading: isPostsLoading,
     isError: isPostsError,
     data: rawPosts,
-  } = useGetPosts(currentMode as ModeType | undefined, type as ProductType | undefined);
+  } = useGetPosts(currentMode as ModeType | undefined, type as ProductType | undefined, {
+    autoRefresh: isFocused,
+  });
+
+  // 상세·글쓰기 등에서 돌아오면 그사이 다른 사용자가 올리거나 내린 글이 보이도록 다시 불러온다.
+  // 처음 마운트할 때는 useQuery가 불러오므로 포커스를 되찾았을 때만 부른다
+  const wasFocusedRef = useRef(isFocused);
+  useEffect(() => {
+    if (isFocused && !wasFocusedRef.current) {
+      refetch();
+    }
+    wasFocusedRef.current = isFocused;
+  }, [isFocused, refetch]);
+
   const {
     data: blockList,
     isLoading: isBlockListLoading,

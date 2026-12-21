@@ -60,15 +60,23 @@ export default function ReservationPage() {
   }, []);
 
   const hasLocation = latitude !== null && longitude !== null && placeName.trim().length > 0;
-  const canConfirm = Boolean(date) && Boolean(time) && hasLocation;
+  // 일시는 선택이다. 서버가 날짜·시간을 하나의 값으로 받으므로 둘 다 고르거나 둘 다 비워야 한다
+  const hasSchedule = Boolean(date) && Boolean(time);
+  const isScheduleIncomplete = Boolean(date) !== Boolean(time);
+  const canConfirm = hasLocation && !isScheduleIncomplete;
+
+  const clearSchedule = useCallback(() => {
+    setDate(undefined);
+    setTime(undefined);
+  }, []);
 
   const handleConfirm = useCallback(async () => {
-    if (!date || !time || !canConfirm || latitude === null || longitude === null) return;
+    if (!canConfirm || latitude === null || longitude === null) return;
 
     try {
       setIsLoading(true);
       await handleReservation({
-        scheduledAt: `${date}T${time}:00`,
+        scheduledAt: hasSchedule ? `${date}T${time}:00` : undefined,
         placeName: placeName.trim(),
         address: address.trim(),
         latitude,
@@ -84,6 +92,7 @@ export default function ReservationPage() {
   }, [
     date,
     time,
+    hasSchedule,
     canConfirm,
     latitude,
     longitude,
@@ -105,8 +114,24 @@ export default function ReservationPage() {
             </Text>
           ) : null}
 
+          <View className="flex-row items-center justify-between">
+            <Text className="caption text-gray-500">
+              날짜·시간은 정하지 않아도 예약할 수 있어요
+            </Text>
+            {date || time ? (
+              <TouchableOpacity
+                testID="reservation-clear-schedule"
+                onPress={clearSchedule}
+                accessibilityRole="button"
+                accessibilityLabel="날짜와 시간 지우기"
+                hitSlop={8}>
+                <Text className="caption text-gray-500 underline">지우기</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+
           <View className="w-full gap-2">
-            <Text className="text-label text-foreground">날짜</Text>
+            <Text className="text-label text-foreground">날짜 (선택)</Text>
             <TouchableOpacity
               className="flex-row items-center justify-between rounded-xl border border-gray-400 px-4 py-5"
               onPress={() => setIsCalendarVisible(true)}>
@@ -118,13 +143,18 @@ export default function ReservationPage() {
           </View>
 
           <View className="w-full gap-2">
-            <Text className="text-label text-foreground">시간</Text>
+            <Text className="text-label text-foreground">시간 (선택)</Text>
             <TouchableOpacity
               className="flex-row items-center justify-between rounded-xl border border-gray-400 px-4 py-5"
               onPress={() => setIsTimeSheetVisible(true)}>
               <Text className="text-foreground">{time || '시간을 선택해주세요'}</Text>
               <Icon name="time-outline" size={18} color={colors.foreground} />
             </TouchableOpacity>
+            {isScheduleIncomplete ? (
+              <Text testID="reservation-schedule-incomplete" className="caption text-error-500">
+                날짜와 시간을 모두 선택하거나 모두 비워주세요
+              </Text>
+            ) : null}
           </View>
 
           <View className="w-full gap-2">

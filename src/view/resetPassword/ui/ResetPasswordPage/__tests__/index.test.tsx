@@ -23,19 +23,19 @@ const mockUseResetPasswordCurrentStep = useResetPasswordCurrentStep as jest.Mock
 beforeEach(() => jest.clearAllMocks());
 
 describe('ResetPasswordPage', () => {
-  it('currentStep이 phoneNumber이면 PhoneStep을 렌더링한다', () => {
+  it('currentStep이 phoneNumber이면 PhoneStep을 렌더링한다', async () => {
     mockUseResetPasswordCurrentStep.mockReturnValue('phoneNumber');
 
-    const { getByTestId, queryByTestId } = render(<ResetPasswordPage />);
+    const { getByTestId, queryByTestId } = await render(<ResetPasswordPage />);
 
     expect(getByTestId('phone-step')).toBeTruthy();
     expect(queryByTestId('new-password-step')).toBeNull();
   });
 
-  it('currentStep이 newPassword이면 NewPasswordStep을 렌더링한다', () => {
+  it('currentStep이 newPassword이면 NewPasswordStep을 렌더링한다', async () => {
     mockUseResetPasswordCurrentStep.mockReturnValue('newPassword');
 
-    const { getByTestId, queryByTestId } = render(<ResetPasswordPage />);
+    const { getByTestId, queryByTestId } = await render(<ResetPasswordPage />);
 
     expect(getByTestId('new-password-step')).toBeTruthy();
     expect(queryByTestId('phone-step')).toBeNull();

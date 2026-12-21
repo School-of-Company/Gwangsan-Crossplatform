@@ -62,34 +62,34 @@ beforeEach(() => {
 });
 
 describe('FindNicknamePage', () => {
-  it('초기 화면에서 "별칭 찾기" 타이틀을 표시한다', () => {
-    const { getAllByText } = render(<FindNicknamePage />);
+  it('초기 화면에서 "별칭 찾기" 타이틀을 표시한다', async () => {
+    const { getAllByText } = await render(<FindNicknamePage />);
 
     expect(getAllByText('별칭 찾기').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('인증 진행중이 아니면 인증번호 입력창을 표시하지 않는다', () => {
-    const { queryByPlaceholderText } = render(<FindNicknamePage />);
+  it('인증 진행중이 아니면 인증번호 입력창을 표시하지 않는다', async () => {
+    const { queryByPlaceholderText } = await render(<FindNicknamePage />);
 
     expect(queryByPlaceholderText('인증번호를 입력해주세요')).toBeNull();
   });
 
-  it('isVerifying이 true이면 인증번호 입력창을 표시한다', () => {
+  it('isVerifying이 true이면 인증번호 입력창을 표시한다', async () => {
     mockUseFindNicknamePhoneVerification.mockReturnValue(
       makeHookReturn({
         verificationState: { isVerifying: true, isSendingCode: false, isVerifyingCode: false },
       })
     );
 
-    const { getByPlaceholderText } = render(<FindNicknamePage />);
+    const { getByPlaceholderText } = await render(<FindNicknamePage />);
 
     expect(getByPlaceholderText('인증번호를 입력해주세요')).toBeTruthy();
   });
 
-  it('별칭 찾기 버튼은 인증 미완료 상태에서 비활성화되어 클릭해도 findNickname이 호출되지 않는다', () => {
-    const { getAllByText } = render(<FindNicknamePage />);
+  it('별칭 찾기 버튼은 인증 미완료 상태에서 비활성화되어 클릭해도 findNickname이 호출되지 않는다', async () => {
+    const { getAllByText } = await render(<FindNicknamePage />);
 
-    fireEvent.press(getAllByText('별칭 찾기')[1]);
+    await fireEvent.press(getAllByText('별칭 찾기')[1]);
 
     expect(mockFindNickname).not.toHaveBeenCalled();
   });
@@ -100,9 +100,9 @@ describe('FindNicknamePage', () => {
     );
     mockFindNickname.mockResolvedValue('테스트닉네임');
 
-    const { getAllByText, getByText } = render(<FindNicknamePage />);
+    const { getAllByText, getByText } = await render(<FindNicknamePage />);
 
-    fireEvent.press(getAllByText('별칭 찾기')[1]);
+    await fireEvent.press(getAllByText('별칭 찾기')[1]);
 
     await waitFor(() => expect(getByText('별칭 찾기 완료')).toBeTruthy());
     expect(getByText('테스트닉네임')).toBeTruthy();
@@ -114,9 +114,9 @@ describe('FindNicknamePage', () => {
     );
     mockFindNickname.mockRejectedValue(new Error('별칭이 존재하지 않습니다.'));
 
-    const { getAllByText } = render(<FindNicknamePage />);
+    const { getAllByText } = await render(<FindNicknamePage />);
 
-    fireEvent.press(getAllByText('별칭 찾기')[1]);
+    await fireEvent.press(getAllByText('별칭 찾기')[1]);
 
     await waitFor(() =>
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -131,9 +131,9 @@ describe('FindNicknamePage', () => {
     );
     mockFindNickname.mockRejectedValue('unexpected failure');
 
-    const { getAllByText } = render(<FindNicknamePage />);
+    const { getAllByText } = await render(<FindNicknamePage />);
 
-    fireEvent.press(getAllByText('별칭 찾기')[1]);
+    await fireEvent.press(getAllByText('별칭 찾기')[1]);
 
     await waitFor(() =>
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -142,10 +142,10 @@ describe('FindNicknamePage', () => {
     );
   });
 
-  it('뒤로 버튼 클릭 시 dismissTo로 로그인 화면까지 되돌아간다', () => {
-    const { getByText } = render(<FindNicknamePage />);
+  it('뒤로 버튼 클릭 시 dismissTo로 로그인 화면까지 되돌아간다', async () => {
+    const { getByText } = await render(<FindNicknamePage />);
 
-    fireEvent.press(getByText('뒤로'));
+    await fireEvent.press(getByText('뒤로'));
 
     expect(router.dismissTo).toHaveBeenCalledWith('/signin/nickname');
   });
@@ -156,11 +156,11 @@ describe('FindNicknamePage', () => {
     );
     mockFindNickname.mockResolvedValue('테스트닉네임');
 
-    const { getAllByText, getByText } = render(<FindNicknamePage />);
-    fireEvent.press(getAllByText('별칭 찾기')[1]);
+    const { getAllByText, getByText } = await render(<FindNicknamePage />);
+    await fireEvent.press(getAllByText('별칭 찾기')[1]);
     await waitFor(() => expect(getByText('로그인하러 가기')).toBeTruthy());
 
-    fireEvent.press(getByText('로그인하러 가기'));
+    await fireEvent.press(getByText('로그인하러 가기'));
 
     expect(router.replace).toHaveBeenCalledWith('/signin/nickname');
   });
@@ -171,11 +171,11 @@ describe('FindNicknamePage', () => {
     );
     mockFindNickname.mockResolvedValue('테스트닉네임');
 
-    const { getAllByText, getByText } = render(<FindNicknamePage />);
-    fireEvent.press(getAllByText('별칭 찾기')[1]);
+    const { getAllByText, getByText } = await render(<FindNicknamePage />);
+    await fireEvent.press(getAllByText('별칭 찾기')[1]);
     await waitFor(() => expect(getByText('별칭 찾기 완료')).toBeTruthy());
 
-    fireEvent.press(getByText('뒤로'));
+    await fireEvent.press(getByText('뒤로'));
 
     expect(router.dismissTo).toHaveBeenCalledWith('/signin/nickname');
   });

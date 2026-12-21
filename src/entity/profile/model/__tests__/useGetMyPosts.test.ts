@@ -14,15 +14,15 @@ describe('useGetMyPosts', () => {
     const posts = [{ id: 1, title: '내 글' }];
     mockGetMyPosts.mockResolvedValue(posts);
 
-    const { result } = renderHookWithProviders(() => useGetMyPosts(true));
+    const { result } = await renderHookWithProviders(() => useGetMyPosts(true));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockGetMyPosts).toHaveBeenCalled();
     expect(result.current.data).toEqual(posts);
   });
 
-  it('isMe=false이면 쿼리가 비활성화된다', () => {
-    const { result } = renderHookWithProviders(() => useGetMyPosts(false));
+  it('isMe=false이면 쿼리가 비활성화된다', async () => {
+    const { result } = await renderHookWithProviders(() => useGetMyPosts(false));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetMyPosts).not.toHaveBeenCalled();
@@ -31,7 +31,7 @@ describe('useGetMyPosts', () => {
   it('queryKey가 [myPosts, current]이다', async () => {
     mockGetMyPosts.mockResolvedValue([]);
 
-    const { queryClient } = renderHookWithProviders(() => useGetMyPosts(true));
+    const { queryClient } = await renderHookWithProviders(() => useGetMyPosts(true));
 
     await waitFor(() => expect(queryClient.getQueryState(['myPosts', 'current'])).toBeDefined());
   });
@@ -39,7 +39,7 @@ describe('useGetMyPosts', () => {
   it('API 실패 시 에러 상태가 된다', async () => {
     mockGetMyPosts.mockRejectedValue(new Error('Unauthorized'));
 
-    const { result } = renderHookWithProviders(() => useGetMyPosts(true));
+    const { result } = await renderHookWithProviders(() => useGetMyPosts(true));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe('Unauthorized');

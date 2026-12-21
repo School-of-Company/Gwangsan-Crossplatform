@@ -61,25 +61,25 @@ beforeEach(() => {
 });
 
 describe('BlockedUsersPageView', () => {
-  it('헤더에 "차단 목록" 타이틀을 표시한다', () => {
+  it('헤더에 "차단 목록" 타이틀을 표시한다', async () => {
     mockUseGetBlockList.mockReturnValue({ data: [], isLoading: false, isError: false });
 
-    const { getByTestId } = render(<BlockedUsersPageView />);
+    const { getByTestId } = await render(<BlockedUsersPageView />);
 
     expect(getByTestId('header')).toHaveTextContent(
       JSON.stringify({ headerTitle: '차단 목록', showBackButton: true })
     );
   });
 
-  it('차단한 사용자가 없으면 안내 문구를 표시한다', () => {
+  it('차단한 사용자가 없으면 안내 문구를 표시한다', async () => {
     mockUseGetBlockList.mockReturnValue({ data: [], isLoading: false, isError: false });
 
-    const { getByText } = render(<BlockedUsersPageView />);
+    const { getByText } = await render(<BlockedUsersPageView />);
 
     expect(getByText('차단한 사용자가 없습니다.')).toBeTruthy();
   });
 
-  it('차단한 사용자 목록을 표시한다', () => {
+  it('차단한 사용자 목록을 표시한다', async () => {
     mockUseGetBlockList.mockReturnValue({
       data: [
         { memberId: 1, nickname: '차단유저1' },
@@ -89,67 +89,67 @@ describe('BlockedUsersPageView', () => {
       isError: false,
     });
 
-    const { getByText } = render(<BlockedUsersPageView />);
+    const { getByText } = await render(<BlockedUsersPageView />);
 
     expect(getByText('차단유저1')).toBeTruthy();
     expect(getByText('차단유저2')).toBeTruthy();
   });
 
-  it('"차단 해제"를 누르면 확인 AlertModal을 띄우고, 확인 시 unblock을 호출한다', () => {
+  it('"차단 해제"를 누르면 확인 AlertModal을 띄우고, 확인 시 unblock을 호출한다', async () => {
     mockUseGetBlockList.mockReturnValue({
       data: [{ memberId: 1, nickname: '차단유저1' }],
       isLoading: false,
       isError: false,
     });
 
-    const { getByText, getByTestId } = render(<BlockedUsersPageView />);
+    const { getByText, getByTestId } = await render(<BlockedUsersPageView />);
 
-    fireEvent.press(getByText('차단 해제'));
+    await fireEvent.press(getByText('차단 해제'));
 
     expect(getByText('차단유저1님을 차단 해제하시겠습니까?')).toBeTruthy();
     expect(mockUseBlockUser).toHaveBeenCalledWith(1);
 
-    fireEvent.press(getByTestId('alert-confirm'));
+    await fireEvent.press(getByTestId('alert-confirm'));
 
     expect(unblockMutate).toHaveBeenCalledTimes(1);
   });
 
-  it('차단 해제 확인을 같은 프레임에 연타해도 unblock은 한 번만 호출된다', () => {
+  it('차단 해제 확인을 같은 프레임에 연타해도 unblock은 한 번만 호출된다', async () => {
     mockUseGetBlockList.mockReturnValue({
       data: [{ memberId: 1, nickname: '차단유저1' }],
       isLoading: false,
       isError: false,
     });
 
-    const { getByText, getByTestId } = render(<BlockedUsersPageView />);
+    const { getByText, getByTestId } = await render(<BlockedUsersPageView />);
 
-    fireEvent.press(getByText('차단 해제'));
+    await fireEvent.press(getByText('차단 해제'));
     const confirm = getByTestId('alert-confirm');
-    act(() => {
-      fireEvent.press(confirm);
-      fireEvent.press(confirm);
+    await act(async () => {
+      await fireEvent.press(confirm);
+      await fireEvent.press(confirm);
     });
 
     expect(unblockMutate).toHaveBeenCalledTimes(1);
   });
 
-  it('확인 AlertModal에서 취소를 누르면 unblock을 호출하지 않는다', () => {
+  it('확인 AlertModal에서 취소를 누르면 unblock을 호출하지 않는다', async () => {
     mockUseGetBlockList.mockReturnValue({
       data: [{ memberId: 1, nickname: '차단유저1' }],
       isLoading: false,
       isError: false,
     });
 
-    const { getByText, getByTestId, queryByText } = render(<BlockedUsersPageView />);
+    const { getByText, getByTestId, queryByText } = await render(<BlockedUsersPageView />);
 
-    fireEvent.press(getByText('차단 해제'));
-    fireEvent.press(getByTestId('alert-cancel'));
+    await fireEvent.press(getByText('차단 해제'));
+    await fireEvent.press(getByTestId('alert-cancel'));
 
     expect(unblockMutate).not.toHaveBeenCalled();
     expect(queryByText('차단유저1님을 차단 해제하시겠습니까?')).toBeNull();
   });
 
-  it('unblock이 진행 중이면 버튼 텍스트가 바뀌고 비활성화된다', () => {
+  it('unblock이 진행 중이면 버튼 텍스트가 바뀌고 비활성화된다', async () => {
     mockUseGetBlockList.mockReturnValue({
       data: [{ memberId: 1, nickname: '차단유저1' }],
       isLoading: false,
@@ -160,7 +160,7 @@ describe('BlockedUsersPageView', () => {
       unblock: { mutate: unblockMutate, isPending: true },
     });
 
-    const { getByText } = render(<BlockedUsersPageView />);
+    const { getByText } = await render(<BlockedUsersPageView />);
 
     expect(getByText('해제 중...')).toBeTruthy();
   });
@@ -173,7 +173,7 @@ describe('BlockedUsersPageView', () => {
       error: new Error('네트워크 오류'),
     });
 
-    render(<BlockedUsersPageView />);
+    await render(<BlockedUsersPageView />);
 
     await waitFor(() => {
       expect(Toast.show).toHaveBeenCalledWith(

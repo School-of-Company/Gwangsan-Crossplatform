@@ -15,19 +15,19 @@ const createMockSocketService = (): IChatSocketService => ({
 });
 
 describe('useSocketEventHandlers', () => {
-  it('전달된 핸들러만 등록한다', () => {
+  it('전달된 핸들러만 등록한다', async () => {
     const socketService = createMockSocketService();
     const onConnect = jest.fn();
     const onReceiveMessage = jest.fn();
 
-    renderHook(() => useSocketEventHandlers({ socketService, onConnect, onReceiveMessage }));
+    await renderHook(() => useSocketEventHandlers({ socketService, onConnect, onReceiveMessage }));
 
     expect(socketService.on).toHaveBeenCalledWith('connect', onConnect);
     expect(socketService.on).toHaveBeenCalledWith('receiveMessage', onReceiveMessage);
     expect(socketService.on).toHaveBeenCalledTimes(2);
   });
 
-  it('모든 핸들러를 전달하면 5개 이벤트 모두 등록한다', () => {
+  it('모든 핸들러를 전달하면 5개 이벤트 모두 등록한다', async () => {
     const socketService = createMockSocketService();
     const handlers = {
       onConnect: jest.fn(),
@@ -37,7 +37,7 @@ describe('useSocketEventHandlers', () => {
       onError: jest.fn(),
     };
 
-    renderHook(() => useSocketEventHandlers({ socketService, ...handlers }));
+    await renderHook(() => useSocketEventHandlers({ socketService, ...handlers }));
 
     expect(socketService.on).toHaveBeenCalledWith('connect', handlers.onConnect);
     expect(socketService.on).toHaveBeenCalledWith('receiveMessage', handlers.onReceiveMessage);
@@ -50,71 +50,71 @@ describe('useSocketEventHandlers', () => {
     expect(socketService.on).toHaveBeenCalledTimes(5);
   });
 
-  it('언마운트 시 onError 핸들러도 해제한다', () => {
+  it('언마운트 시 onError 핸들러도 해제한다', async () => {
     const socketService = createMockSocketService();
     const onError = jest.fn();
 
-    const { unmount } = renderHook(() => useSocketEventHandlers({ socketService, onError }));
+    const { unmount } = await renderHook(() => useSocketEventHandlers({ socketService, onError }));
 
-    unmount();
+    await unmount();
 
     expect(socketService.off).toHaveBeenCalledWith('error', onError);
   });
 
-  it('핸들러를 아무것도 전달하지 않으면 아무 이벤트도 등록하지 않는다', () => {
+  it('핸들러를 아무것도 전달하지 않으면 아무 이벤트도 등록하지 않는다', async () => {
     const socketService = createMockSocketService();
 
-    renderHook(() => useSocketEventHandlers({ socketService }));
+    await renderHook(() => useSocketEventHandlers({ socketService }));
 
     expect(socketService.on).not.toHaveBeenCalled();
   });
 
-  it('언마운트 시 등록했던 핸들러를 모두 해제한다', () => {
+  it('언마운트 시 등록했던 핸들러를 모두 해제한다', async () => {
     const socketService = createMockSocketService();
     const onConnect = jest.fn();
     const onReceiveMessage = jest.fn();
 
-    const { unmount } = renderHook(() =>
+    const { unmount } = await renderHook(() =>
       useSocketEventHandlers({ socketService, onConnect, onReceiveMessage })
     );
 
-    unmount();
+    await unmount();
 
     expect(socketService.off).toHaveBeenCalledWith('connect', onConnect);
     expect(socketService.off).toHaveBeenCalledWith('receiveMessage', onReceiveMessage);
     expect(socketService.off).toHaveBeenCalledTimes(2);
   });
 
-  it('핸들러가 변경되면 이전 핸들러를 해제하고 새 핸들러를 등록한다', () => {
+  it('핸들러가 변경되면 이전 핸들러를 해제하고 새 핸들러를 등록한다', async () => {
     const socketService = createMockSocketService();
     const onConnect1 = jest.fn();
     const onConnect2 = jest.fn();
 
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ onConnect }: { onConnect: () => void }) =>
         useSocketEventHandlers({ socketService, onConnect }),
       { initialProps: { onConnect: onConnect1 } }
     );
 
-    rerender({ onConnect: onConnect2 });
+    await rerender({ onConnect: onConnect2 });
 
     expect(socketService.off).toHaveBeenCalledWith('connect', onConnect1);
     expect(socketService.on).toHaveBeenCalledWith('connect', onConnect2);
   });
 
-  it('메시지 수정/삭제 핸들러를 등록하고 언마운트 시 해제한다', () => {
+  it('메시지 수정/삭제 핸들러를 등록하고 언마운트 시 해제한다', async () => {
     const socketService = createMockSocketService();
     const onMessageUpdated = jest.fn();
     const onMessageDeleted = jest.fn();
 
-    const { unmount } = renderHook(() =>
+    const { unmount } = await renderHook(() =>
       useSocketEventHandlers({ socketService, onMessageUpdated, onMessageDeleted })
     );
 
     expect(socketService.on).toHaveBeenCalledWith('messageUpdated', onMessageUpdated);
     expect(socketService.on).toHaveBeenCalledWith('messageDeleted', onMessageDeleted);
 
-    unmount();
+    await unmount();
 
     expect(socketService.off).toHaveBeenCalledWith('messageUpdated', onMessageUpdated);
     expect(socketService.off).toHaveBeenCalledWith('messageDeleted', onMessageDeleted);

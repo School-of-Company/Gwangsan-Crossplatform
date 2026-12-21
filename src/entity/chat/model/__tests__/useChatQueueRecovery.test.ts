@@ -80,7 +80,7 @@ describe('useChatQueueRecovery', () => {
       await useChatQueueStore.persist.rehydrate();
     });
 
-    renderHook(() => useChatQueueRecovery());
+    await renderHook(() => useChatQueueRecovery());
 
     expect(mockSocket.emit).toHaveBeenCalledWith('sendMessage', {
       roomId: 1,
@@ -99,26 +99,26 @@ describe('useChatQueueRecovery', () => {
     expect(statusOf('text')).toBe(MESSAGE_STATUS.SENDING);
   });
 
-  it('연결되지 않았으면 보내지 않고, 연결되면 그때 보낸다', () => {
+  it('연결되지 않았으면 보내지 않고, 연결되면 그때 보낸다', async () => {
     mockUseChatSocketConnected.mockReturnValue(false);
     useChatQueueStore.setState({ pendingMessages: [makePending()] });
 
-    const { rerender } = renderHook(() => useChatQueueRecovery());
+    const { rerender } = await renderHook(() => useChatQueueRecovery());
     expect(mockSocket.emit).not.toHaveBeenCalled();
 
     mockUseChatSocketConnected.mockReturnValue(true);
-    rerender({});
+    await rerender({});
 
     expect(mockSocket.emit).toHaveBeenCalledTimes(1);
   });
 
-  it('채팅방 화면이 열려 있는 방은 그 화면이 보내므로 건드리지 않는다', () => {
+  it('채팅방 화면이 열려 있는 방은 그 화면이 보내므로 건드리지 않는다', async () => {
     mockHasActiveAutoRetryOwner.mockImplementation((roomId) => roomId === 1);
     useChatQueueStore.setState({
       pendingMessages: [makePending({ tempId: 'owned' }), makePending({ tempId: 'b', roomId: 2 })],
     });
 
-    renderHook(() => useChatQueueRecovery());
+    await renderHook(() => useChatQueueRecovery());
 
     expect(mockSocket.emit).toHaveBeenCalledTimes(1);
     expect(mockSocket.emit).toHaveBeenCalledWith(
@@ -128,21 +128,21 @@ describe('useChatQueueRecovery', () => {
     expect(statusOf('owned')).toBe(MESSAGE_STATUS.PENDING);
   });
 
-  it('실패(FAILED)한 메시지는 중복 전송을 피하려 자동으로 다시 보내지 않는다', () => {
+  it('실패(FAILED)한 메시지는 중복 전송을 피하려 자동으로 다시 보내지 않는다', async () => {
     useChatQueueStore.setState({
       pendingMessages: [makePending({ status: MESSAGE_STATUS.FAILED })],
     });
 
-    renderHook(() => useChatQueueRecovery());
+    await renderHook(() => useChatQueueRecovery());
 
     expect(mockSocket.emit).not.toHaveBeenCalled();
   });
 
-  it('echo가 오면 대기열에서 지운다', () => {
+  it('echo가 오면 대기열에서 지운다', async () => {
     useChatQueueStore.setState({ pendingMessages: [makePending()] });
-    renderHook(() => useChatQueueRecovery());
+    await renderHook(() => useChatQueueRecovery());
 
-    act(() => {
+    await act(() => {
       mockSocket.__receive('receiveMessage', {
         messageId: 100,
         roomId: 1,
@@ -155,11 +155,11 @@ describe('useChatQueueRecovery', () => {
     expect(useChatQueueStore.getState().pendingMessages).toHaveLength(0);
   });
 
-  it('상대가 보낸 같은 내용의 메시지로는 지우지 않는다', () => {
+  it('상대가 보낸 같은 내용의 메시지로는 지우지 않는다', async () => {
     useChatQueueStore.setState({ pendingMessages: [makePending()] });
-    renderHook(() => useChatQueueRecovery());
+    await renderHook(() => useChatQueueRecovery());
 
-    act(() => {
+    await act(() => {
       mockSocket.__receive('receiveMessage', {
         messageId: 100,
         roomId: 1,
@@ -172,13 +172,13 @@ describe('useChatQueueRecovery', () => {
     expect(useChatQueueStore.getState().pendingMessages).toHaveLength(1);
   });
 
-  it('응답이 제한 시간 안에 오지 않으면 FAILED로 바꾼다(연결이 다시 끊겨도)', () => {
+  it('응답이 제한 시간 안에 오지 않으면 FAILED로 바꾼다(연결이 다시 끊겨도)', async () => {
     useChatQueueStore.setState({ pendingMessages: [makePending()] });
-    const { rerender } = renderHook(() => useChatQueueRecovery());
+    const { rerender } = await renderHook(() => useChatQueueRecovery());
 
     mockUseChatSocketConnected.mockReturnValue(false);
-    rerender({});
-    act(() => {
+    await rerender({});
+    await act(() => {
       jest.advanceTimersByTime(10000);
     });
 

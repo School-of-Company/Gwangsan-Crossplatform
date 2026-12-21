@@ -30,9 +30,9 @@ describe('useFindChatRoom', () => {
   it('findRoom 호출 시 findChatRoom API를 productId와 함께 호출한다', async () => {
     mockFindChatRoom.mockResolvedValue({ roomId: 1 });
 
-    const { result } = renderHookWithProviders(() => useFindChatRoom());
+    const { result } = await renderHookWithProviders(() => useFindChatRoom());
 
-    act(() => {
+    await act(() => {
       result.current.findRoom(5);
     });
 
@@ -45,9 +45,9 @@ describe('useFindChatRoom', () => {
     mockFindChatRoom.mockResolvedValue({ roomId: 1 });
     const onSuccess = jest.fn();
 
-    const { result } = renderHookWithProviders(() => useFindChatRoom({ onSuccess }));
+    const { result } = await renderHookWithProviders(() => useFindChatRoom({ onSuccess }));
 
-    act(() => {
+    await act(() => {
       result.current.findRoom(5);
     });
 
@@ -59,10 +59,10 @@ describe('useFindChatRoom', () => {
   it('성공 시 채팅방 목록 쿼리를 invalidate한다', async () => {
     mockFindChatRoom.mockResolvedValue({ roomId: 1 });
 
-    const { result, queryClient } = renderHookWithProviders(() => useFindChatRoom());
+    const { result, queryClient } = await renderHookWithProviders(() => useFindChatRoom());
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-    act(() => {
+    await act(() => {
       result.current.findRoom(5);
     });
 
@@ -77,9 +77,9 @@ describe('useFindChatRoom', () => {
     mockFindChatRoom.mockRejectedValue(error);
     const onError = jest.fn();
 
-    const { result } = renderHookWithProviders(() => useFindChatRoom({ onError }));
+    const { result } = await renderHookWithProviders(() => useFindChatRoom({ onError }));
 
-    act(() => {
+    await act(() => {
       result.current.findRoom(5);
     });
 
@@ -98,9 +98,9 @@ describe('useFindChatRoom', () => {
     mockFindChatRoom.mockRejectedValue(error);
     const onError = jest.fn();
 
-    const { result } = renderHookWithProviders(() => useFindChatRoom({ onError }));
+    const { result } = await renderHookWithProviders(() => useFindChatRoom({ onError }));
 
-    act(() => {
+    await act(() => {
       result.current.findRoom(5);
     });
 

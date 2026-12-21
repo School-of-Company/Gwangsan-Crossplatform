@@ -27,7 +27,7 @@ beforeEach(() => {
 
 describe('useNearbyPlaces', () => {
   it('주변 장소를 정해진 개수만 남기고 주소와 함께 돌려준다', async () => {
-    const { result } = renderHook(() => useNearbyPlaces());
+    const { result } = await renderHook(() => useNearbyPlaces());
 
     await act(async () => {
       await result.current.fetchNearbyPlaces(COORD);
@@ -40,7 +40,7 @@ describe('useNearbyPlaces', () => {
   });
 
   it('같은 좌표로 다시 부르면 조회하지 않는다', async () => {
-    const { result } = renderHook(() => useNearbyPlaces());
+    const { result } = await renderHook(() => useNearbyPlaces());
 
     await act(async () => {
       await result.current.fetchNearbyPlaces(COORD);
@@ -52,7 +52,7 @@ describe('useNearbyPlaces', () => {
 
   it('주소 조회가 비면 가장 가까운 장소의 주소로 대체한다', async () => {
     mockGetAddressName.mockResolvedValue('');
-    const { result } = renderHook(() => useNearbyPlaces());
+    const { result } = await renderHook(() => useNearbyPlaces());
 
     await act(async () => {
       await result.current.fetchNearbyPlaces(COORD);
@@ -64,9 +64,9 @@ describe('useNearbyPlaces', () => {
   it('지도 이동은 멈춘 뒤 한 번만 조회한다', async () => {
     jest.useFakeTimers();
     try {
-      const { result } = renderHook(() => useNearbyPlaces());
+      const { result } = await renderHook(() => useNearbyPlaces());
 
-      act(() => {
+      await act(() => {
         result.current.scheduleFetchNearbyPlaces({ latitude: 1, longitude: 1 });
         result.current.scheduleFetchNearbyPlaces({ latitude: 2, longitude: 2 });
       });
@@ -83,7 +83,7 @@ describe('useNearbyPlaces', () => {
 
   it('조회가 실패하면 목록과 주소를 비운다', async () => {
     mockSearchNearbyPlaces.mockRejectedValue(new Error('network'));
-    const { result } = renderHook(() => useNearbyPlaces());
+    const { result } = await renderHook(() => useNearbyPlaces());
 
     await act(async () => {
       await result.current.fetchNearbyPlaces(COORD);

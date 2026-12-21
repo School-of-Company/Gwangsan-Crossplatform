@@ -88,8 +88,8 @@ afterEach(() => {
 });
 
 describe('RecommenderStep — 렌더링', () => {
-  it('타이틀, 설명, 입력 필드를 렌더링한다', () => {
-    const { getByText, getByPlaceholderText } = renderWithProviders(<RecommenderStep />);
+  it('타이틀, 설명, 입력 필드를 렌더링한다', async () => {
+    const { getByText, getByPlaceholderText } = await renderWithProviders(<RecommenderStep />);
 
     expect(getByText('회원가입')).toBeTruthy();
     expect(getByText('추천인을 입력해주세요')).toBeTruthy();
@@ -99,9 +99,9 @@ describe('RecommenderStep — 렌더링', () => {
 
 describe('RecommenderStep — 유효성 검사', () => {
   it('빈 값으로 다음 클릭 시 에러 메시지를 표시한다', async () => {
-    const { getByTestId, getByText } = renderWithProviders(<RecommenderStep />);
+    const { getByTestId, getByText } = await renderWithProviders(<RecommenderStep />);
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('별칭을 입력해주세요')).toBeTruthy();
@@ -110,12 +110,12 @@ describe('RecommenderStep — 유효성 검사', () => {
   });
 
   it('허용되지 않는 특수문자가 포함되면 에러 메시지를 표시한다', async () => {
-    const { getByTestId, getByText, getByPlaceholderText } = renderWithProviders(
+    const { getByTestId, getByText, getByPlaceholderText } = await renderWithProviders(
       <RecommenderStep />
     );
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), 'rec@!');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), 'rec@!');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('한글, 영문, 숫자만 입력 가능합니다')).toBeTruthy();
@@ -124,14 +124,14 @@ describe('RecommenderStep — 유효성 검사', () => {
   });
 
   it('입력 변경 시 기존 에러가 초기화된다', async () => {
-    const { getByTestId, getByText, queryByText, getByPlaceholderText } = renderWithProviders(
+    const { getByTestId, getByText, queryByText, getByPlaceholderText } = await renderWithProviders(
       <RecommenderStep />
     );
 
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.press(getByTestId('next-button'));
     await waitFor(() => expect(getByText('별칭을 입력해주세요')).toBeTruthy());
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
 
     expect(queryByText('별칭을 입력해주세요')).toBeNull();
   });
@@ -141,10 +141,10 @@ describe('RecommenderStep — 회원가입 성공', () => {
   it('유효한 추천인 입력 시 signup 호출 후 완료 화면으로 이동한다', async () => {
     mockSignup.mockResolvedValue({});
 
-    const { getByPlaceholderText, getByTestId } = renderWithProviders(<RecommenderStep />);
+    const { getByPlaceholderText, getByTestId } = await renderWithProviders(<RecommenderStep />);
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     expect(mockUpdateField).toHaveBeenCalledWith('홍길동');
     await waitFor(() => {
@@ -161,22 +161,22 @@ describe('RecommenderStep — 회원가입 성공', () => {
   it('키보드 제출(onSubmitEditing) 시 유효한 값이면 signup을 호출한다', async () => {
     mockSignup.mockResolvedValue({});
 
-    const { getByPlaceholderText } = renderWithProviders(<RecommenderStep />);
+    const { getByPlaceholderText } = await renderWithProviders(<RecommenderStep />);
 
     const input = getByPlaceholderText('추천인 별칭을 입력해주세요');
-    fireEvent.changeText(input, '홍길동');
-    fireEvent(input, 'onSubmitEditing');
+    await fireEvent.changeText(input, '홍길동');
+    await fireEvent(input, 'onSubmitEditing');
 
     await waitFor(() => {
       expect(mockSignup).toHaveBeenCalled();
     });
   });
 
-  it('키보드 제출(onSubmitEditing) 시 빈 값이면 signup을 호출하지 않는다', () => {
-    const { getByPlaceholderText } = renderWithProviders(<RecommenderStep />);
+  it('키보드 제출(onSubmitEditing) 시 빈 값이면 signup을 호출하지 않는다', async () => {
+    const { getByPlaceholderText } = await renderWithProviders(<RecommenderStep />);
 
     const input = getByPlaceholderText('추천인 별칭을 입력해주세요');
-    fireEvent(input, 'onSubmitEditing');
+    await fireEvent(input, 'onSubmitEditing');
 
     expect(mockSignup).not.toHaveBeenCalled();
   });
@@ -186,10 +186,10 @@ describe('RecommenderStep — 회원가입 실패', () => {
   it('추천인이 존재하지 않으면 에러를 토스트로 표시하고 화면을 이동하지 않는다', async () => {
     mockSignup.mockRejectedValue(new Error('존재하지 않는 추천인입니다'));
 
-    const { getByPlaceholderText, getByTestId } = renderWithProviders(<RecommenderStep />);
+    const { getByPlaceholderText, getByTestId } = await renderWithProviders(<RecommenderStep />);
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '없는사람');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '없는사람');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -208,10 +208,10 @@ describe('RecommenderStep — 회원가입 실패', () => {
   it('백엔드가 강제 탈퇴 메시지를 반환해도 존재하지 않는 회원 메시지로 표시한다', async () => {
     mockSignup.mockRejectedValue(new Error('강제 탈퇴 처리된 회원입니다.'));
 
-    const { getByPlaceholderText, getByTestId } = renderWithProviders(<RecommenderStep />);
+    const { getByPlaceholderText, getByTestId } = await renderWithProviders(<RecommenderStep />);
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '없는사람');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '없는사람');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -230,12 +230,12 @@ describe('RecommenderStep — 예외 처리', () => {
     mockUpdateField.mockImplementation(() => {
       throw new Error('일반 에러 메시지');
     });
-    const { getByTestId, getByText, getByPlaceholderText } = renderWithProviders(
+    const { getByTestId, getByText, getByPlaceholderText } = await renderWithProviders(
       <RecommenderStep />
     );
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('일반 에러 메시지')).toBeTruthy();
@@ -247,12 +247,12 @@ describe('RecommenderStep — 예외 처리', () => {
     mockUpdateField.mockImplementation(() => {
       throw 'string error';
     });
-    const { getByTestId, getByText, getByPlaceholderText } = renderWithProviders(
+    const { getByTestId, getByText, getByPlaceholderText } = await renderWithProviders(
       <RecommenderStep />
     );
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(getByText('유효하지 않은 별칭입니다')).toBeTruthy();
@@ -277,12 +277,12 @@ describe('RecommenderStep — SMS 인증 만료(#784)', () => {
   it('재인증 안내와 "전화번호 다시 인증하기" 버튼을 보여준다', async () => {
     mockSignup.mockRejectedValue(smsAuthExpiredError());
 
-    const { getByPlaceholderText, getByTestId, getByText } = renderWithProviders(
+    const { getByPlaceholderText, getByTestId, getByText } = await renderWithProviders(
       <RecommenderStep />
     );
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(getByText('전화번호 다시 인증하기')).toBeTruthy());
     expect(getByText(/전화번호 인증 시간이 지났습니다/)).toBeTruthy();
@@ -291,15 +291,15 @@ describe('RecommenderStep — SMS 인증 만료(#784)', () => {
   it('"전화번호 다시 인증하기" 클릭 시 재인증 모드로 전화번호 단계로 이동한다', async () => {
     mockSignup.mockRejectedValue(smsAuthExpiredError());
 
-    const { getByPlaceholderText, getByTestId, getByText } = renderWithProviders(
+    const { getByPlaceholderText, getByTestId, getByText } = await renderWithProviders(
       <RecommenderStep />
     );
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => expect(getByText('전화번호 다시 인증하기')).toBeTruthy());
-    fireEvent.press(getByText('전화번호 다시 인증하기'));
+    await fireEvent.press(getByText('전화번호 다시 인증하기'));
 
     expect(mockRouterReplace).toHaveBeenCalledWith({
       pathname: '/signup/phoneNumber',
@@ -312,10 +312,10 @@ describe('RecommenderStep — SMS 인증 만료(#784)', () => {
     err.message = '추천인이 존재하지 않습니다.';
     mockSignup.mockRejectedValue(err);
 
-    const { getByPlaceholderText, getByTestId } = renderWithProviders(<RecommenderStep />);
+    const { getByPlaceholderText, getByTestId } = await renderWithProviders(<RecommenderStep />);
 
-    fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
-    fireEvent.press(getByTestId('next-button'));
+    await fireEvent.changeText(getByPlaceholderText('추천인 별칭을 입력해주세요'), '홍길동');
+    await fireEvent.press(getByTestId('next-button'));
 
     await waitFor(() => {
       expect(mockToastShow).toHaveBeenCalledWith(

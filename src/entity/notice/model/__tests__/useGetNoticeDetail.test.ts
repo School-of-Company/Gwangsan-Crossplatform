@@ -40,7 +40,7 @@ describe('useGetNoticeDetail', () => {
     const notice = makeNotice();
     mockGetNoticeDetail.mockResolvedValue(notice);
 
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail(1));
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail(1));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -52,36 +52,36 @@ describe('useGetNoticeDetail', () => {
     const notice = makeNotice({ id: 42 });
     mockGetNoticeDetail.mockResolvedValue(notice);
 
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail('42'));
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail('42'));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockGetNoticeDetail).toHaveBeenCalledWith(42);
   });
 
-  it('undefined ID일 때 쿼리가 비활성화된다', () => {
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail(undefined));
+  it('undefined ID일 때 쿼리가 비활성화된다', async () => {
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail(undefined));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetNoticeDetail).not.toHaveBeenCalled();
   });
 
-  it('빈 문자열 ID일 때 쿼리가 비활성화된다 (Number("") === 0 → falsy)', () => {
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail(''));
+  it('빈 문자열 ID일 때 쿼리가 비활성화된다 (Number("") === 0 → falsy)', async () => {
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail(''));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetNoticeDetail).not.toHaveBeenCalled();
   });
 
-  it('"0" ID일 때 쿼리가 비활성화된다 (Number("0") === 0 → falsy)', () => {
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail('0'));
+  it('"0" ID일 때 쿼리가 비활성화된다 (Number("0") === 0 → falsy)', async () => {
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail('0'));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetNoticeDetail).not.toHaveBeenCalled();
   });
 
-  it('0 ID일 때 쿼리가 비활성화된다', () => {
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail(0));
+  it('0 ID일 때 쿼리가 비활성화된다', async () => {
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail(0));
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetNoticeDetail).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe('useGetNoticeDetail', () => {
   it('queryKey가 ["noticeDetail", id]이다', async () => {
     mockGetNoticeDetail.mockResolvedValue(makeNotice());
 
-    const { result, queryClient } = renderHookWithProviders(() => useGetNoticeDetail(5));
+    const { result, queryClient } = await renderHookWithProviders(() => useGetNoticeDetail(5));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -101,25 +101,25 @@ describe('useGetNoticeDetail', () => {
   it('API 실패 시 error 상태가 된다', async () => {
     mockGetNoticeDetail.mockRejectedValue(new Error('Not found'));
 
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail(999));
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail(999));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(result.current.error).toBeDefined();
   });
 
-  it('NaN이 되는 문자열 ID일 때 쿼리가 비활성화된다', () => {
-    const { result } = renderHookWithProviders(() => useGetNoticeDetail('abc'));
+  it('NaN이 되는 문자열 ID일 때 쿼리가 비활성화된다', async () => {
+    const { result } = await renderHookWithProviders(() => useGetNoticeDetail('abc'));
 
     // Number('abc') is NaN, which is falsy → enabled: false
     expect(result.current.fetchStatus).toBe('idle');
     expect(mockGetNoticeDetail).not.toHaveBeenCalled();
   });
 
-  it('내부 queryFn은 id가 없으면 에러를 던진다 (enabled: false라 정상적으로는 호출되지 않는 방어 코드)', () => {
+  it('내부 queryFn은 id가 없으면 에러를 던진다 (enabled: false라 정상적으로는 호출되지 않는 방어 코드)', async () => {
     capturedQueryOptions.length = 0;
 
-    renderHookWithProviders(() => useGetNoticeDetail(undefined));
+    await renderHookWithProviders(() => useGetNoticeDetail(undefined));
 
     expect(() => capturedQueryOptions[0].queryFn()).toThrow('Notice ID is required');
   });

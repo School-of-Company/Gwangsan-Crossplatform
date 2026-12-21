@@ -34,44 +34,50 @@ beforeEach(() => {
 });
 
 describe('ReservationConfirmModal', () => {
-  it('isVisible=false이면 렌더링하지 않는다', () => {
-    const { queryByText } = render(<ReservationConfirmModal {...defaultProps} isVisible={false} />);
+  it('isVisible=false이면 렌더링하지 않는다', async () => {
+    const { queryByText } = await render(
+      <ReservationConfirmModal {...defaultProps} isVisible={false} />
+    );
 
     expect(queryByText('예약하기')).toBeNull();
   });
 
-  it('isVisible=true이면 예약하기/닫기 버튼을 표시한다', () => {
-    const { getByText } = render(<ReservationConfirmModal {...defaultProps} />);
+  it('isVisible=true이면 예약하기/닫기 버튼을 표시한다', async () => {
+    const { getByText } = await render(<ReservationConfirmModal {...defaultProps} />);
 
     expect(getByText('예약하기')).toBeTruthy();
     expect(getByText('닫기')).toBeTruthy();
   });
 
-  it('예약하기 버튼을 누르면 onConfirm이 호출된다', () => {
+  it('예약하기 버튼을 누르면 onConfirm이 호출된다', async () => {
     const onConfirm = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <ReservationConfirmModal {...defaultProps} onConfirm={onConfirm} />
     );
 
-    fireEvent.press(getByText('예약하기'));
+    await fireEvent.press(getByText('예약하기'));
 
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it('닫기 버튼을 누르면 onClose가 호출된다', () => {
+  it('닫기 버튼을 누르면 onClose가 호출된다', async () => {
     const onClose = jest.fn();
-    const { getByText } = render(<ReservationConfirmModal {...defaultProps} onClose={onClose} />);
+    const { getByText } = await render(
+      <ReservationConfirmModal {...defaultProps} onClose={onClose} />
+    );
 
-    fireEvent.press(getByText('닫기'));
+    await fireEvent.press(getByText('닫기'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('모달 닫기(오버레이)로 닫히면 onClose가 호출된다', () => {
+  it('모달 닫기(오버레이)로 닫히면 onClose가 호출된다', async () => {
     const onClose = jest.fn();
-    const { getByTestId } = render(<ReservationConfirmModal {...defaultProps} onClose={onClose} />);
+    const { getByTestId } = await render(
+      <ReservationConfirmModal {...defaultProps} onClose={onClose} />
+    );
 
-    fireEvent.press(getByTestId('modal-close-button'));
+    await fireEvent.press(getByTestId('modal-close-button'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });

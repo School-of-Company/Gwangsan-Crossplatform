@@ -22,10 +22,10 @@ describe('useCustomFonts', () => {
     jest.clearAllMocks();
   });
 
-  it('폰트 로드가 완료되기 전에는 false를 반환한다', () => {
+  it('폰트 로드가 완료되기 전에는 false를 반환한다', async () => {
     (Font.loadAsync as jest.Mock).mockReturnValue(new Promise(() => {}));
 
-    const { getByText } = render(<TestComponent />);
+    const { getByText } = await render(<TestComponent />);
 
     expect(getByText('loading')).toBeTruthy();
   });
@@ -33,7 +33,7 @@ describe('useCustomFonts', () => {
   it('폰트 로드가 완료되면 true를 반환한다', async () => {
     (Font.loadAsync as jest.Mock).mockResolvedValue(undefined);
 
-    const { getByText } = render(<TestComponent />);
+    const { getByText } = await render(<TestComponent />);
 
     await waitFor(() => expect(getByText('loaded')).toBeTruthy());
   });
@@ -41,7 +41,7 @@ describe('useCustomFonts', () => {
   it('Cafe24SsurroundOTF 폰트를 로드 요청한다', async () => {
     (Font.loadAsync as jest.Mock).mockResolvedValue(undefined);
 
-    render(<TestComponent />);
+    await render(<TestComponent />);
 
     await waitFor(() =>
       expect(Font.loadAsync).toHaveBeenCalledWith(
@@ -53,7 +53,7 @@ describe('useCustomFonts', () => {
   it('폰트 로드가 실패해도 true를 반환해 앱이 진행된다', async () => {
     (Font.loadAsync as jest.Mock).mockRejectedValue(new Error('font load failed'));
 
-    const { getByText } = render(<TestComponent />);
+    const { getByText } = await render(<TestComponent />);
 
     await waitFor(() => expect(getByText('loaded')).toBeTruthy());
   });
@@ -62,7 +62,7 @@ describe('useCustomFonts', () => {
     const error = new Error('font load failed');
     (Font.loadAsync as jest.Mock).mockRejectedValue(error);
 
-    render(<TestComponent />);
+    await render(<TestComponent />);
 
     await waitFor(() => expect(logger.error).toHaveBeenCalledWith('폰트 로드 실패', error));
   });
@@ -70,7 +70,7 @@ describe('useCustomFonts', () => {
   it('폰트 로드가 성공하면 logger.error를 호출하지 않는다', async () => {
     (Font.loadAsync as jest.Mock).mockResolvedValue(undefined);
 
-    const { getByText } = render(<TestComponent />);
+    const { getByText } = await render(<TestComponent />);
 
     await waitFor(() => expect(getByText('loaded')).toBeTruthy());
     expect(logger.error).not.toHaveBeenCalled();
@@ -84,8 +84,8 @@ describe('useCustomFonts', () => {
       })
     );
 
-    const { unmount } = render(<TestComponent />);
-    unmount();
+    const { unmount } = await render(<TestComponent />);
+    await unmount();
     reject(new Error('font load failed'));
 
     await waitFor(() => expect(logger.error).toHaveBeenCalled());

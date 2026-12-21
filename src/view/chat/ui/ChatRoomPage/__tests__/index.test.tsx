@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
-import { renderWithProviders as render } from '~/test-utils';
+import { renderWithProviders as render, getAllByType } from '~/test-utils';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useGetMyInformation } from '~/entity/profile/model/useGetMyInformation';
 import { useChatRoomController } from '~/widget/chat/model/useChatRoomController';
@@ -380,23 +380,23 @@ beforeEach(() => {
 });
 
 describe('ChatRoomPage', () => {
-  it('로딩 중일 때 ActivityIndicator를 표시한다', () => {
+  it('로딩 중일 때 ActivityIndicator를 표시한다', async () => {
     mockUseChatRoomController.mockReturnValue(makeChatMessagesReturn({ isLoading: true }));
 
-    const { UNSAFE_getAllByType } = render(<ChatRoomPage />);
+    await render(<ChatRoomPage />);
 
     const { ActivityIndicator } = require('react-native');
-    expect(UNSAFE_getAllByType(ActivityIndicator).length).toBeGreaterThanOrEqual(1);
+    expect(getAllByType(ActivityIndicator).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('에러 상태일 때 한국어 오류 문구와 다시 시도 버튼을 표시하고, 누르면 다시 조회한다', () => {
+  it('에러 상태일 때 한국어 오류 문구와 다시 시도 버튼을 표시하고, 누르면 다시 조회한다', async () => {
     const refetch = jest.fn();
     mockUseChatRoomController.mockReturnValue(makeChatMessagesReturn({ isError: true, refetch }));
 
-    const { getByText } = render(<ChatRoomPage />);
+    const { getByText } = await render(<ChatRoomPage />);
 
     expect(getByText('채팅방을 불러오지 못했습니다.')).toBeTruthy();
-    fireEvent.press(getByText('다시 시도'));
+    await fireEvent.press(getByText('다시 시도'));
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
@@ -406,7 +406,7 @@ describe('ChatRoomPage', () => {
       error: Object.assign(new Error('해당하는 채팅방을 찾을 수 없습니다.'), { status: 404 }),
     });
 
-    render(<ChatRoomPage />);
+    await render(<ChatRoomPage />);
 
     await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/chatting'));
     expect(mockToastShow).toHaveBeenCalledWith(
@@ -414,75 +414,75 @@ describe('ChatRoomPage', () => {
     );
   });
 
-  it('상대방 아바타를 누르면 해당 사용자 id로 goToProfile을 호출한다', () => {
+  it('상대방 아바타를 누르면 해당 사용자 id로 goToProfile을 호출한다', async () => {
     const goToProfile = jest.fn();
     mockUseChatAction.mockReturnValue({
       navigationHandlers: { goToProfile, goToOtherUserProfile: jest.fn() },
       formatLastMessageDate: jest.fn(() => '방금 전'),
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
-    fireEvent.press(getByTestId('content-other-avatar'));
+    const { getByTestId } = await render(<ChatRoomPage />);
+    await fireEvent.press(getByTestId('content-other-avatar'));
 
     expect(goToProfile).toHaveBeenCalledWith(42);
   });
 
-  it('헤더에 componentState.headerTitle을 표시한다', () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+  it('헤더에 componentState.headerTitle을 표시한다', async () => {
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('header-title').props.children).toBe('상대방');
   });
 
-  it('productInfoConfig.shouldShow가 true이면 물품 정보를 계속 표시한다', () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+  it('productInfoConfig.shouldShow가 true이면 물품 정보를 계속 표시한다', async () => {
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('chat-room-product-info-title').props.children).toBe('상품');
     expect(getByTestId('chat-room-product-info-gwangsan').props.children).toBe(3000);
   });
 
-  it('productInfoConfig.shouldShow가 false이면 물품 정보를 표시하지 않는다', () => {
+  it('productInfoConfig.shouldShow가 false이면 물품 정보를 표시하지 않는다', async () => {
     mockUseChatUIState.mockReturnValue(
       makeChatUIStateReturn({ productInfoConfig: { shouldShow: false, title: '' } })
     );
 
-    const { queryByTestId } = render(<ChatRoomPage />);
+    const { queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('chat-room-product-info')).toBeNull();
   });
 
-  it('거래가 완료되지 않으면 완료 배너를 표시하지 않는다', () => {
-    const { queryByTestId } = render(<ChatRoomPage />);
+  it('거래가 완료되지 않으면 완료 배너를 표시하지 않는다', async () => {
+    const { queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('trade-completed-banner')).toBeNull();
   });
 
-  it('거래 완료 시 배너와 받은 후기 링크를 표시하고, 링크로 이동한다', () => {
+  it('거래 완료 시 배너와 받은 후기 링크를 표시하고, 링크로 이동한다', async () => {
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1, isCompleted: true } } });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('trade-completed-banner')).toBeTruthy();
     expect(getByTestId('show-review-button').props.children).toBe('true');
 
-    fireEvent.press(getByTestId('received-reviews-link'));
+    await fireEvent.press(getByTestId('received-reviews-link'));
     expect(mockRouterPush).toHaveBeenCalledWith('/reviews/5');
   });
 
-  it('내 정보가 없으면 받은 후기 링크를 숨긴다', () => {
+  it('내 정보가 없으면 받은 후기 링크를 숨긴다', async () => {
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1, isCompleted: true } } });
     mockUseGetMyInformation.mockReturnValue({ data: undefined });
 
-    const { getByTestId, queryByTestId } = render(<ChatRoomPage />);
+    const { getByTestId, queryByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('trade-completed-banner')).toBeTruthy();
     expect(queryByTestId('received-reviews-link')).toBeNull();
   });
 
   it('거래요청 버튼을 누르면 거래 요청 모달이 열린다', async () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('trade-request-modal-visible').props.children).toBe('false');
-    fireEvent.press(getByTestId('trade-request-button'));
+    await fireEvent.press(getByTestId('trade-request-button'));
     await waitFor(() =>
       expect(getByTestId('trade-request-modal-visible').props.children).toBe('true')
     );
@@ -495,10 +495,10 @@ describe('ChatRoomPage', () => {
       isLoading: false,
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-request-button'));
-    fireEvent.press(getByTestId('trade-request-confirm'));
+    await fireEvent.press(getByTestId('trade-request-button'));
+    await fireEvent.press(getByTestId('trade-request-confirm'));
 
     await waitFor(() => expect(mockHandleTradeRequest).toHaveBeenCalled());
     await waitFor(() =>
@@ -512,51 +512,51 @@ describe('ChatRoomPage', () => {
     );
   });
 
-  it('게시물 작성자에게는 예약하기 버튼이 노출되고, 누르면 예약 확인 바텀시트가 먼저 열린다', () => {
+  it('게시물 작성자에게는 예약하기 버튼이 노출되고, 누르면 예약 확인 바텀시트가 먼저 열린다', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: false } },
     });
 
-    const { getByTestId, queryByTestId } = render(<ChatRoomPage />);
+    const { getByTestId, queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('trade-request-button')).toBeNull();
     expect(getByTestId('trade-seller-button')).toBeTruthy();
 
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('false');
 
-    fireEvent.press(getByTestId('trade-seller-button'));
+    await fireEvent.press(getByTestId('trade-seller-button'));
 
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('true');
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
-  it('RECEIVER 게시글처럼 isSeller는 false여도 isAuthor가 true면 예약 컨트롤이 노출된다(#397)', () => {
+  it('RECEIVER 게시글처럼 isSeller는 false여도 isAuthor가 true면 예약 컨트롤이 노출된다(#397)', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: {
         product: { id: 1, isCompleted: false, isSeller: false, isAuthor: true, isReserved: false },
       },
     });
 
-    const { getByTestId, queryByTestId } = render(<ChatRoomPage />);
+    const { getByTestId, queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('trade-request-button')).toBeNull();
     expect(getByTestId('trade-seller-button')).toBeTruthy();
   });
 
-  it('isSeller는 true여도 isAuthor가 false면(게시글 작성자가 아닌 Mode상 판매자) 예약 컨트롤 대신 거래요청 버튼이 노출된다(#397)', () => {
+  it('isSeller는 true여도 isAuthor가 false면(게시글 작성자가 아닌 Mode상 판매자) 예약 컨트롤 대신 거래요청 버튼이 노출된다(#397)', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: {
         product: { id: 1, isCompleted: false, isSeller: true, isAuthor: false, isReserved: false },
       },
     });
 
-    const { getByTestId, queryByTestId } = render(<ChatRoomPage />);
+    const { getByTestId, queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('trade-seller-button')).toBeNull();
     expect(getByTestId('trade-request-button')).toBeTruthy();
   });
 
-  it('키보드가 올라온 상태에서 예약하기를 누르면 키보드를 먼저 닫고, 키보드가 완전히 내려간 뒤에 바텀시트를 연다', () => {
+  it('키보드가 올라온 상태에서 예약하기를 누르면 키보드를 먼저 닫고, 키보드가 완전히 내려간 뒤에 바텀시트를 연다', async () => {
     const dismissSpy = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
     const listeners: Record<string, () => void> = {};
     jest.spyOn(Keyboard, 'addListener').mockImplementation((event, cb) => {
@@ -567,33 +567,33 @@ describe('ChatRoomPage', () => {
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     // 채팅 입력창에 포커스되어 키보드가 올라온 상태를 재현한다
-    act(() => listeners.keyboardDidShow());
+    await act(() => listeners.keyboardDidShow());
 
-    fireEvent.press(getByTestId('trade-seller-button'));
+    await fireEvent.press(getByTestId('trade-seller-button'));
 
     expect(dismissSpy).toHaveBeenCalled();
     // 키보드가 아직 내려가지 않았으므로 바텀시트는 아직 열리지 않는다
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('false');
 
-    act(() => listeners.keyboardDidHide());
+    await act(() => listeners.keyboardDidHide());
 
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('true');
 
     dismissSpy.mockRestore();
   });
 
-  it('키보드가 내려가 있는 상태에서 예약하기를 누르면 Keyboard.dismiss 없이 바로 바텀시트를 연다', () => {
+  it('키보드가 내려가 있는 상태에서 예약하기를 누르면 Keyboard.dismiss 없이 바로 바텀시트를 연다', async () => {
     const dismissSpy = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-seller-button'));
+    await fireEvent.press(getByTestId('trade-seller-button'));
 
     expect(dismissSpy).not.toHaveBeenCalled();
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('true');
@@ -601,21 +601,21 @@ describe('ChatRoomPage', () => {
     dismissSpy.mockRestore();
   });
 
-  it('예약 확인 바텀시트에서 예약하기를 누르면 바텀시트가 닫히고 예약하기 페이지로 이동한다', () => {
+  it('예약 확인 바텀시트에서 예약하기를 누르면 바텀시트가 닫히고 예약하기 페이지로 이동한다', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-seller-button'));
-    fireEvent.press(getByTestId('reservation-confirm-modal-confirm'));
+    await fireEvent.press(getByTestId('trade-seller-button'));
+    await fireEvent.press(getByTestId('reservation-confirm-modal-confirm'));
 
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('false');
     expect(mockRouterPush).toHaveBeenCalledWith('/chatting/10/reservation');
   });
 
-  it('예약이 잡히면 게시물 작성자의 버튼이 예약 취소로 바뀌고 누르면 handleCancelReservation이 호출된다', () => {
+  it('예약이 잡히면 게시물 작성자의 버튼이 예약 취소로 바뀌고 누르면 handleCancelReservation이 호출된다', async () => {
     const mockHandleCancelReservation = jest.fn();
     mockUseTradeHandlers.mockReturnValue(
       makeTradeHandlersReturn({ handleCancelReservation: mockHandleCancelReservation })
@@ -624,17 +624,17 @@ describe('ChatRoomPage', () => {
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: true } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     const button = getByTestId('trade-seller-button');
     expect(button).toHaveTextContent('예약 취소');
 
-    fireEvent.press(button);
+    await fireEvent.press(button);
 
     expect(mockHandleCancelReservation).toHaveBeenCalled();
   });
 
-  it('예약이 잡히면 거래완료 버튼이 예약취소 버튼 오른쪽에 노출되고, 누르면 handleTradeAccept가 호출된다', () => {
+  it('예약이 잡히면 거래완료 버튼이 예약취소 버튼 오른쪽에 노출되고, 누르면 handleTradeAccept가 호출된다', async () => {
     const mockHandleTradeAccept = jest.fn();
     mockUseTradeHandlers.mockReturnValue(
       makeTradeHandlersReturn({ handleTradeAccept: mockHandleTradeAccept })
@@ -643,17 +643,17 @@ describe('ChatRoomPage', () => {
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: true } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     const completeButton = getByTestId('trade-complete-button');
     expect(completeButton).toHaveTextContent('거래완료');
 
-    fireEvent.press(completeButton);
+    await fireEvent.press(completeButton);
 
     expect(mockHandleTradeAccept).toHaveBeenCalled();
   });
 
-  it('거래완료 요청이 진행 중이면 거래완료 버튼이 비활성화된다', () => {
+  it('거래완료 요청이 진행 중이면 거래완료 버튼이 비활성화된다', async () => {
     const mockHandleTradeAccept = jest.fn();
     mockUseTradeHandlers.mockReturnValue(
       makeTradeHandlersReturn({ handleTradeAccept: mockHandleTradeAccept, isCompletingTrade: true })
@@ -662,42 +662,42 @@ describe('ChatRoomPage', () => {
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: true } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     const completeButton = getByTestId('trade-complete-button');
     expect(completeButton).toBeDisabled();
 
-    fireEvent.press(completeButton);
+    await fireEvent.press(completeButton);
 
     expect(mockHandleTradeAccept).not.toHaveBeenCalled();
   });
 
-  it('예약 전에는 거래완료 버튼이 노출되지 않는다', () => {
+  it('예약 전에는 거래완료 버튼이 노출되지 않는다', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: false } },
     });
 
-    const { queryByTestId } = render(<ChatRoomPage />);
+    const { queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('trade-complete-button')).toBeNull();
   });
 
-  it('상대방은 이미 거래를 요청했다면 거래요청 버튼이 비활성화된다', () => {
+  it('상대방은 이미 거래를 요청했다면 거래요청 버튼이 비활성화된다', async () => {
     mockUseTradeHandlers.mockReturnValue(makeTradeHandlersReturn({ hasTradeRequest: true }));
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: false, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('trade-request-button').props.accessibilityState.disabled).toBe(true);
 
-    fireEvent.press(getByTestId('trade-request-button'));
+    await fireEvent.press(getByTestId('trade-request-button'));
 
     expect(getByTestId('trade-request-modal-visible').props.children).toBe('false');
   });
 
-  it('내가 보낸 요청이 대기중이어도 거래요청 버튼은 계속 활성화된 채로 노출된다', () => {
+  it('내가 보낸 요청이 대기중이어도 거래요청 버튼은 계속 활성화된 채로 노출된다', async () => {
     mockUseTradeHandlers.mockReturnValue(
       makeTradeHandlersReturn({ hasTradeRequest: true, canWithdrawTradeRequest: true })
     );
@@ -705,29 +705,29 @@ describe('ChatRoomPage', () => {
       data: { product: { id: 1, isCompleted: false, isSeller: false, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     const button = getByTestId('trade-request-button');
     expect(button.props.accessibilityState.disabled).toBe(false);
     expect(button).toHaveTextContent('거래요청');
   });
 
-  it('게시물 작성자가 예약을 잡으면 상대방에게는 거래요청 버튼이 노출되지 않는다', () => {
+  it('게시물 작성자가 예약을 잡으면 상대방에게는 거래요청 버튼이 노출되지 않는다', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: false, isReserved: true } },
     });
 
-    const { queryByTestId } = render(<ChatRoomPage />);
+    const { queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('trade-request-button')).toBeNull();
   });
 
-  it('예약이 취소되면 상대방에게 거래요청 버튼이 다시 노출된다', () => {
+  it('예약이 취소되면 상대방에게 거래요청 버튼이 다시 노출된다', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: false, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('trade-request-button')).toBeTruthy();
   });
@@ -745,9 +745,9 @@ describe('ChatRoomPage', () => {
       data: { product: { id: 1, isCompleted: false, isSeller: false, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-request-button'));
+    await fireEvent.press(getByTestId('trade-request-button'));
 
     expect(mockHandleTradeRequestButtonPress).toHaveBeenCalled();
     await waitFor(() =>
@@ -768,9 +768,9 @@ describe('ChatRoomPage', () => {
       data: { product: { id: 1, isCompleted: false, isSeller: false, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-request-button'));
+    await fireEvent.press(getByTestId('trade-request-button'));
 
     await waitFor(() => expect(mockHandleTradeRequestButtonPress).toHaveBeenCalled());
     expect(getByTestId('trade-request-modal-visible').props.children).toBe('false');
@@ -783,68 +783,68 @@ describe('ChatRoomPage', () => {
       isLoading: false,
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-request-button'));
-    fireEvent.press(getByTestId('trade-request-confirm'));
+    await fireEvent.press(getByTestId('trade-request-button'));
+    await fireEvent.press(getByTestId('trade-request-confirm'));
 
     await waitFor(() => expect(mockHandleTradeRequest).toHaveBeenCalled());
     expect(getByTestId('trade-request-modal-visible').props.children).toBe('true');
   });
 
-  it('roomData?.product?.isCompleted가 true이면 리뷰 버튼을 노출한다', () => {
+  it('roomData?.product?.isCompleted가 true이면 리뷰 버튼을 노출한다', async () => {
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1, isCompleted: true } } });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('show-review-button').props.children).toBe('true');
   });
 
-  it('마운트 시 markRoomAsRead가 roomId와 함께 호출된다', () => {
-    render(<ChatRoomPage />);
+  it('마운트 시 markRoomAsRead가 roomId와 함께 호출된다', async () => {
+    await render(<ChatRoomPage />);
 
     expect(mockMarkRoomAsRead).toHaveBeenCalledWith(10);
   });
 
-  it('소켓 연결이 끊겨도 ChatInput을 막지 않고(대기열 경유 전송) 끊김 배너를 띄운다', () => {
+  it('소켓 연결이 끊겨도 ChatInput을 막지 않고(대기열 경유 전송) 끊김 배너를 띄운다', async () => {
     mockUseChatRoomController.mockReturnValue(
       makeChatMessagesReturn({ connectionState: 'disconnected' })
     );
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('chat-input-disabled').props.children).toBe('false');
     expect(getByTestId('chat-connection-banner')).toBeTruthy();
   });
 
-  it('연결돼 있으면 연결 상태 배너를 띄우지 않는다', () => {
-    const { queryByTestId } = render(<ChatRoomPage />);
+  it('연결돼 있으면 연결 상태 배너를 띄우지 않는다', async () => {
+    const { queryByTestId } = await render(<ChatRoomPage />);
 
     expect(queryByTestId('chat-connection-banner')).toBeNull();
   });
 
-  it('ChatInput의 disabled는 connectionState가 connected이면 false이다', () => {
+  it('ChatInput의 disabled는 connectionState가 connected이면 false이다', async () => {
     mockUseChatRoomController.mockReturnValue(
       makeChatMessagesReturn({ connectionState: 'connected' })
     );
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('chat-input-disabled').props.children).toBe('false');
   });
 
-  it('ChatInput에서 메시지 전송 시 messageHandlers.sendMessage가 호출된다', () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+  it('ChatInput에서 메시지 전송 시 messageHandlers.sendMessage가 호출된다', async () => {
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('chat-input-send'));
+    await fireEvent.press(getByTestId('chat-input-send'));
 
     expect(mockSendMessage).toHaveBeenCalledWith('hi', []);
   });
 
-  it('상품 정보를 누르면 상품 상세 페이지로 이동한다', () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+  it('상품 정보를 누르면 상품 상세 페이지로 이동한다', async () => {
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('chat-room-product-info-press'));
+    await fireEvent.press(getByTestId('chat-room-product-info-press'));
 
     expect(mockRouterPush).toHaveBeenCalledWith('/post/1');
   });
@@ -853,8 +853,8 @@ describe('ChatRoomPage', () => {
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1, isCompleted: true } } });
     mockGetMyReceivedReview.mockResolvedValue([]);
 
-    const { getByTestId } = render(<ChatRoomPage />);
-    fireEvent.press(getByTestId('received-reviews-link'));
+    const { getByTestId } = await render(<ChatRoomPage />);
+    await fireEvent.press(getByTestId('received-reviews-link'));
 
     expect(mockRouterPush).toHaveBeenCalledWith('/reviews/5');
   });
@@ -862,18 +862,18 @@ describe('ChatRoomPage', () => {
   it('채팅방 ID가 올바르지 않으면 읽음 처리를 하지 않는다', async () => {
     mockUseLocalSearchParams.mockReturnValue({ id: 'abc' });
 
-    render(<ChatRoomPage />);
+    await render(<ChatRoomPage />);
 
     expect(mockMarkRoomAsRead).not.toHaveBeenCalled();
   });
 
   describe('예약 장소 지도 열기', () => {
-    const openMap = () => {
+    const openMap = async () => {
       const { onOpenMap } = mockUseChatUIState.mock.calls.at(-1)![0];
-      act(() => onOpenMap());
+      await act(() => onOpenMap());
     };
 
-    it('예약 좌표가 있으면 장소명을 인코딩해 지도 화면으로 이동한다', () => {
+    it('예약 좌표가 있으면 장소명을 인코딩해 지도 화면으로 이동한다', async () => {
       mockUseChatRoomData.mockReturnValue({
         data: {
           product: {
@@ -886,30 +886,30 @@ describe('ChatRoomPage', () => {
         },
       });
 
-      render(<ChatRoomPage />);
-      openMap();
+      await render(<ChatRoomPage />);
+      await openMap();
 
       expect(mockRouterPush).toHaveBeenCalledWith(
         '/chatting/10/reservation/location?latitude=35.1&longitude=126.8&placeName=%EA%B4%91%EC%82%B0%20%EA%B5%AC%EC%B2%AD'
       );
     });
 
-    it('장소명이 없어도 빈 값으로 이동한다', () => {
+    it('장소명이 없어도 빈 값으로 이동한다', async () => {
       mockUseChatRoomData.mockReturnValue({
         data: {
           product: { id: 1, reservationLatitude: 35.1, reservationLongitude: 126.8 },
         },
       });
 
-      render(<ChatRoomPage />);
-      openMap();
+      await render(<ChatRoomPage />);
+      await openMap();
 
       expect(mockRouterPush).toHaveBeenCalledWith(expect.stringContaining('placeName='));
     });
 
-    it('예약 좌표가 없으면 이동하지 않는다', () => {
-      render(<ChatRoomPage />);
-      openMap();
+    it('예약 좌표가 없으면 이동하지 않는다', async () => {
+      await render(<ChatRoomPage />);
+      await openMap();
 
       expect(mockRouterPush).not.toHaveBeenCalled();
     });
@@ -919,10 +919,10 @@ describe('ChatRoomPage', () => {
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1, isCompleted: true } } });
     mockGetMyReceivedReview.mockResolvedValue([{ productId: 1, reviewId: 99 }]);
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    await waitFor(() => {
-      fireEvent.press(getByTestId('received-reviews-link'));
+    await waitFor(async () => {
+      await fireEvent.press(getByTestId('received-reviews-link'));
       expect(mockRouterPush).toHaveBeenCalledWith('/cancelTrade/99');
     });
   });
@@ -931,9 +931,9 @@ describe('ChatRoomPage', () => {
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1, isCompleted: true } } });
     mockGetTossReview.mockResolvedValue([]);
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('review-button'));
+    await fireEvent.press(getByTestId('review-button'));
 
     expect(mockRouterPush).toHaveBeenCalledWith('/chatting/10/review');
   });
@@ -942,10 +942,10 @@ describe('ChatRoomPage', () => {
     mockUseChatRoomData.mockReturnValue({ data: { product: { id: 1, isCompleted: true } } });
     mockGetTossReview.mockResolvedValue([{ productId: 1, reviewId: 77 }]);
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     await waitFor(() => expect(getByTestId('has-reviewed-trade').props.children).toBe('true'));
-    fireEvent.press(getByTestId('review-button'));
+    await fireEvent.press(getByTestId('review-button'));
 
     expect(mockRouterPush).toHaveBeenCalledWith('/cancelTrade/77');
     expect(mockRouterPush).not.toHaveBeenCalledWith('/chatting/10/review');
@@ -958,7 +958,7 @@ describe('ChatRoomPage', () => {
 
     jest.useFakeTimers();
     try {
-      render(<ChatRoomPage />);
+      await render(<ChatRoomPage />);
       await act(async () => {
         jest.advanceTimersByTime(200);
       });
@@ -969,78 +969,78 @@ describe('ChatRoomPage', () => {
     }
   });
 
-  it('채팅 목록에서 스크롤 요청 시 scrollToEnd가 호출된다', () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+  it('채팅 목록에서 스크롤 요청 시 scrollToEnd가 호출된다', async () => {
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('content-scroll-to-end'));
+    await fireEvent.press(getByTestId('content-scroll-to-end'));
 
     expect(mockScrollToEnd).toHaveBeenCalledWith(true);
   });
 
-  it('채팅 입력창에 포커스되면 scrollToEnd가 호출된다', () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+  it('채팅 입력창에 포커스되면 scrollToEnd가 호출된다', async () => {
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('chat-input-focus'));
+    await fireEvent.press(getByTestId('chat-input-focus'));
 
     expect(mockScrollToEnd).toHaveBeenCalledWith(true);
   });
 
   it('거래 요청 모달을 닫으면 다시 숨겨진다', async () => {
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-request-button'));
+    await fireEvent.press(getByTestId('trade-request-button'));
     await waitFor(() =>
       expect(getByTestId('trade-request-modal-visible').props.children).toBe('true')
     );
 
-    fireEvent.press(getByTestId('trade-request-close'));
+    await fireEvent.press(getByTestId('trade-request-close'));
     expect(getByTestId('trade-request-modal-visible').props.children).toBe('false');
   });
 
-  it('예약 확인 바텀시트를 닫으면 다시 숨겨진다', () => {
+  it('예약 확인 바텀시트를 닫으면 다시 숨겨진다', async () => {
     mockUseChatRoomData.mockReturnValue({
       data: { product: { id: 1, isCompleted: false, isSeller: true, isReserved: false } },
     });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('trade-seller-button'));
+    await fireEvent.press(getByTestId('trade-seller-button'));
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('true');
 
-    fireEvent.press(getByTestId('reservation-confirm-modal-close'));
+    await fireEvent.press(getByTestId('reservation-confirm-modal-close'));
     expect(getByTestId('reservation-confirm-modal-visible').props.children).toBe('false');
   });
 
-  it('상대방을 차단했으면 채팅 입력창 대신 차단 안내 배너를 표시한다', () => {
+  it('상대방을 차단했으면 채팅 입력창 대신 차단 안내 배너를 표시한다', async () => {
     mockUseGetBlockList.mockReturnValue({ data: [{ memberId: 7, nickname: '상대방' }] });
 
-    const { getByText, queryByTestId } = render(<ChatRoomPage />);
+    const { getByText, queryByTestId } = await render(<ChatRoomPage />);
 
     expect(getByText('차단한 사용자입니다.')).toBeTruthy();
     expect(queryByTestId('chat-input')).toBeNull();
   });
 
-  it('차단 배너에서 차단 풀기를 누르면 unblock을 호출하고, 나가기 없이 채팅방에 머무른다', () => {
+  it('차단 배너에서 차단 풀기를 누르면 unblock을 호출하고, 나가기 없이 채팅방에 머무른다', async () => {
     mockUseGetBlockList.mockReturnValue({ data: [{ memberId: 7, nickname: '상대방' }] });
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
-    fireEvent.press(getByTestId('chat-unblock-button'));
+    await fireEvent.press(getByTestId('chat-unblock-button'));
 
     expect(mockUnblockMutate).toHaveBeenCalledTimes(1);
     expect(mockRouterReplace).not.toHaveBeenCalled();
   });
 
-  it('차단하지 않은 상대방과는 평소처럼 채팅 입력창이 노출된다', () => {
+  it('차단하지 않은 상대방과는 평소처럼 채팅 입력창이 노출된다', async () => {
     mockUseGetBlockList.mockReturnValue({ data: [{ memberId: 999, nickname: '다른유저' }] });
 
-    const { getByTestId, queryByText } = render(<ChatRoomPage />);
+    const { getByTestId, queryByText } = await render(<ChatRoomPage />);
 
     expect(getByTestId('chat-input')).toBeTruthy();
     expect(queryByText('차단한 사용자입니다.')).toBeNull();
   });
 
-  it('상대방을 차단하면 상대방이 보낸 메시지는 화면에 표시하지 않는다', () => {
+  it('상대방을 차단하면 상대방이 보낸 메시지는 화면에 표시하지 않는다', async () => {
     mockUseGetBlockList.mockReturnValue({ data: [{ memberId: 7, nickname: '상대방' }] });
     mockUseChatRoomController.mockReturnValue(
       makeChatMessagesReturn({
@@ -1051,37 +1051,37 @@ describe('ChatRoomPage', () => {
       })
     );
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('message-count').props.children).toBe(1);
   });
 
-  it('상대방이 나를 차단했으면 채팅 입력창 대신 안내 배너를 표시하고 차단 풀기 버튼은 없다', () => {
+  it('상대방이 나를 차단했으면 채팅 입력창 대신 안내 배너를 표시하고 차단 풀기 버튼은 없다', async () => {
     mockUseChatRoomController.mockReturnValue(
       makeChatMessagesReturn({ isBlockedByOtherUser: true })
     );
 
-    const { getByText, queryByTestId } = render(<ChatRoomPage />);
+    const { getByText, queryByTestId } = await render(<ChatRoomPage />);
 
     expect(getByText('상대방이 차단하여 메시지를 보낼 수 없습니다.')).toBeTruthy();
     expect(queryByTestId('chat-input')).toBeNull();
     expect(queryByTestId('chat-unblock-button')).toBeNull();
   });
 
-  it('내가 차단하고 상대방도 나를 차단했으면 내가 차단한 배너(차단 풀기 포함)를 우선 표시한다', () => {
+  it('내가 차단하고 상대방도 나를 차단했으면 내가 차단한 배너(차단 풀기 포함)를 우선 표시한다', async () => {
     mockUseGetBlockList.mockReturnValue({ data: [{ memberId: 7, nickname: '상대방' }] });
     mockUseChatRoomController.mockReturnValue(
       makeChatMessagesReturn({ isBlockedByOtherUser: true })
     );
 
-    const { getByText, queryByTestId } = render(<ChatRoomPage />);
+    const { getByText, queryByTestId } = await render(<ChatRoomPage />);
 
     expect(getByText('차단한 사용자입니다.')).toBeTruthy();
     expect(queryByTestId('chat-unblock-button')).toBeTruthy();
     expect(queryByTestId('chat-blocked-by-other-banner')).toBeNull();
   });
 
-  it('차단하지 않았으면 상대방 메시지도 그대로 표시한다', () => {
+  it('차단하지 않았으면 상대방 메시지도 그대로 표시한다', async () => {
     mockUseChatRoomController.mockReturnValue(
       makeChatMessagesReturn({
         messages: [
@@ -1091,74 +1091,74 @@ describe('ChatRoomPage', () => {
       })
     );
 
-    const { getByTestId } = render(<ChatRoomPage />);
+    const { getByTestId } = await render(<ChatRoomPage />);
 
     expect(getByTestId('message-count').props.children).toBe(2);
   });
 
   describe('채팅방 데이터 폴링(#731)', () => {
-    it('소켓이 연결되어 있으면 채팅방 데이터 폴링을 멈춘다', () => {
-      render(<ChatRoomPage />);
+    it('소켓이 연결되어 있으면 채팅방 데이터 폴링을 멈춘다', async () => {
+      await render(<ChatRoomPage />);
 
       expect(mockUseChatRoomData).toHaveBeenCalledWith(
         expect.objectContaining({ roomId: 10, polling: false })
       );
     });
 
-    it('소켓이 끊겨 있으면 폴링으로 보완한다', () => {
+    it('소켓이 끊겨 있으면 폴링으로 보완한다', async () => {
       mockUseChatRoomController.mockReturnValue(
         makeChatMessagesReturn({ connectionState: 'disconnected' })
       );
 
-      render(<ChatRoomPage />);
+      await render(<ChatRoomPage />);
 
       expect(mockUseChatRoomData).toHaveBeenCalledWith(expect.objectContaining({ polling: true }));
     });
   });
 
   describe('메시지 수정/삭제', () => {
-    it('내 메시지를 길게 누르면 수정/삭제 메뉴를 연다', () => {
-      const { getByTestId } = render(<ChatRoomPage />);
+    it('내 메시지를 길게 누르면 수정/삭제 메뉴를 연다', async () => {
+      const { getByTestId } = await render(<ChatRoomPage />);
 
-      fireEvent.press(getByTestId('content-my-message-long-press'));
+      await fireEvent.press(getByTestId('content-my-message-long-press'));
 
       expect(mockMessageActions.openMessageMenu).toHaveBeenCalledWith(
         expect.objectContaining({ messageId: 3 })
       );
     });
 
-    it('수정 중인 메시지를 입력창에 넘기고, 제출/취소를 연결한다', () => {
+    it('수정 중인 메시지를 입력창에 넘기고, 제출/취소를 연결한다', async () => {
       mockUseMessageActions.mockReturnValue({
         ...mockMessageActions,
         editingMessage: { messageId: 3, content: '원래 내용' },
       });
 
-      const { getByTestId } = render(<ChatRoomPage />);
+      const { getByTestId } = await render(<ChatRoomPage />);
 
       expect(getByTestId('chat-input-editing').props.children).toBe('원래 내용');
-      fireEvent.press(getByTestId('chat-input-submit-edit'));
+      await fireEvent.press(getByTestId('chat-input-submit-edit'));
       expect(mockMessageActions.submitEdit).toHaveBeenCalledWith('수정');
-      fireEvent.press(getByTestId('chat-input-cancel-edit'));
+      await fireEvent.press(getByTestId('chat-input-cancel-edit'));
       expect(mockMessageActions.cancelEdit).toHaveBeenCalled();
     });
 
-    it('삭제 확인 모달을 띄우고, 확인하면 삭제한다', () => {
+    it('삭제 확인 모달을 띄우고, 확인하면 삭제한다', async () => {
       mockUseMessageActions.mockReturnValue({
         ...mockMessageActions,
         isDeleteConfirmVisible: true,
       });
 
-      const { getByTestId, getByText } = render(<ChatRoomPage />);
+      const { getByTestId, getByText } = await render(<ChatRoomPage />);
 
       expect(getByText('메시지를 삭제할까요?\n상대방 화면에서도 삭제됩니다.')).toBeTruthy();
-      fireEvent.press(getByTestId('alert-modal-confirm'));
+      await fireEvent.press(getByTestId('alert-modal-confirm'));
       expect(mockMessageActions.confirmDelete).toHaveBeenCalled();
-      fireEvent.press(getByTestId('alert-modal-cancel'));
+      await fireEvent.press(getByTestId('alert-modal-cancel'));
       expect(mockMessageActions.cancelDelete).toHaveBeenCalled();
     });
 
-    it('삭제 확인 전에는 모달을 띄우지 않는다', () => {
-      const { queryByTestId } = render(<ChatRoomPage />);
+    it('삭제 확인 전에는 모달을 띄우지 않는다', async () => {
+      const { queryByTestId } = await render(<ChatRoomPage />);
 
       expect(queryByTestId('alert-modal')).toBeNull();
     });
@@ -1171,10 +1171,10 @@ describe('ChatRoomPage', () => {
       canEdit: true,
     };
 
-    it('메뉴가 열리면 누른 말풍선을 강조한 오버레이를 띄운다', () => {
+    it('메뉴가 열리면 누른 말풍선을 강조한 오버레이를 띄운다', async () => {
       mockUseMessageActions.mockReturnValue({ ...mockMessageActions, menu });
 
-      const { getByTestId } = render(<ChatRoomPage />);
+      const { getByTestId } = await render(<ChatRoomPage />);
 
       expect(getByTestId('message-action-overlay')).toBeTruthy();
       expect(getByTestId('overlay-focused-message').props.children).toBe('꾹 누른 메시지');
@@ -1182,21 +1182,21 @@ describe('ChatRoomPage', () => {
       expect(getByTestId('overlay-can-edit').props.children).toBe('true');
     });
 
-    it('오버레이의 수정·삭제·닫기를 메뉴 동작에 연결한다', () => {
+    it('오버레이의 수정·삭제·닫기를 메뉴 동작에 연결한다', async () => {
       mockUseMessageActions.mockReturnValue({ ...mockMessageActions, menu });
 
-      const { getByTestId } = render(<ChatRoomPage />);
-      fireEvent.press(getByTestId('overlay-edit'));
-      fireEvent.press(getByTestId('overlay-delete'));
-      fireEvent.press(getByTestId('overlay-close'));
+      const { getByTestId } = await render(<ChatRoomPage />);
+      await fireEvent.press(getByTestId('overlay-edit'));
+      await fireEvent.press(getByTestId('overlay-delete'));
+      await fireEvent.press(getByTestId('overlay-close'));
 
       expect(mockMessageActions.selectEdit).toHaveBeenCalled();
       expect(mockMessageActions.selectDelete).toHaveBeenCalled();
       expect(mockMessageActions.closeMenu).toHaveBeenCalled();
     });
 
-    it('메뉴가 닫혀 있으면 오버레이를 띄우지 않는다', () => {
-      const { queryByTestId } = render(<ChatRoomPage />);
+    it('메뉴가 닫혀 있으면 오버레이를 띄우지 않는다', async () => {
+      const { queryByTestId } = await render(<ChatRoomPage />);
 
       expect(queryByTestId('message-action-overlay')).toBeNull();
     });
@@ -1213,31 +1213,31 @@ describe('ChatRoomPage', () => {
       reservationPlaceName: '광산구청',
     };
 
-    it('예약된 거래에 좌표가 있으면 접힌 미니맵을 보여준다', () => {
+    it('예약된 거래에 좌표가 있으면 접힌 미니맵을 보여준다', async () => {
       mockUseChatRoomData.mockReturnValue({ data: { product: reservedProduct } });
 
-      const { getByText, queryByTestId } = render(<ChatRoomPage />);
+      const { getByText, queryByTestId } = await render(<ChatRoomPage />);
 
       expect(getByText('예약 장소 · 광산구청')).toBeTruthy();
       expect(queryByTestId('kakao-marker-map')).toBeNull();
     });
 
-    it('예약이 없으면 미니맵을 보여주지 않는다', () => {
+    it('예약이 없으면 미니맵을 보여주지 않는다', async () => {
       mockUseChatRoomData.mockReturnValue({
         data: { product: { ...reservedProduct, isReserved: false } },
       });
 
-      const { queryByTestId } = render(<ChatRoomPage />);
+      const { queryByTestId } = await render(<ChatRoomPage />);
 
       expect(queryByTestId('reservation-mini-map')).toBeNull();
     });
 
-    it('예약됐어도 좌표가 없으면 미니맵을 보여주지 않는다', () => {
+    it('예약됐어도 좌표가 없으면 미니맵을 보여주지 않는다', async () => {
       mockUseChatRoomData.mockReturnValue({
         data: { product: { ...reservedProduct, reservationLatitude: null } },
       });
 
-      const { queryByTestId } = render(<ChatRoomPage />);
+      const { queryByTestId } = await render(<ChatRoomPage />);
 
       expect(queryByTestId('reservation-mini-map')).toBeNull();
     });

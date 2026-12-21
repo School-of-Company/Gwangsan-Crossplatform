@@ -71,19 +71,19 @@ describe('useChatMessages', () => {
   });
 
   describe('초기 상태', () => {
-    it('로딩 중일 때 data가 빈 배열이다', () => {
+    it('로딩 중일 때 data가 빈 배열이다', async () => {
       mockGetChatMessages.mockReturnValue(new Promise(() => {}));
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       expect(result.current.data).toEqual([]);
       expect(result.current.isLoading).toBe(true);
     });
 
-    it('enabled가 false이면 API를 호출하지 않는다', () => {
+    it('enabled가 false이면 API를 호출하지 않는다', async () => {
       mockGetChatMessages.mockResolvedValue([]);
 
-      renderHookWithProviders(() => useChatMessages(ROOM_ID, { enabled: false }));
+      await renderHookWithProviders(() => useChatMessages(ROOM_ID, { enabled: false }));
 
       expect(mockGetChatMessages).not.toHaveBeenCalled();
     });
@@ -94,7 +94,7 @@ describe('useChatMessages', () => {
       const msg = makeServerMessage();
       mockGetChatMessages.mockResolvedValue([msg]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -106,7 +106,7 @@ describe('useChatMessages', () => {
       const otherMsg = makeServerMessage({ messageId: 2, isMine: false });
       mockGetChatMessages.mockResolvedValue([myMsg, otherMsg]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -119,7 +119,7 @@ describe('useChatMessages', () => {
       const otherMsg = makeServerMessage({ messageId: 2, isMine: false });
       mockGetChatMessages.mockResolvedValue([myMsg, otherMsg]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -132,7 +132,7 @@ describe('useChatMessages', () => {
       const earlier = makeServerMessage({ messageId: 2, createdAt: '2024-01-01T09:00:00Z' });
       mockGetChatMessages.mockResolvedValue([later, earlier]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -145,7 +145,7 @@ describe('useChatMessages', () => {
       const msg2 = makeServerMessage({ messageId: 2, createdAt: '2024-01-01T12:00:00Z' });
       mockGetChatMessages.mockResolvedValue([msg1, msg2]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -155,7 +155,7 @@ describe('useChatMessages', () => {
     it('메시지가 없으면 lastMessage가 null이다', async () => {
       mockGetChatMessages.mockResolvedValue([]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -170,7 +170,7 @@ describe('useChatMessages', () => {
       mockGetChatMessages.mockResolvedValue([serverMsg]);
       setupStoreMock([pending]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -182,7 +182,7 @@ describe('useChatMessages', () => {
       mockGetChatMessages.mockResolvedValue([]);
       setupStoreMock([pending]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -194,7 +194,7 @@ describe('useChatMessages', () => {
       mockGetChatMessages.mockResolvedValue([]);
       setupStoreMock([pending]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -211,7 +211,7 @@ describe('useChatMessages', () => {
           selector({ pendingMessages: [] }) // roomId 필터링 후 빈 배열
       );
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -227,7 +227,7 @@ describe('useChatMessages', () => {
       mockGetChatMessages.mockResolvedValue([]);
       setupStoreMock([pending]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -243,11 +243,11 @@ describe('useChatMessages', () => {
       const existing = makeServerMessage({ messageId: 1 });
       mockGetChatMessages.mockResolvedValue([existing]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       const newMsg = makeServerMessage({ messageId: 2, content: '새 메시지' });
-      act(() => {
+      await act(() => {
         result.current.addMessage(newMsg);
       });
 
@@ -260,10 +260,10 @@ describe('useChatMessages', () => {
       const existing = makeServerMessage({ messageId: 1 });
       mockGetChatMessages.mockResolvedValue([existing]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-      act(() => {
+      await act(() => {
         result.current.addMessage(existing);
       });
 
@@ -277,10 +277,10 @@ describe('useChatMessages', () => {
       const msg = makeServerMessage({ messageId: 1, checked: false });
       mockGetChatMessages.mockResolvedValue([msg]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-      act(() => {
+      await act(() => {
         result.current.updateMessage(1, (m) => ({ ...m, checked: true }));
       });
 
@@ -295,10 +295,10 @@ describe('useChatMessages', () => {
       const msg2 = makeServerMessage({ messageId: 2, checked: false });
       mockGetChatMessages.mockResolvedValue([msg1, msg2]);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-      act(() => {
+      await act(() => {
         result.current.updateMessage(1, (m) => ({ ...m, checked: true }));
       });
 
@@ -308,13 +308,13 @@ describe('useChatMessages', () => {
       });
     });
 
-    it('addMessage가 캐시가 비어있을 때 새 메시지 배열을 생성한다', () => {
+    it('addMessage가 캐시가 비어있을 때 새 메시지 배열을 생성한다', async () => {
       mockGetChatMessages.mockReturnValue(new Promise(() => {}));
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result, queryClient } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       const newMsg = makeServerMessage({ messageId: 7 });
-      act(() => {
+      await act(() => {
         result.current.addMessage(newMsg);
       });
 
@@ -324,12 +324,12 @@ describe('useChatMessages', () => {
       expect(cached).toEqual([newMsg]);
     });
 
-    it('updateMessage가 캐시가 없으면 아무 것도 하지 않는다', () => {
+    it('updateMessage가 캐시가 없으면 아무 것도 하지 않는다', async () => {
       mockGetChatMessages.mockReturnValue(new Promise(() => {}));
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result, queryClient } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
-      act(() => {
+      await act(() => {
         result.current.updateMessage(1, (m) => ({ ...m, checked: true }));
       });
 
@@ -341,12 +341,12 @@ describe('useChatMessages', () => {
       const msg = makeServerMessage({ messageId: 1 });
       mockGetChatMessages.mockResolvedValue([msg]);
 
-      const { result, queryClient } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result, queryClient } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
-      act(() => {
+      await act(() => {
         result.current.invalidateMessages();
       });
 
@@ -362,7 +362,7 @@ describe('useChatMessages', () => {
       const first = makeServerMessage({ messageId: 1, createdAt: '2024-01-01T10:00:00Z' });
       mockGetChatMessages.mockResolvedValueOnce([first]);
 
-      const hook = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const hook = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
       await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
 
       let resolveRefetch: (messages: typeof response) => void = () => {};
@@ -371,12 +371,12 @@ describe('useChatMessages', () => {
           resolveRefetch = resolve;
         })
       );
-      act(() => {
+      await act(() => {
         hook.result.current.invalidateMessages();
       });
       await waitFor(() => expect(mockGetChatMessages).toHaveBeenCalledTimes(2));
 
-      act(() => {
+      await act(() => {
         hook.result.current.addMessage(socketMessage);
       });
       await act(async () => {
@@ -436,7 +436,7 @@ describe('useChatMessages', () => {
       const error = new Error('API error');
       mockGetChatMessages.mockRejectedValue(error);
 
-      const { result } = renderHookWithProviders(() => useChatMessages(ROOM_ID));
+      const { result } = await renderHookWithProviders(() => useChatMessages(ROOM_ID));
 
       await waitFor(() => {
         expect(result.current.isError).toBe(true);

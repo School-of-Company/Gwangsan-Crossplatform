@@ -37,8 +37,8 @@ describe('useSignout', () => {
     mockClearAuthTokens.mockResolvedValue(undefined);
   });
 
-  it('초기 상태가 올바르다', () => {
-    const { result } = renderHookWithProviders(() => useSignout());
+  it('초기 상태가 올바르다', async () => {
+    const { result } = await renderHookWithProviders(() => useSignout());
 
     expect(typeof result.current.signout).toBe('function');
     expect(result.current.isLoading).toBe(false);
@@ -48,9 +48,9 @@ describe('useSignout', () => {
   it('로그아웃 성공 시 memberId 삭제 + userId 초기화 + 온보딩으로 이동한다', async () => {
     mockSignout.mockResolvedValue({ message: 'success' });
 
-    const { result } = renderHookWithProviders(() => useSignout());
+    const { result } = await renderHookWithProviders(() => useSignout());
 
-    act(() => {
+    await act(() => {
       result.current.signout();
     });
 
@@ -73,8 +73,8 @@ describe('useSignout', () => {
     useReadRoomsStore.getState().markRead(1, 10);
     mockSignout.mockResolvedValue({ message: 'ok' });
 
-    const { result } = renderHookWithProviders(() => useSignout());
-    act(() => {
+    const { result } = await renderHookWithProviders(() => useSignout());
+    await act(() => {
       result.current.signout();
     });
 
@@ -86,10 +86,10 @@ describe('useSignout', () => {
   it('로그아웃 성공 시 queryClient를 초기화한다', async () => {
     mockSignout.mockResolvedValue({ message: 'ok' });
 
-    const { result, queryClient } = renderHookWithProviders(() => useSignout());
+    const { result, queryClient } = await renderHookWithProviders(() => useSignout());
     jest.spyOn(queryClient, 'clear');
 
-    act(() => {
+    await act(() => {
       result.current.signout();
     });
 
@@ -104,9 +104,9 @@ describe('useSignout', () => {
       () => new Promise<{ message: string }>((res) => (resolve = () => res({ message: 'ok' })))
     );
 
-    const { result } = renderHookWithProviders(() => useSignout());
+    const { result } = await renderHookWithProviders(() => useSignout());
 
-    act(() => {
+    await act(() => {
       result.current.signout();
     });
 
@@ -114,7 +114,7 @@ describe('useSignout', () => {
       expect(result.current.isLoading).toBe(true);
     });
 
-    act(() => resolve());
+    await act(() => resolve());
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
@@ -141,9 +141,9 @@ describe('useSignout', () => {
     it('memberId 삭제 + userId 초기화 + 온보딩으로 이동한다', async () => {
       mockSignout.mockRejectedValue(new Error('서버 오류'));
 
-      const { result } = renderHookWithProviders(() => useSignout());
+      const { result } = await renderHookWithProviders(() => useSignout());
 
-      act(() => {
+      await act(() => {
         result.current.signout();
       });
 
@@ -157,10 +157,10 @@ describe('useSignout', () => {
     it('queryClient를 초기화한다', async () => {
       mockSignout.mockRejectedValue(new Error('fail'));
 
-      const { result, queryClient } = renderHookWithProviders(() => useSignout());
+      const { result, queryClient } = await renderHookWithProviders(() => useSignout());
       jest.spyOn(queryClient, 'clear');
 
-      act(() => {
+      await act(() => {
         result.current.signout();
       });
 

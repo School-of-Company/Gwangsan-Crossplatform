@@ -18,7 +18,7 @@ describe('useUpdateBranch', () => {
   it('성공 시 내 프로필·내 정보 쿼리를 invalidate하고 성공 Toast를 표시한다', async () => {
     mockUpdateBranch.mockResolvedValue(undefined);
 
-    const { result, queryClient } = renderHookWithProviders(() => useUpdateBranch());
+    const { result, queryClient } = await renderHookWithProviders(() => useUpdateBranch());
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     await act(async () => {
@@ -36,7 +36,7 @@ describe('useUpdateBranch', () => {
   it('실패 시 에러 메시지를 담은 에러 Toast를 표시한다', async () => {
     mockUpdateBranch.mockRejectedValue(new Error('존재하지 않는 지점입니다.'));
 
-    const { result } = renderHookWithProviders(() => useUpdateBranch());
+    const { result } = await renderHookWithProviders(() => useUpdateBranch());
 
     await act(async () => {
       result.current.mutate({ placeId: 999 });

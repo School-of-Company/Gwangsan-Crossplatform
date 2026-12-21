@@ -26,8 +26,8 @@ beforeEach(() => {
 });
 
 describe('ResetPasswordForm', () => {
-  it('title과 description을 렌더링한다', () => {
-    const { getByText } = render(
+  it('title과 description을 렌더링한다', async () => {
+    const { getByText } = await render(
       <ResetPasswordForm
         title="비밀번호 재설정"
         description="전화번호를 입력해주세요"
@@ -41,8 +41,8 @@ describe('ResetPasswordForm', () => {
     expect(getByText('자식 컴포넌트')).toBeTruthy();
   });
 
-  it('nextButtonText 기본값은 "다음"이다', () => {
-    const { getByText } = render(
+  it('nextButtonText 기본값은 "다음"이다', async () => {
+    const { getByText } = await render(
       <ResetPasswordForm title="T" description="D" onNext={jest.fn()}>
         <Text>child</Text>
       </ResetPasswordForm>
@@ -51,8 +51,8 @@ describe('ResetPasswordForm', () => {
     expect(getByText('다음')).toBeTruthy();
   });
 
-  it('nextButtonText prop을 렌더링한다', () => {
-    const { getByText } = render(
+  it('nextButtonText prop을 렌더링한다', async () => {
+    const { getByText } = await render(
       <ResetPasswordForm title="T" description="D" onNext={jest.fn()} nextButtonText="확인">
         <Text>child</Text>
       </ResetPasswordForm>
@@ -61,46 +61,46 @@ describe('ResetPasswordForm', () => {
     expect(getByText('확인')).toBeTruthy();
   });
 
-  it('onNext 버튼 클릭 시 onNext 콜백이 호출된다', () => {
+  it('onNext 버튼 클릭 시 onNext 콜백이 호출된다', async () => {
     const mockOnNext = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <ResetPasswordForm title="T" description="D" onNext={mockOnNext} nextButtonText="다음">
         <Text>child</Text>
       </ResetPasswordForm>
     );
 
-    fireEvent.press(getByText('다음'));
+    await fireEvent.press(getByText('다음'));
     expect(mockOnNext).toHaveBeenCalled();
   });
 
-  it('onBack prop이 있으면 뒤로 버튼 클릭 시 onBack이 호출된다', () => {
+  it('onBack prop이 있으면 뒤로 버튼 클릭 시 onBack이 호출된다', async () => {
     const mockOnBack = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <ResetPasswordForm title="T" description="D" onNext={jest.fn()} onBack={mockOnBack}>
         <Text>child</Text>
       </ResetPasswordForm>
     );
 
-    fireEvent.press(getByText('뒤로'));
+    await fireEvent.press(getByText('뒤로'));
     expect(mockOnBack).toHaveBeenCalled();
   });
 
-  it('onBack prop이 없으면 뒤로 버튼 클릭 시 prevStep이 호출된다', () => {
-    const { getByText } = render(
+  it('onBack prop이 없으면 뒤로 버튼 클릭 시 prevStep이 호출된다', async () => {
+    const { getByText } = await render(
       <ResetPasswordForm title="T" description="D" onNext={jest.fn()}>
         <Text>child</Text>
       </ResetPasswordForm>
     );
 
-    fireEvent.press(getByText('뒤로'));
+    await fireEvent.press(getByText('뒤로'));
     expect(mockPrevStep).toHaveBeenCalled();
   });
 
-  it('Android 플랫폼에서도 정상 렌더링된다', () => {
+  it('Android 플랫폼에서도 정상 렌더링된다', async () => {
     const original = Platform.OS;
     (Platform as any).OS = 'android';
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ResetPasswordForm title="Android" description="테스트" onNext={jest.fn()}>
         <Text>child</Text>
       </ResetPasswordForm>

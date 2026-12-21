@@ -14,43 +14,43 @@ describe('useChatAction', () => {
   const otherUserInfo = { nickname: '광산주민', id: 42 };
 
   describe('navigationHandlers', () => {
-    it('goToProfile을 호출하면 전달한 사용자 id의 프로필로 이동한다', () => {
-      const { result } = renderHookWithProviders(() => useChatAction({ otherUserInfo }));
+    it('goToProfile을 호출하면 전달한 사용자 id의 프로필로 이동한다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatAction({ otherUserInfo }));
 
-      act(() => result.current.navigationHandlers.goToProfile(7));
+      await act(() => result.current.navigationHandlers.goToProfile(7));
 
       expect(mockPush).toHaveBeenCalledWith('/profile/7');
       expect(mockPush).not.toHaveBeenCalledWith('/profile');
     });
 
-    it('goToOtherUserProfile을 호출하면 /profile/:id로 이동한다', () => {
-      const { result } = renderHookWithProviders(() => useChatAction({ otherUserInfo }));
+    it('goToOtherUserProfile을 호출하면 /profile/:id로 이동한다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatAction({ otherUserInfo }));
 
-      act(() => result.current.navigationHandlers.goToOtherUserProfile());
+      await act(() => result.current.navigationHandlers.goToOtherUserProfile());
 
       expect(mockPush).toHaveBeenCalledWith('/profile/42');
     });
 
-    it('otherUserInfo.id가 없으면 goToOtherUserProfile이 push를 호출하지 않는다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('otherUserInfo.id가 없으면 goToOtherUserProfile이 push를 호출하지 않는다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useChatAction({ otherUserInfo: { nickname: '상대방' } })
       );
 
-      act(() => result.current.navigationHandlers.goToOtherUserProfile());
+      await act(() => result.current.navigationHandlers.goToOtherUserProfile());
 
       expect(mockPush).not.toHaveBeenCalled();
     });
   });
 
   describe('formatLastMessageDate', () => {
-    it('메시지가 없으면 "대화를 시작해보세요"를 반환한다', () => {
-      const { result } = renderHookWithProviders(() => useChatAction({ otherUserInfo }));
+    it('메시지가 없으면 "대화를 시작해보세요"를 반환한다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatAction({ otherUserInfo }));
 
       expect(result.current.formatLastMessageDate([])).toBe('대화를 시작해보세요');
     });
 
-    it('메시지가 있으면 마지막 메시지의 날짜를 포맷해 반환한다', () => {
-      const { result } = renderHookWithProviders(() => useChatAction({ otherUserInfo }));
+    it('메시지가 있으면 마지막 메시지의 날짜를 포맷해 반환한다', async () => {
+      const { result } = await renderHookWithProviders(() => useChatAction({ otherUserInfo }));
 
       const messages = [
         { createdAt: '2026-01-01T10:00:00Z' },

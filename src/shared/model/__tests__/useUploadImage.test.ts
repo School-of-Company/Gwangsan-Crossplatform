@@ -22,7 +22,7 @@ describe('useUploadImage', () => {
     const mockResult = { imageId: 1, imageUrl: 'https://cdn.example.com/img.jpg' };
     mockUploadImage.mockResolvedValue(mockResult);
 
-    const { result } = renderHookWithProviders(() => useUploadImage());
+    const { result } = await renderHookWithProviders(() => useUploadImage());
 
     await act(async () => {
       result.current.mutate('file:///local/photo.jpg');
@@ -35,7 +35,7 @@ describe('useUploadImage', () => {
   it('업로드 성공 시 성공 Toast를 표시한다', async () => {
     mockUploadImage.mockResolvedValue({ imageId: 1, imageUrl: '' });
 
-    const { result } = renderHookWithProviders(() => useUploadImage());
+    const { result } = await renderHookWithProviders(() => useUploadImage());
 
     await act(async () => {
       result.current.mutate('file:///local/photo.jpg');
@@ -50,7 +50,7 @@ describe('useUploadImage', () => {
   it('업로드 실패 시 에러 Toast를 표시한다', async () => {
     mockUploadImage.mockRejectedValue(new Error('업로드 오류'));
 
-    const { result } = renderHookWithProviders(() => useUploadImage());
+    const { result } = await renderHookWithProviders(() => useUploadImage());
 
     await act(async () => {
       result.current.mutate('file:///local/photo.jpg');
@@ -65,7 +65,7 @@ describe('useUploadImage', () => {
   it('에러 메시지가 없으면 기본 메시지를 표시한다', async () => {
     mockUploadImage.mockRejectedValue(new Error(''));
 
-    const { result } = renderHookWithProviders(() => useUploadImage());
+    const { result } = await renderHookWithProviders(() => useUploadImage());
 
     await act(async () => {
       result.current.mutate('file:///local/photo.jpg');
@@ -84,7 +84,7 @@ describe('useUploadImage', () => {
     mockUploadImage.mockResolvedValueOnce({ imageId: 1, imageUrl: 'https://x/a.jpg' });
     mockUploadImage.mockRejectedValueOnce(new Error('fail'));
 
-    const { result } = renderHookWithProviders(() => useUploadImage({ showToast: false }));
+    const { result } = await renderHookWithProviders(() => useUploadImage({ showToast: false }));
 
     await act(async () => {
       await result.current.mutateAsync('file://a.jpg');

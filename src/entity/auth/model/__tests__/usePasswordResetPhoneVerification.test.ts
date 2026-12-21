@@ -27,8 +27,8 @@ afterEach(() => {
 });
 
 describe('usePasswordResetPhoneVerification', () => {
-  it('initialPhoneNumber와 initialVerificationCode를 usePhoneVerification에 전달한다', () => {
-    const { result } = renderHook(() =>
+  it('initialPhoneNumber와 initialVerificationCode를 usePhoneVerification에 전달한다', async () => {
+    const { result } = await renderHook(() =>
       usePasswordResetPhoneVerification({
         initialPhoneNumber: '01099998888',
         initialVerificationCode: '654321',
@@ -41,8 +41,8 @@ describe('usePasswordResetPhoneVerification', () => {
     expect(typeof result.current.verifyCode).toBe('function');
   });
 
-  it('기본값으로 초기화된다', () => {
-    const { result } = renderHook(() => usePasswordResetPhoneVerification({}));
+  it('기본값으로 초기화된다', async () => {
+    const { result } = await renderHook(() => usePasswordResetPhoneVerification({}));
 
     expect(result.current.phoneNumber).toBe('');
     expect(result.current.verificationCode).toBe('');
@@ -52,11 +52,11 @@ describe('usePasswordResetPhoneVerification', () => {
     mockSend.mockResolvedValue(undefined);
     mockVerify.mockResolvedValue({});
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       usePasswordResetPhoneVerification({ initialPhoneNumber: '01012345678' })
     );
 
-    act(() => {
+    await act(() => {
       result.current.handlePhoneChange('01012345678');
     });
 
@@ -64,7 +64,7 @@ describe('usePasswordResetPhoneVerification', () => {
       await result.current.requestVerification();
     });
 
-    act(() => {
+    await act(() => {
       result.current.handleVerificationChange('123456');
     });
 

@@ -49,32 +49,32 @@ describe('useTradeHandlers', () => {
   const otherUserInfo = { nickname: '상대방', id: 42 };
 
   describe('hasTradeRequest', () => {
-    it('product.createdAt이 있으면 hasTradeRequest가 true이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('product.createdAt이 있으면 hasTradeRequest가 true이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
       expect(result.current.hasTradeRequest).toBe(true);
     });
 
-    it('product.createdAt이 null이면 hasTradeRequest가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('product.createdAt이 null이면 hasTradeRequest가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData({ createdAt: null }), otherUserInfo })
       );
 
       expect(result.current.hasTradeRequest).toBe(false);
     });
 
-    it('product가 null이면 hasTradeRequest가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('product가 null이면 hasTradeRequest가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: { product: null }, otherUserInfo })
       );
 
       expect(result.current.hasTradeRequest).toBe(false);
     });
 
-    it('roomData가 null이면 hasTradeRequest가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('roomData가 null이면 hasTradeRequest가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: null, otherUserInfo })
       );
 
@@ -83,8 +83,8 @@ describe('useTradeHandlers', () => {
   });
 
   describe('shouldShowButtons', () => {
-    it('hasTradeRequest=true, isCompletable=true이면 shouldShowButtons가 true이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('hasTradeRequest=true, isCompletable=true이면 shouldShowButtons가 true이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: true }),
@@ -95,8 +95,8 @@ describe('useTradeHandlers', () => {
       expect(result.current.shouldShowButtons).toBe(true);
     });
 
-    it('isCompletable=false이면 shouldShowButtons가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('isCompletable=false이면 shouldShowButtons가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false }),
@@ -107,8 +107,8 @@ describe('useTradeHandlers', () => {
       expect(result.current.shouldShowButtons).toBe(false);
     });
 
-    it('createdAt이 null이면 shouldShowButtons가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('createdAt이 null이면 shouldShowButtons가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData({ createdAt: null }), otherUserInfo })
       );
 
@@ -117,8 +117,8 @@ describe('useTradeHandlers', () => {
   });
 
   describe('canWithdrawTradeRequest', () => {
-    it('hasTradeRequest=true, isCompletable=false이면 canWithdrawTradeRequest가 true이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('hasTradeRequest=true, isCompletable=false이면 canWithdrawTradeRequest가 true이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false }),
@@ -129,8 +129,8 @@ describe('useTradeHandlers', () => {
       expect(result.current.canWithdrawTradeRequest).toBe(true);
     });
 
-    it('isCompletable=true이면 canWithdrawTradeRequest가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('isCompletable=true이면 canWithdrawTradeRequest가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: true }),
@@ -141,8 +141,8 @@ describe('useTradeHandlers', () => {
       expect(result.current.canWithdrawTradeRequest).toBe(false);
     });
 
-    it('createdAt이 null이면 canWithdrawTradeRequest가 false이다', () => {
-      const { result } = renderHookWithProviders(() =>
+    it('createdAt이 null이면 canWithdrawTradeRequest가 false이다', async () => {
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ createdAt: null, isCompletable: false }),
@@ -158,7 +158,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 requestTrade를 호출하고 성공 Toast를 표시한다', async () => {
       mockRequestTrade.mockResolvedValue({});
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -178,7 +178,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 광산 잔액이 바로 반영되도록 내 프로필 쿼리를 invalidate한다(#785)', async () => {
       mockRequestTrade.mockResolvedValue({});
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
@@ -195,7 +195,7 @@ describe('useTradeHandlers', () => {
     it('실패 시 내 프로필 쿼리를 invalidate하지 않는다', async () => {
       mockRequestTrade.mockRejectedValue(new Error('실패'));
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
       const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
@@ -212,7 +212,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 chatRoomData 캐시를 isCompleted=true, isCompletable=false로 즉시 업데이트한다', async () => {
       mockRequestTrade.mockResolvedValue({});
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -235,7 +235,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 서버가 지급할 수 있는 광산 잔액을 다시 받아오도록 myProfile 캐시를 무효화한다(#778)', async () => {
       mockRequestTrade.mockResolvedValue({});
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -253,7 +253,7 @@ describe('useTradeHandlers', () => {
     it('실패 시 캐시를 변경하지 않는다', async () => {
       mockRequestTrade.mockRejectedValue(new Error('수락 실패'));
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -276,7 +276,7 @@ describe('useTradeHandlers', () => {
     it('실패 시 에러 Toast를 표시한다', async () => {
       mockRequestTrade.mockRejectedValue(new Error('수락 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -290,7 +290,7 @@ describe('useTradeHandlers', () => {
     });
 
     it('otherUserInfo.id가 없으면 requestTrade를 호출하지 않고 에러 Toast를 표시한다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData(),
@@ -309,7 +309,7 @@ describe('useTradeHandlers', () => {
     });
 
     it('productId가 없으면 requestTrade를 호출하지 않는다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: { product: null }, otherUserInfo })
       );
 
@@ -323,7 +323,7 @@ describe('useTradeHandlers', () => {
     it('상대가 보낸 대기 요청을 확정하는 경우에는 채팅방을 다시 조회하지 않는다', async () => {
       mockRequestTrade.mockResolvedValue({});
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -341,7 +341,7 @@ describe('useTradeHandlers', () => {
         messages: [],
       });
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ createdAt: null }),
@@ -371,7 +371,7 @@ describe('useTradeHandlers', () => {
         messages: [],
       });
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ createdAt: null }),
@@ -402,7 +402,7 @@ describe('useTradeHandlers', () => {
       mockRequestTrade.mockResolvedValue({});
       mockGetChatRoomData.mockRejectedValue(new Error('조회 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false }),
@@ -428,12 +428,12 @@ describe('useTradeHandlers', () => {
         })
       );
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
       let first: Promise<void> = Promise.resolve();
-      act(() => {
+      await act(() => {
         first = result.current.handleTradeAccept();
         void result.current.handleTradeAccept();
       });
@@ -452,7 +452,7 @@ describe('useTradeHandlers', () => {
     it('실패한 뒤에는 잠금이 풀려 다시 시도할 수 있다', async () => {
       mockRequestTrade.mockRejectedValueOnce(new Error('수락 실패')).mockResolvedValueOnce({});
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -474,7 +474,7 @@ describe('useTradeHandlers', () => {
     const staleCreatedAt = new Date(Date.now() - (ONE_DAY_MS + 60 * 60 * 1000)).toISOString();
 
     it('내가 보낸 대기중 요청이 없으면 API 호출 없이 true를 반환한다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: true }),
@@ -491,7 +491,7 @@ describe('useTradeHandlers', () => {
     });
 
     it('대기중 요청을 보낸지 하루가 안 지났으면 안내 Toast만 띄우고 false를 반환한다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false, createdAt: recentCreatedAt }),
@@ -512,7 +512,7 @@ describe('useTradeHandlers', () => {
     it('대기중 요청을 보낸지 하루가 지났으면 취소 안내 없이 내부적으로 withdrawTrade를 호출하고 true를 반환한다', async () => {
       mockWithdrawTrade.mockResolvedValue(undefined);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false, createdAt: staleCreatedAt }),
@@ -535,7 +535,7 @@ describe('useTradeHandlers', () => {
       let resolveWithdraw!: () => void;
       mockWithdrawTrade.mockReturnValue(new Promise<void>((r) => (resolveWithdraw = r)));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false, createdAt: staleCreatedAt }),
@@ -545,7 +545,7 @@ describe('useTradeHandlers', () => {
 
       let first!: Promise<boolean>;
       let second!: Promise<boolean>;
-      act(() => {
+      await act(() => {
         first = result.current.handleTradeRequestButtonPress();
         second = result.current.handleTradeRequestButtonPress();
       });
@@ -562,7 +562,7 @@ describe('useTradeHandlers', () => {
     it('하루가 지나 재요청할 때 성공 시 chatRoomData 캐시를 createdAt=null, isCompletable=true로 즉시 업데이트한다', async () => {
       mockWithdrawTrade.mockResolvedValue(undefined);
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false, createdAt: staleCreatedAt }),
@@ -589,7 +589,7 @@ describe('useTradeHandlers', () => {
     it('withdrawTrade 실패 시 에러 Toast를 표시하고 false를 반환한다', async () => {
       mockWithdrawTrade.mockRejectedValue(new Error('취소 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false, createdAt: staleCreatedAt }),
@@ -607,7 +607,7 @@ describe('useTradeHandlers', () => {
     });
 
     it('otherUserInfo.id가 없으면 withdrawTrade를 호출하지 않고 false를 반환하며 에러 Toast를 표시한다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({
           roomId: 1,
           roomData: makeRoomData({ isCompletable: false, createdAt: staleCreatedAt }),
@@ -631,7 +631,7 @@ describe('useTradeHandlers', () => {
       let resolve: () => void = () => undefined;
       mockMakeReservation.mockReturnValue(new Promise<void>((r) => (resolve = r)));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -652,7 +652,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 전달받은 좌표로 makeReservation을 호출하고 성공 Toast를 표시한다', async () => {
       mockMakeReservation.mockResolvedValue(undefined);
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -680,7 +680,7 @@ describe('useTradeHandlers', () => {
     it('실패 시 에러 Toast를 표시한다', async () => {
       mockMakeReservation.mockRejectedValue(new Error('예약 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -696,7 +696,7 @@ describe('useTradeHandlers', () => {
     it('실패 시 에러를 다시 throw한다', async () => {
       mockMakeReservation.mockRejectedValue(new Error('예약 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -710,7 +710,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 캐시된 product에 예약 정보를 갱신한다', async () => {
       mockMakeReservation.mockResolvedValue(undefined);
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -734,10 +734,36 @@ describe('useTradeHandlers', () => {
       expect(cached?.product.reservationLongitude).toBe(126.85);
     });
 
+    it('일시 없이 예약하면 scheduledAt 없이 요청하고 캐시의 일시를 null로 둔다', async () => {
+      mockMakeReservation.mockResolvedValue(undefined);
+
+      const { result, queryClient } = await renderHookWithProviders(() =>
+        useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
+      );
+      queryClient.setQueryData(['chatRoomData', 1], {
+        product: { id: 1, isReserved: false },
+      });
+
+      await act(async () => {
+        await result.current.handleReservation({ ...reservationInput, scheduledAt: undefined });
+      });
+
+      expect(mockMakeReservation.mock.calls[0][0].scheduledAt).toBeUndefined();
+      // axios는 JSON.stringify로 보내므로 undefined 필드는 body에서 빠진다
+      expect(JSON.stringify(mockMakeReservation.mock.calls[0][0])).not.toContain('scheduledAt');
+      const cached = queryClient.getQueryData<{ product: Record<string, unknown> }>([
+        'chatRoomData',
+        1,
+      ]);
+      expect(cached?.product.isReserved).toBe(true);
+      expect(cached?.product.reservationScheduledAt).toBeNull();
+      expect(cached?.product.reservationPlaceName).toBe(reservationInput.placeName);
+    });
+
     it('실패 시 캐시된 product.isReserved를 갱신하지 않는다', async () => {
       mockMakeReservation.mockRejectedValue(new Error('예약 실패'));
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -757,7 +783,7 @@ describe('useTradeHandlers', () => {
     });
 
     it('productId가 없으면 makeReservation을 호출하지 않는다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: { product: null }, otherUserInfo })
       );
 
@@ -773,7 +799,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 cancelReservation을 호출하고 성공 Toast를 표시한다', async () => {
       mockCancelReservation.mockResolvedValue({});
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -791,7 +817,7 @@ describe('useTradeHandlers', () => {
       let resolve: (v: object) => void = () => undefined;
       mockCancelReservation.mockReturnValue(new Promise<object>((r) => (resolve = r)));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -812,7 +838,7 @@ describe('useTradeHandlers', () => {
     it('실패 시 에러 Toast를 표시한다', async () => {
       mockCancelReservation.mockRejectedValue(new Error('취소 실패'));
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -828,7 +854,7 @@ describe('useTradeHandlers', () => {
     it('성공 시 캐시된 예약 정보를 초기화한다', async () => {
       mockCancelReservation.mockResolvedValue({});
 
-      const { result, queryClient } = renderHookWithProviders(() =>
+      const { result, queryClient } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -861,7 +887,7 @@ describe('useTradeHandlers', () => {
     });
 
     it('productId가 없으면 cancelReservation을 호출하지 않는다', async () => {
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: { product: null }, otherUserInfo })
       );
 
@@ -875,7 +901,7 @@ describe('useTradeHandlers', () => {
     it('non-Error 실패 시 알 수 없는 오류 메시지를 표시한다', async () => {
       mockCancelReservation.mockRejectedValue('string error');
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -896,7 +922,7 @@ describe('useTradeHandlers', () => {
     it('handleTradeAccept non-Error 실패 시 알 수 없는 오류 메시지를 표시한다', async () => {
       mockRequestTrade.mockRejectedValue('string error');
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 
@@ -915,7 +941,7 @@ describe('useTradeHandlers', () => {
     it('handleReservation non-Error 실패 시 알 수 없는 오류 메시지를 표시한다', async () => {
       mockMakeReservation.mockRejectedValue('string error');
 
-      const { result } = renderHookWithProviders(() =>
+      const { result } = await renderHookWithProviders(() =>
         useTradeHandlers({ roomId: 1, roomData: makeRoomData(), otherUserInfo })
       );
 

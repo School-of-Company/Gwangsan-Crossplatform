@@ -20,7 +20,8 @@ interface UseTradeHandlersParams {
 }
 
 export interface ReservationInput {
-  readonly scheduledAt: string;
+  // 약속 일시는 정하지 않을 수 있다
+  readonly scheduledAt?: string;
   readonly placeName: string;
   readonly address: string;
   readonly latitude: number;
@@ -218,7 +219,7 @@ export const useTradeHandlers = ({
 
         patchProduct({
           isReserved: true,
-          reservationScheduledAt: scheduledAt,
+          reservationScheduledAt: scheduledAt ?? null,
           reservationPlaceName: placeName,
           reservationAddress: address,
           reservationLatitude: latitude,

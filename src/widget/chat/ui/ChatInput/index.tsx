@@ -6,6 +6,7 @@ import { useChatInput } from '../../model/useChatInput';
 import { ImagePreview } from '../ImagePreview';
 import type { EditingMessage } from '../../model/useMessageActions';
 import { useThemeColors } from '~/shared/lib/theme';
+import { CHAT_MESSAGE_MAX_LENGTH } from '../../lib/chatMessageLimit';
 
 interface ChatInputProps {
   onSendMessage: (
@@ -92,6 +93,7 @@ const ChatInputComponent = ({
             value={chatInput.textMessage}
             onChangeText={chatInput.updateMessage}
             placeholder="채팅을 입력해주세요"
+            maxLength={CHAT_MESSAGE_MAX_LENGTH}
             placeholderTextColor={colors['gray-400']}
             className="body4 max-h-[120px] min-h-[48px] flex-1 px-4 py-3 text-gray-900"
             multiline
