@@ -17,6 +17,7 @@ import { getModeLabel, getTypeLabel } from '~/widget/write';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import Toast from 'react-native-toast-message';
+import { AxiosError } from 'axios';
 import { ProductType } from '~/shared/types/type';
 import { ModeType } from '~/shared/types/mode';
 import { useEditPost, useGetItem } from '~/entity/post';
@@ -186,6 +187,16 @@ const ItemFormPage = () => {
       });
     } catch (error) {
       logger.error('ItemForm submit failed', error);
+      // 수정 화면에 있는 동안 예약·거래 완료되면 서버가 409로 거절한다. 안내 토스트는 useEditPost가
+      // 띄우고, 더 고칠 수 없으니 상세로 돌려보낸다
+      if (id && error instanceof AxiosError && error.response?.status === 409) {
+        allowLeave();
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace({ pathname: '/main' });
+        }
+      }
     } finally {
       setIsSubmitting(false);
     }
