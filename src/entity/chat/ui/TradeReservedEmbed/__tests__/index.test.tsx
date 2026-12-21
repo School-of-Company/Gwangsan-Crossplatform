@@ -32,6 +32,16 @@ describe('TradeReservedEmbed', () => {
     expect(getByTestId('trade-reservation-detail').props.children).toContain('상무역 2번 출구');
   });
 
+  it('예약 일시 없이 장소만 있으면 "일시 미정"과 장소를 보여준다', async () => {
+    const { getByTestId } = await render(
+      <TradeReservedEmbed scheduledAt={null} placeName="상무역 2번 출구" />
+    );
+
+    expect(getByTestId('trade-reservation-detail').props.children).toBe(
+      '일시 미정 · 상무역 2번 출구'
+    );
+  });
+
   it('예약 일시 형식이 올바르지 않으면 원본 문자열을 그대로 보여준다', async () => {
     const { getByTestId } = await render(<TradeReservedEmbed scheduledAt="invalid-date-string" />);
 

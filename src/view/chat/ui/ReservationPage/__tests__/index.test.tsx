@@ -320,6 +320,56 @@ describe('ReservationPage', () => {
       expect(mockHandleReservation).not.toHaveBeenCalled();
     });
 
+    it('날짜만 고르고 시간을 비우면 안내를 보여주고 호출되지 않는다', async () => {
+      mockStore(
+        makeLocationStoreReturn({
+          latitude: 37.1,
+          longitude: 126.9,
+          address: '주소',
+          placeName: '장소',
+        })
+      );
+      const { getByText, getAllByText, getByTestId, queryByTestId } = await render(
+        <ReservationPage />
+      );
+      expect(queryByTestId('reservation-schedule-incomplete')).toBeNull();
+
+      await fireEvent.press(getByText('날짜를 선택해주세요'));
+      await fireEvent.press(getByTestId('calendar-sheet-select'));
+
+      expect(getByTestId('reservation-schedule-incomplete')).toBeTruthy();
+      await pressReserveButton(getAllByText);
+      expect(mockHandleReservation).not.toHaveBeenCalled();
+    });
+
+    it('날짜·시간을 지우면 다시 일시 없이 예약할 수 있다', async () => {
+      mockStore(
+        makeLocationStoreReturn({
+          latitude: 37.1,
+          longitude: 126.9,
+          address: '주소',
+          placeName: '장소',
+        })
+      );
+      const { getByText, getAllByText, getByTestId, queryByTestId } = await render(
+        <ReservationPage />
+      );
+      expect(queryByTestId('reservation-clear-schedule')).toBeNull();
+
+      await fireEvent.press(getByText('날짜를 선택해주세요'));
+      await fireEvent.press(getByTestId('calendar-sheet-select'));
+      await fireEvent.press(getByTestId('reservation-clear-schedule'));
+
+      expect(getByText('날짜를 선택해주세요')).toBeTruthy();
+      expect(queryByTestId('reservation-schedule-incomplete')).toBeNull();
+      await pressReserveButton(getAllByText);
+      await waitFor(() =>
+        expect(mockHandleReservation).toHaveBeenCalledWith(
+          expect.objectContaining({ scheduledAt: undefined, placeName: '장소' })
+        )
+      );
+    });
+
     it('날짜/시간만 있고 장소가 없으면 호출되지 않는다', async () => {
       const { getByText, getAllByText, getByTestId } = await render(<ReservationPage />);
 
@@ -393,6 +443,23 @@ describe('ReservationPage', () => {
       );
 
       await waitFor(() => expect(mockResetLocation).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(mockRouterBack).toHaveBeenCalledTimes(1));
+    });
+
+    it('날짜·시간 없이 장소만 있으면 scheduledAt 없이 예약한다', async () => {
+      const { getAllByText } = await render(<ReservationPage />);
+
+      await pressReserveButton(getAllByText);
+
+      await waitFor(() =>
+        expect(mockHandleReservation).toHaveBeenCalledWith({
+          scheduledAt: undefined,
+          placeName: '스타벅스',
+          address: '광산구 어딘가',
+          latitude: 37.1234,
+          longitude: 126.9876,
+        })
+      );
       await waitFor(() => expect(mockRouterBack).toHaveBeenCalledTimes(1));
     });
 
