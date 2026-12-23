@@ -46,8 +46,13 @@ const ItemFormPage = () => {
   const { data: postData, isLoading, error, refetch: refetchPost } = useGetItem(id);
   const editPostMutation = useEditPost();
 
+  // 저장 실패 뒤 상세 쿼리가 다시 받아져도 사용자가 고친 값을 서버 값으로 덮어쓰지 않도록 한 번만 채운다
+  const isFormFilledRef = useRef(false);
+
   useEffect(() => {
     if (postData) {
+      if (isFormFilledRef.current) return;
+      isFormFilledRef.current = true;
       /* eslint-disable react-hooks/set-state-in-effect */
       setType(postData.type as ProductType);
       setMode(postData.mode as ModeType);
@@ -187,9 +192,12 @@ const ItemFormPage = () => {
       });
     } catch (error) {
       logger.error('ItemForm submit failed', error);
-      // 수정 화면에 있는 동안 예약·거래 완료되면 서버가 409로 거절한다. 안내 토스트는 useEditPost가
-      // 띄우고, 더 고칠 수 없으니 상세로 돌려보낸다
+      // 409는 예약·거래 완료된 글이거나, 거래완료 요청 대기 중에 가격·유형을 바꾼 경우다. 안내 토스트는
+      // useEditPost가 띄운다. 예약·완료면 더 고칠 수 없으니 상세로 돌려보내고, 아니면 입력을 남겨
+      // 가격·유형만 되돌려 다시 저장할 수 있게 한다
       if (id && error instanceof AxiosError && error.response?.status === 409) {
+        const { data: latest } = await refetchPost();
+        if (latest && !latest.isReserved && !latest.isCompleted) return;
         allowLeave();
         if (router.canGoBack()) {
           router.back();

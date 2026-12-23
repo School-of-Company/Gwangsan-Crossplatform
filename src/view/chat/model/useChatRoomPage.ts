@@ -293,6 +293,7 @@ export const useChatRoomPage = () => {
     handleTradeAccept,
     handleCancelReservation,
     hasTradeRequest,
+    canConfirmTradeRequest: Boolean(shouldShowButtons),
     canWithdrawTradeRequest,
     isCompletingTrade,
     handleOpenReservationConfirm,
