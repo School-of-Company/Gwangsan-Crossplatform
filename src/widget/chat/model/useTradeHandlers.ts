@@ -120,6 +120,8 @@ export const useTradeHandlers = ({
           text1: '거래가 완료되었습니다!',
         });
       } else {
+        // 버튼이 곧바로 "요청함"으로 바뀌어야 재탭(서버: 이미 요청함 오류)을 막을 수 있다
+        patchProduct({ createdAt: new Date().toISOString(), isCompletable: false });
         Toast.show({
           type: 'info',
           text1: '거래완료 요청을 보냈어요',

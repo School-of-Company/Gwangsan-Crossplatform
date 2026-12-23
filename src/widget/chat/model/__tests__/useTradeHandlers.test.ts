@@ -396,6 +396,9 @@ describe('useTradeHandlers', () => {
         1,
       ]);
       expect(cached?.product.isCompleted).toBe(false);
+      // 버튼이 바로 "요청함"으로 바뀌도록 내 대기 요청 상태로 표시한다
+      expect(typeof cached?.product.createdAt).toBe('string');
+      expect(cached?.product.isCompletable).toBe(false);
     });
 
     it('다시 조회에 실패하면 완료로 단정하지 않고 요청 안내 Toast를 표시한다', async () => {

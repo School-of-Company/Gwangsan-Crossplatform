@@ -58,6 +58,7 @@ export default function ChatRoomPage() {
     handleTradeAccept,
     handleCancelReservation,
     hasTradeRequest,
+    canConfirmTradeRequest,
     canWithdrawTradeRequest,
     isCompletingTrade,
     handleOpenReservationConfirm,
@@ -110,6 +111,18 @@ export default function ChatRoomPage() {
 
   const shouldShowTopTradeControl = menuConfig.shouldShowMenuButton && !isTradeCompleted;
 
+  const renderTradeCompleteButton = (testID: string) => (
+    <TouchableOpacity
+      testID={testID}
+      onPress={handleTradeAccept}
+      disabled={isCompletingTrade}
+      className={`shrink-0 rounded-lg px-5 py-2.5 ${
+        isCompletingTrade ? 'bg-disabled' : 'bg-main-500'
+      }`}>
+      <Text className="text-label font-medium text-white">거래완료</Text>
+    </TouchableOpacity>
+  );
+
   const renderTopTradeControl = () =>
     canManageReservation ? (
       <View className="flex-row items-center gap-2">
@@ -121,18 +134,21 @@ export default function ChatRoomPage() {
             {isReserved ? '예약 취소' : '예약하기'}
           </Text>
         </TouchableOpacity>
-        {isReserved && (
-          <TouchableOpacity
-            testID="trade-complete-button"
-            onPress={handleTradeAccept}
-            disabled={isCompletingTrade}
-            className={`shrink-0 rounded-lg px-5 py-2.5 ${
-              isCompletingTrade ? 'bg-disabled' : 'bg-main-500'
-            }`}>
-            <Text className="text-label font-medium text-white">거래완료</Text>
-          </TouchableOpacity>
-        )}
+        {isReserved &&
+          (canWithdrawTradeRequest ? (
+            // 거래 완료는 양쪽 동의가 필요해, 작성자가 먼저 누르면 상대 확인을 기다린다
+            <View
+              testID="trade-complete-requested"
+              className="shrink-0 rounded-lg bg-disabled px-5 py-2.5">
+              <Text className="text-label font-medium text-gray-500">요청함</Text>
+            </View>
+          ) : (
+            renderTradeCompleteButton('trade-complete-button')
+          ))}
       </View>
+    ) : canConfirmTradeRequest ? (
+      // 작성자가 보낸 거래완료 요청은 예약 여부와 관계없이 상대가 여기서 확정한다
+      renderTradeCompleteButton('trade-confirm-button')
     ) : isReserved ? null : (
       <TouchableOpacity
         testID="trade-request-button"

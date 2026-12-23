@@ -682,6 +682,100 @@ describe('ChatRoomPage', () => {
     expect(queryByTestId('trade-complete-button')).toBeNull();
   });
 
+  describe('거래 완료 양측 동의', () => {
+    it('작성자가 보낸 거래완료 요청이 대기 중이면 거래완료 대신 "요청함"이 보인다', async () => {
+      const mockHandleTradeAccept = jest.fn();
+      mockUseTradeHandlers.mockReturnValue(
+        makeTradeHandlersReturn({
+          handleTradeAccept: mockHandleTradeAccept,
+          hasTradeRequest: true,
+          canWithdrawTradeRequest: true,
+        })
+      );
+      mockUseChatRoomData.mockReturnValue({
+        data: { product: { id: 1, isCompleted: false, isAuthor: true, isReserved: true } },
+      });
+
+      const { getByTestId, queryByTestId } = await render(<ChatRoomPage />);
+
+      expect(getByTestId('trade-complete-requested')).toHaveTextContent('요청함');
+      expect(queryByTestId('trade-complete-button')).toBeNull();
+      expect(getByTestId('trade-seller-button')).toHaveTextContent('예약 취소');
+    });
+
+    it('상대가 보낸 요청이 있으면 작성자에게는 거래완료 버튼이 그대로 보인다', async () => {
+      mockUseTradeHandlers.mockReturnValue(
+        makeTradeHandlersReturn({ hasTradeRequest: true, shouldShowButtons: true })
+      );
+      mockUseChatRoomData.mockReturnValue({
+        data: { product: { id: 1, isCompleted: false, isAuthor: true, isReserved: true } },
+      });
+
+      const { getByTestId, queryByTestId } = await render(<ChatRoomPage />);
+
+      expect(getByTestId('trade-complete-button')).toHaveTextContent('거래완료');
+      expect(queryByTestId('trade-complete-requested')).toBeNull();
+    });
+
+    it.each([
+      ['예약 중', true],
+      ['예약 전', false],
+    ])(
+      '%s 작성자가 보낸 거래완료 요청을 상대방이 거래완료 버튼으로 확정한다',
+      async (_label, isReserved) => {
+        const mockHandleTradeAccept = jest.fn();
+        mockUseTradeHandlers.mockReturnValue(
+          makeTradeHandlersReturn({
+            handleTradeAccept: mockHandleTradeAccept,
+            hasTradeRequest: true,
+            shouldShowButtons: true,
+          })
+        );
+        mockUseChatRoomData.mockReturnValue({
+          data: { product: { id: 1, isCompleted: false, isAuthor: false, isReserved } },
+        });
+
+        const { getByTestId, queryByTestId } = await render(<ChatRoomPage />);
+
+        expect(queryByTestId('trade-request-button')).toBeNull();
+        const confirmButton = getByTestId('trade-confirm-button');
+        expect(confirmButton).toHaveTextContent('거래완료');
+
+        await fireEvent.press(confirmButton);
+
+        expect(mockHandleTradeAccept).toHaveBeenCalledTimes(1);
+      }
+    );
+
+    it('확정 처리 중에는 상대방의 거래완료 버튼이 비활성화된다', async () => {
+      mockUseTradeHandlers.mockReturnValue(
+        makeTradeHandlersReturn({
+          hasTradeRequest: true,
+          shouldShowButtons: true,
+          isCompletingTrade: true,
+        })
+      );
+      mockUseChatRoomData.mockReturnValue({
+        data: { product: { id: 1, isCompleted: false, isAuthor: false, isReserved: true } },
+      });
+
+      const { getByTestId } = await render(<ChatRoomPage />);
+
+      expect(getByTestId('trade-confirm-button')).toBeDisabled();
+    });
+
+    it('예약 중이고 대기 요청이 없으면 상대방에게는 거래 버튼이 없다', async () => {
+      mockUseChatRoomData.mockReturnValue({
+        data: { product: { id: 1, isCompleted: false, isAuthor: false, isReserved: true } },
+      });
+
+      const { queryByTestId } = await render(<ChatRoomPage />);
+
+      expect(queryByTestId('trade-confirm-button')).toBeNull();
+      expect(queryByTestId('trade-request-button')).toBeNull();
+    });
+  });
+
   it('상대방은 이미 거래를 요청했다면 거래요청 버튼이 비활성화된다', async () => {
     mockUseTradeHandlers.mockReturnValue(makeTradeHandlersReturn({ hasTradeRequest: true }));
     mockUseChatRoomData.mockReturnValue({
