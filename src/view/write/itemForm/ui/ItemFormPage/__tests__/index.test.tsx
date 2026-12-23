@@ -482,9 +482,20 @@ describe('ItemFormPage', () => {
       await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/main' }));
     });
 
+    const make409 = (message: string) =>
+      new AxiosError(message, 'ERR_BAD_REQUEST', undefined, null, {
+        status: 409,
+        data: { status: 409, message },
+        statusText: '',
+        headers: {},
+        config: { headers: {} } as any,
+      });
+
     it('수정 중에 예약·거래 완료돼 서버가 409로 거절하면 안내 후 상세로 돌아간다', async () => {
       mockUseLocalSearchParams.mockReturnValue({ id: '5' });
-      mockGetItem.mockResolvedValue(makePostDetail());
+      mockGetItem
+        .mockResolvedValueOnce(makePostDetail())
+        .mockResolvedValue(makePostDetail({ isReserved: true }));
       const message = '예약 중이거나 거래가 완료된 게시글은 수정할 수 없습니다.';
       mockEditPost.mockRejectedValue(
         new AxiosError(message, 'ERR_BAD_REQUEST', undefined, null, {
@@ -505,6 +516,33 @@ describe('ItemFormPage', () => {
       expect(Toast.show).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'error', text1: '수정 실패', text2: message })
       );
+    });
+
+    it('거래완료 요청 대기 중 가격 변경이 409로 거절되면 화면에 남고 입력한 값을 유지한다', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: '5' });
+      mockGetItem.mockResolvedValue(makePostDetail());
+      const message = '예약 중이거나 거래 완료 요청·완료된 게시글은 수정할 수 없습니다.';
+      mockEditPost.mockRejectedValue(make409(message));
+
+      const { findByText, getByText, getByPlaceholderText } = await renderWithProviders(
+        <ItemFormPage />
+      );
+      await findByText('수정하기');
+      await fireEvent.changeText(getByPlaceholderText('주제를 작성해주세요'), '바꾼 제목');
+      await fireEvent.changeText(getByPlaceholderText('광산을 입력해주세요'), '9000');
+      await fireEvent.press(getByText('수정하기'));
+
+      await waitFor(() =>
+        expect(Toast.show).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'error', text1: '수정 실패', text2: message })
+        )
+      );
+      // 409 뒤 상세를 다시 받아 예약·완료가 아님을 확인한다
+      await waitFor(() => expect(mockGetItem.mock.calls.length).toBeGreaterThanOrEqual(2));
+      expect(router.back).not.toHaveBeenCalled();
+      expect(mockRouterReplace).not.toHaveBeenCalled();
+      expect(getByPlaceholderText('주제를 작성해주세요').props.value).toBe('바꾼 제목');
+      expect(getByPlaceholderText('광산을 입력해주세요').props.value).toBe('9000');
     });
 
     it('409가 아닌 수정 실패는 화면에 남는다', async () => {
