@@ -1,0 +1,32 @@
+name: school-of-release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, closed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 직접 정할 버전 (app.json과 같아야 하므로 보통 비운다)
+        type: string
+  schedule:
+    - cron: '0 7 * * 5' # 매주 금요일 16시 (KST). 설정에서 open이나 remind를 켜기 전에는 아무 일도 하지 않는다
+  workflow_run:
+    workflows: [gwangsan-ci, iOS E2E Tests, Android E2E Tests] # .github/school-of-release.yml의 ci와 같게 유지한다
+    types: [completed]
+    branches: [develop]
+
+jobs:
+  release:
+    permissions: # 하나라도 빠지면 실행되지 않는다
+      checks: read
+      contents: write
+      pull-requests: write
+    uses: School-of-Company/school-of-release/.github/workflows/release.yml@v1
+    with:
+      version: ${{ inputs.version }}
+    secrets: # 둘 다 없어도 된다
+      discord_webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      app_private_key: ${{ secrets.SCHOOL_OF_RELEASE_PRIVATE_KEY }}
