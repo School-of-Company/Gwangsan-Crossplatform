@@ -40,6 +40,8 @@ EXPO_PUBLIC_SENTRY_DSN / SENTRY_ORG / SENTRY_PROJECT / SENTRY_AUTH_TOKEN
 `ci.yml` lint+tsc+test on PR → `main`/`develop`.
 `test-ios.yml` — Detox E2E (PR → `main` only, or `/run-e2e` comment on any PR).
 `cd.yml` — EAS cloud builds + store submit (iOS·Android matrix), runs only after `ci.yml` succeeds on a `main` push.
+`school-of-release.yml` — on the `develop` → `main` PR, fills the title/notes with `app.json`'s `expo.version`; on merge,
+creates the `vX.Y.Z` tag and GitHub Release. Fails without a release if the version was not raised (does not stop `cd.yml`).
 `pr-template-check.yml` — fails the PR if the body is missing a filled-in `## 💡 PR 요약`
 section (bots exempted). Exception: `develop` → `main` PRs are skipped entirely — neither
 title nor body is checked.

@@ -1,0 +1,7 @@
+version: 1
+scheme: semver
+branches:
+  from: develop
+  to: main
+file: app.json # 커밋으로 계산하지 않고 expo.version을 그대로 쓴다
+ci: [gwangsan-ci, iOS E2E Tests, Android E2E Tests]
